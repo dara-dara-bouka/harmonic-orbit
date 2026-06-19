@@ -4,16 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>HARMONIC ORBIT - Tonal Gravity Matrix</title>
-    <meta property="og:url" content="https://dara-dara-bouka.github.io/harmonic-orbit/" />
-<meta property="og:type" content="website" />
-<meta property="og:title" content="HARMONIC ORBIT - Tonal Gravity Matrix" />
-<meta property="og:description" content="主音の重力場を円形に周回する、美しい音階オーブのシミュレーター" />
-<meta property="og:image" content="https://dara-dara-bouka.github.io/harmonic-orbit/og-image.png" />
 
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="HARMONIC ORBIT - Tonal Gravity Matrix" />
-<meta name="twitter:description" content="主音の重力場を円形に周回する、美しい音階オーブのシミュレーター" />
-<meta name="twitter:image" content="https://dara-dara-bouka.github.io/harmonic-orbit/og-image.png" />
+    <meta property="og:url" content="https://dara-dara-bouka.github.io/harmonic-orbit/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="HARMONIC ORBIT - Tonal Gravity Matrix" />
+    <meta property="og:description" content="主音の重力場を円形に周回する、美しい音階オーブのシミュレーター" />
+    <meta property="og:image" content="https://dara-dara-bouka.github.io/harmonic-orbit/og-image.png" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="HARMONIC ORBIT - Tonal Gravity Matrix" />
+    <meta name="twitter:description" content="主音の重力場を円形に周回する、美しい音階オーブのシミュレーター" />
+    <meta name="twitter:image" content="https://dara-dara-bouka.github.io/harmonic-orbit/og-image.png" />
+
     <style>
         :root {
             --bg-color: #030307;
@@ -301,6 +303,49 @@
             width: 200px;
             box-sizing: border-box;
         }
+
+        /* 📱 🌟 【新設】画面の小さなスマホ専用のレスポンシブスタイル 🌟 */
+        @media (max-width: 500px) {
+            /* コントロールパネルの極小化 */
+            #ui-panel {
+                top: 10px;
+                right: 10px;
+                width: 210px;
+            }
+            .panel-header { padding: 10px 10px 2px 10px; }
+            h1 { font-size: 0.75rem; letter-spacing: 1px; padding-left: 10px; }
+            .subtitle { font-size: 0.6rem; margin-bottom: 8px; padding: 0 10px; }
+            #panel-content { padding: 0 10px 10px 10px; }
+            .control-group { margin-bottom: 8px; }
+            label { font-size: 0.65rem; margin-bottom: 4px; }
+            select { padding: 5px 6px; font-size: 0.75rem; }
+            .action-btn { padding: 6px 4px; font-size: 0.65rem; }
+            #status { font-size: 0.6rem; margin-top: 10px; padding-top: 8px; }
+
+            /* 左下五度圏ウィンドウのコンパクト化 */
+            #left-console {
+                bottom: 15px;
+                left: 15px;
+                gap: 8px;
+            }
+            #injector-pad-wrapper {
+                width: 150px;
+                height: 150px;
+            }
+            .inject-pad-btn {
+                width: 32px;
+                height: 32px;
+            }
+            #circle-center-indicator {
+                width: 38px;
+                height: 38px;
+            }
+            #note-info {
+                font-size: 0.65rem;
+                padding: 6px 10px;
+                width: 150px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -355,18 +400,16 @@
         const noteNames = ['C', 'C♯/D♭', 'D', 'D♯/E♭', 'E', 'F', 'F♯/G♭', 'G', 'G♯/A♭', 'A', 'A♯/B♭', 'B'];
         const circleOfFifthsOrder = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
 
-        // 🎨 【改良】D#/Eb の視認性を劇的に上げるカラーチューニング
         function getCircleColor(noteIndex, alpha = 1.0) {
             const circlePosition = circleOfFifthsOrder.indexOf(noteIndex);
             let hue = (145 + (circlePosition * 30)) % 360;
             let saturation = 95;
             let lightness = 55;
 
-            // 🌟 3番インデックス（D#/Eb）の時は、白飛びしない濃いめのディープゴールドに補正
             if (noteIndex === 3) {
-                hue = 42;         // 黄金色・アンバー相に固定
-                saturation = 100; // フルカラー
-                lightness = 50;   // 少し明度を下げてコントラストを強調
+                hue = 42;         
+                saturation = 100; 
+                lightness = 50;   
             }
 
             return `hsla(${hue}, ${saturation}%, ${lightness}%, ${alpha})`;
@@ -818,6 +861,7 @@
             }
         }
 
+        // 🌟 五度圏のレスポンシブ拡大縮小に合わせた座標再計算の微調整
         function syncCircleRotation() {
             const rootPositionInCircle = circleOfFifthsOrder.indexOf(currentRoot);
             const rotationDegrees = -rootPositionInCircle * 30;
@@ -837,7 +881,6 @@
             circleCenterIndicator.style.borderColor = getCircleColor(currentRoot, 0.4);
             circleCenterIndicator.style.boxShadow = `inset 0 0 8px ${getCircleColor(currentRoot, 0.2)}, 0 0 10px ${getCircleColor(currentRoot, 0.1)}`;
             
-            // 🌟 左下のインジェクターパッドのボタン背景色も最新のカラーロジックに同期
             buttons.forEach((btn, idx) => {
                 const actualNoteIndex = circleOfFifthsOrder[idx];
                 btn.style.backgroundColor = getCircleColor(actualNoteIndex, 0.28);
@@ -857,6 +900,7 @@
 
             modeSelect.value = "Ionian (Major)";
 
+            // 🌟 レスポンシブで％配置できるようにCSS変数ベースの初期配置（ハードコードからCSSの位置調整へ追従可能に）
             circleOfFifthsOrder.forEach((actualNoteIndex, circlePos) => {
                 const name = noteNames[actualNoteIndex];
                 const btn = document.createElement('button');
@@ -866,13 +910,13 @@
                 const fontSize = name.length > 4 ? "0.45rem" : (name.length > 1 ? "0.52rem" : "0.68rem");
                 btn.style.fontSize = fontSize;
                 
-                const radius = 75;
                 const angleRad = (circlePos / 12) * Math.PI * 2 - Math.PI / 2; 
-                const x = Math.cos(angleRad) * radius;
-                const y = Math.sin(angleRad) * radius;
                 
-                btn.style.left = `calc(50% + ${x}px - 22px)`;
-                btn.style.top = `calc(50% + ${y}px - 22px)`;
+                // スマホ時とPC時で自動対応させるため、％計算で配置
+                const xPercent = 50 + Math.cos(angleRad) * 38;
+                const yPercent = 50 + Math.sin(angleRad) * 38;
+                btn.style.left = `calc(${xPercent}% - 22px)`;
+                btn.style.top = `calc(${yPercent}% - 22px)`;
 
                 btn.addEventListener('click', (e) => {
                     e.stopPropagation(); 
