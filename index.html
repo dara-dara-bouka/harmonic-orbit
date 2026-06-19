@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HARMONIC ORBIT - Tonal Gravity Matrix</title>
+    <style>
+        :root {
+            --bg-color: #030307;
+            --text-color: #c5c5ca;
+            --panel-bg: rgba(8, 8, 12, 0.88);
+        }
+        body { 
+            margin: 0; padding: 0; background: var(--bg-color); color: var(--text-color); 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+            overflow: hidden; 
+            user-select: none; -webkit-user-select: none; touch-action: none;
+        }
+        canvas { display: block; }
+
+        /* 📦 UI Panel Container */
+        #ui-panel { 
+            position: absolute; 
+            top: 20px; 
+            right: 20px; 
+            width: 270px; 
+            background: var(--panel-bg); 
+            border-radius: 6px; 
+            backdrop-filter: blur(12px); 
+            -webkit-backdrop-filter: blur(12px);
+            border: 0.5px solid rgba(255, 255, 255, 0.08); 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.8); 
+            z-index: 10; 
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* 👑 Panel Header */
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 16px 4px 16px;
+        }
+        h1 { font-size: 0.95rem; margin: 0; color: #fff; text-transform: uppercase; letter-spacing: 2px; font-weight: 500; flex-grow: 1; text-align: center; padding-left: 16px; }
+        
+        /* 📐 Slide Tray Button */
+        .toggle-panel-btn {
+            background: transparent;
+            border: none;
+            color: #8e8e93;
+            font-size: 0.8rem;
+            cursor: pointer;
+            padding: 4px;
+            outline: none;
+            transition: color 0.2s;
+            line-height: 1;
+        }
+        .toggle-panel-btn:hover { color: #fff; }
+
+        .subtitle { font-size: 0.75rem; margin: 0 0 14px 0; text-align: center; color: #616375; text-transform: uppercase; letter-spacing: 1px; padding: 0 16px; }
+        
+        /* 🗄️ Slide Tray Content */
+        #panel-content {
+            max-height: 360px; 
+            opacity: 1;
+            overflow: hidden;
+            transition: max-height 0.35s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.25s ease, padding 0.35s ease;
+            padding: 0 16px 16px 16px;
+            box-sizing: border-box;
+        }
+        
+        /* Collapsed State */
+        #ui-panel.collapsed #panel-content {
+            max-height: 0;
+            opacity: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+            pointer-events: none;
+        }
+
+        .control-group { margin-bottom: 14px; }
+        label { display: block; font-size: 0.75rem; margin-bottom: 6px; color: #8e8e93; text-transform: uppercase; letter-spacing: 1px; font-weight: 500; }
+        
+        select { 
+            width: 100%; 
+            background: rgba(0, 0, 0, 0.4); 
+            color: #fff; 
+            border: 0.5px solid rgba(255, 255, 255, 0.12); 
+            padding: 8px 10px; 
+            border-radius: 4px; 
+            font-size: 0.85rem; 
+            box-sizing: border-box;
+            outline: none;
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        select:focus { border-color: rgba(255, 255, 255, 0.3); }
+        
+        .slider-container {
+            position: relative;
+            width: 100%;
+            height: 24px;
+            display: flex;
+            align-items: center;
+        }
+        input[type=range] { 
+            width: 100%; 
+            margin: 0; 
+            cursor: pointer; 
+            background: transparent;
+            height: 24px;
+            -webkit-appearance: none;
+            appearance: none;
+            position: absolute;
+            z-index: 2;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 14px;
+            width: 14px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            box-shadow: 0 0 5px rgba(0,0,0,0.5);
+            margin-top: -5.5px;
+        }
+        input[type=range]::-moz-range-thumb {
+            height: 14px;
+            width: 14px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 5px rgba(0,0,0,0.5);
+        }
+        .slider-track-bg {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 2px;
+            z-index: 0;
+        }
+        .slider-track-fill {
+            position: absolute;
+            left: 0;
+            height: 3px;
+            border-radius: 2px;
+            z-index: 1;
+            pointer-events: none;
+            transition: background 0.2s ease;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.03);
+            color: #fff;
+            border: 0.5px solid rgba(255, 255, 255, 0.15);
+            padding: 10px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        .action-btn:active {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        #btn-inject-all { flex: 1.8; }
+        #btn-pause { flex: 1; min-width: 85px; }
+        
+        #status { font-size: 0.7rem; color: #515361; text-align: center; margin-top: 16px; line-height: 1.5; border-top: 0.5px solid rgba(255,255,255,0.06); padding-top: 12px; letter-spacing: 0.5px; }
+        
+        /* 🗄️ 左下コンソール：統合コンテナ */
+        #left-console {
+            position: absolute; 
+            bottom: 24px; 
+            left: 24px; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            z-index: 10;
+        }
+
+        /* 🌀 五度圏サークル・インジェクター */
+        #injector-pad-wrapper {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            background: rgba(8, 8, 12, 0.6);
+            border: 0.5px solid rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #injector-pad {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .inject-pad-btn {
+            position: absolute;
+            width: 44px;
+            height: 44px;
+            left: calc(50% - 22px);
+            top: calc(50% - 22px);
+            background: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            border-radius: 50%;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            border: 1px solid transparent;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+            transition: filter 0.2s ease, box-shadow 0.2s ease, transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            outline: none;
+        }
+        .inject-pad-btn:hover {
+            filter: brightness(1.35);
+            box-shadow: 0 0 10px currentColor;
+            z-index: 12;
+        }
+        .inject-pad-btn:active {
+            filter: brightness(0.9);
+        }
+
+        /* 五度圏サークルの中央インジケーター */
+        #circle-center-indicator {
+            position: absolute;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.7);
+            border: 0.5px solid rgba(255,255,255,0.1);
+            color: #fff;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+            z-index: 11;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+            transition: color 0.3s, border-color 0.3s, font-size 0.3s;
+            text-align: center;
+            white-space: nowrap;
+            padding: 2px;
+            box-sizing: border-box;
+        }
+
+        #note-info { 
+            font-size: 0.8rem; 
+            font-weight: 500; 
+            letter-spacing: 1.5px;
+            background: var(--panel-bg);
+            padding: 8px 16px;
+            border-radius: 4px;
+            border: 0.5px solid rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+            pointer-events: none; 
+            margin: 0;
+            text-align: center;
+            width: 200px;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="simCanvas"></canvas>
+
+    <div id="ui-panel">
+        <div class="panel-header">
+            <h1>HARMONIC ORBIT</h1>
+            <button class="toggle-panel-btn" id="btn-toggle-panel">▲</button>
+        </div>
+        <div class="subtitle">Tonal Gravity Matrix</div>
+        
+        <div id="panel-content">
+            <div class="control-group">
+                <label for="root-select">Tonic Center</label>
+                <select id="root-select"></select>
+            </div>
+
+            <div class="control-group">
+                <label for="mode-select">Harmonic Mode</label>
+                <select id="mode-select"></select>
+            </div>
+
+            <div class="control-group">
+                <label>Tonal Gravity</label>
+                <div class="slider-container">
+                    <div class="slider-track-bg"></div>
+                    <div class="slider-track-fill" id="grav-fill"></div>
+                    <input type="range" id="gravity-slider" min="0.01" max="0.5" step="0.01" value="0.15">
+                </div>
+            </div>
+
+            <div class="btn-container">
+                <button class="action-btn" id="btn-inject-all">Release Chromatic Scale</button>
+                <button class="action-btn" id="btn-pause">Suspend</button>
+            </div>
+
+            <div id="status">TONAL GRAVITY FIELD<br>DYNAMIC RESOLUTION ACTIVE</div>
+        </div>
+    </div>
+
+    <div id="left-console">
+        <div id="injector-pad-wrapper">
+            <div id="circle-center-indicator">C</div>
+            <div id="injector-pad"></div>
+        </div>
+        <div id="note-info">TONIC CENTER: C</div>
+    </div>
+
+    <script>
+        const noteNames = ['C', 'C♯/D♭', 'D', 'D♯/E♭', 'E', 'F', 'F♯/G♭', 'G', 'G♯/A♭', 'A', 'A♯/B♭', 'B'];
+        const circleOfFifthsOrder = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
+
+        // 🎨 【改良】D#/Eb の視認性を劇的に上げるカラーチューニング
+        function getCircleColor(noteIndex, alpha = 1.0) {
+            const circlePosition = circleOfFifthsOrder.indexOf(noteIndex);
+            let hue = (145 + (circlePosition * 30)) % 360;
+            let saturation = 95;
+            let lightness = 55;
+
+            // 🌟 3番インデックス（D#/Eb）の時は、白飛びしない濃いめのディープゴールドに補正
+            if (noteIndex === 3) {
+                hue = 42;         // 黄金色・アンバー相に固定
+                saturation = 100; // フルカラー
+                lightness = 50;   // 少し明度を下げてコントラストを強調
+            }
+
+            return `hsla(${hue}, ${saturation}%, ${lightness}%, ${alpha})`;
+        }
+
+        const modesData = {
+            "Lydian Augmented ♯2":   { tendencies12: [0, 8, 5, 5, 1, 9, 3, 1, 4, 3, 6, 4] },
+            "Lydian Augmented":      { tendencies12: [0, 8, 2, 6, 2, 9, 3, 1, 4, 4, 6, 5] },
+            "Lydian ♯2":             { tendencies12: [0, 8, 6, 5, 1, 9, 3, 1, 5, 3, 6, 5] },
+            "Lydian":               { tendencies12: [0, 8, 2, 5, 1, 9, 2, 1, 5, 3, 6, 4] },
+            "Lydian Dominant":       { tendencies12: [0, 8, 2, 5, 1, 9, 3, 1, 5, 3, 6, 6] },
+            "Ionian ♯5":             { tendencies12: [0, 8, 3, 5, 2, 6, 4, 1, 5, 3, 6, 7] },
+            "Ionian (Major)":        { tendencies12: [0, 8, 4, 4, 2, 1, 4, 1, 6, 3, 5, 8] },
+            "Harmonic Major":        { tendencies12: [0, 8, 4, 4, 2, 6, 5, 1, 6, 4, 5, 8] },
+            "Mixolydian":           { tendencies12: [0, 8, 4, 4, 2, 5, 4, 1, 5, 3, 5, 7] },
+            "Phrygian Dominant":     { tendencies12: [0, 8, 5, 4, 2, 4, 5, 1, 6, 4, 6, 7] },
+            "Mixolydian ♭2":         { tendencies12: [0, 8, 5, 4, 2, 5, 4, 1, 5, 3, 5, 7] },
+            "Mixolydian ♭6":         { tendencies12: [0, 8, 4, 4, 2, 5, 4, 1, 6, 4, 5, 7] },
+            "Melodic Minor":         { tendencies12: [0, 8, 3, 2, 5, 5, 4, 1, 5, 4, 6, 7] },
+            "Dorian ♯4":             { tendencies12: [0, 8, 3, 2, 5, 6, 1, 1, 5, 3, 5, 7] },
+            "Lydian ♭3":             { tendencies12: [0, 8, 2, 2, 5, 9, 3, 1, 5, 3, 6, 5] },
+            "Harmonic Minor":        { tendencies12: [0, 8, 4, 2, 5, 5, 4, 1, 6, 4, 5, 8] },
+            "Dorian":               { tendencies12: [0, 8, 3, 2, 5, 4, 4, 1, 5, 3, 5, 7] },
+            "Dorian ♭5":             { tendencies12: [0, 8, 3, 2, 5, 4, 7, 1, 5, 3, 6, 7] },
+            "Aeolian (Nat. Minor)":  { tendencies12: [0, 8, 4, 2, 4, 1, 5, 1, 5, 4, 5, 7] },
+            "Dorian ♭2":             { tendencies12: [0, 8, 4, 3, 4, 1, 5, 1, 5, 4, 5, 7] },
+            "Phrygian":             { tendencies12: [0, 8, 5, 3, 4, 1, 5, 1, 5, 5, 6, 7] },
+            "Phrygian ♭4":           { tendencies12: [0, 8, 4, 3, 1, 5, 5, 1, 5, 5, 6, 7] },
+            "Locrian ♮6":            { tendencies12: [0, 8, 4, 5, 4, 5, 7, 1, 5, 3, 6, 7] },
+            "Locrian ♯2":            { tendencies12: [0, 8, 3, 2, 4, 7, 6, 1, 6, 4, 6, 7] },
+            "Locrian":              { tendencies12: [0, 9, 5, 4, 4, 7, 6, 1, 7, 4, 7, 8] },
+            "Super Locrian":        { tendencies12: [0, 9, 8, 7, 4, 9, 7, 1, 8, 4, 8, 9] },
+            "Locrian ♭♭7":           { tendencies12: [0, 9, 5, 4, 4, 7, 6, 1, 4, 4, 7, 8] },
+            "Ultralocrian":         { tendencies12: [0, 9, 9, 8, 4, 9, 8, 1, 9, 4, 8, 9] }
+        };
+
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        const noteInfoDisplay = document.getElementById('note-info');
+        const gravSlider = document.getElementById('gravity-slider');
+        const gravFill = document.getElementById('grav-fill');
+        const injectorPad = document.getElementById('injector-pad');
+        const circleCenterIndicator = document.getElementById('circle-center-indicator');
+        
+        let width, height, tonicPos;
+
+        let currentRoot = 0; 
+        let currentModeName = "Ionian (Major)"; 
+        let globalGravityMult = 0.15;
+        let activeNotes = [];
+        let particles = []; 
+        let backgroundAmbientParticles = []; 
+        let draggedNote = null;
+        let time = 0; 
+        let tonicPulse = 0; 
+        let isPaused = false; 
+
+        class AmbientStreamParticle {
+            constructor() {
+                this.reset(true);
+            }
+
+            reset(initScatter = false) {
+                const maxRadius = Math.max(width, height) * 0.6;
+                const minRadius = Math.min(width, height) * 0.05;
+                this.orbitDistance = minRadius + Math.random() * (maxRadius - minRadius);
+                
+                this.orbitAngle = initScatter ? Math.random() * Math.PI * 2 : Math.random() * 0.5;
+
+                this.mockNoteIndex = circleOfFifthsOrder[Math.floor(Math.random() * 12)];
+                const intervalFromRoot = (this.mockNoteIndex - currentRoot + 12) % 12;
+                const currentModeModel = modesData[currentModeName];
+                const tendency = currentModeModel.tendencies12 ? currentModeModel.tendencies12[intervalFromRoot] : 5;
+
+                this.rotationSpeed = ((tendency * 0.002) + 0.001) * (globalGravityMult * 4.0 + 0.4);
+                if (Math.random() > 0.5) this.rotationSpeed *= -1;
+
+                this.size = Math.random() * 1.5 + 0.5;
+                this.color = getCircleColor(this.mockNoteIndex, Math.random() * 0.18 + 0.07);
+                this.life = Math.floor(Math.random() * 200) + 150; 
+                
+                this.history = [];
+                this.historyLength = Math.floor(Math.random() * 18) + 12;
+
+                this.x = tonicPos.x + Math.cos(this.orbitAngle) * this.orbitDistance;
+                this.y = tonicPos.y + Math.sin(this.orbitAngle) * this.orbitDistance;
+            }
+
+            update() {
+                this.life--;
+
+                this.history.push({x: this.x, y: this.y});
+                if (this.history.length > this.historyLength) {
+                    this.history.shift();
+                }
+
+                this.orbitAngle += this.rotationSpeed;
+                this.x = tonicPos.x + Math.cos(this.orbitAngle) * this.orbitDistance;
+                this.y = tonicPos.y + Math.sin(this.orbitAngle) * this.orbitDistance;
+
+                if (this.life <= 0) {
+                    this.history = [];
+                    this.reset(false);
+                }
+            }
+
+            draw(ctx) {
+                if (this.history.length < 2) return;
+
+                ctx.beginPath();
+                ctx.moveTo(this.history[0].x, this.history[0].y);
+                for (let i = 1; i < this.history.length; i++) {
+                    ctx.lineTo(this.history[i].x, this.history[i].y);
+                }
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = this.size;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+            }
+        }
+
+        function updateSliderStyle() {
+            const min = parseFloat(gravSlider.min);
+            const max = parseFloat(gravSlider.max);
+            const val = parseFloat(gravSlider.value);
+            const percent = ((val - min) / (max - min)) * 100;
+            
+            gravFill.style.width = percent + '%';
+            gravFill.style.background = getCircleColor(currentRoot);
+        }
+
+        class ResolutionParticle {
+            constructor(x, y, angle, speed, color) {
+                this.x = x;
+                this.y = y;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.radius = Math.random() * 2.5 + 1.2;
+                this.color = color;
+                this.alpha = 1.0;
+                this.decay = Math.random() * 0.02 + 0.015;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vx *= 0.94; 
+                this.vy *= 0.94;
+                this.alpha -= this.decay;
+            }
+            draw(ctx) {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        class FloatingNote {
+            constructor(x, y, noteIndex) {
+                this.x = x;
+                this.y = y;
+                this.radius = Math.min(width, height) * 0.026 + 10; 
+                this.noteIndex = noteIndex;
+                this.life = 1.0;
+                this.tendency = 1;
+                this.color = getCircleColor(noteIndex);
+                
+                this.currentDistance = 0; 
+                this.orbitAngle = 0; 
+                this.rotationSpeed = 0; 
+                this.pulsePhase = Math.random() * Math.PI * 2; 
+                
+                this.initOrbital(tonicPos ? tonicPos : { x: window.innerWidth/2, y: window.innerHeight/2 });
+            }
+
+            initOrbital(centerPos) {
+                const dx = this.x - centerPos.x;
+                const dy = this.y - centerPos.y;
+                this.currentDistance = Math.sqrt(dx * dx + dy * dy);
+                this.orbitAngle = Math.atan2(dy, dx);
+            }
+
+            update(gravityCenter, modeModel) {
+                if (this === draggedNote) return;
+
+                const intervalFromRoot = (this.noteIndex - currentRoot + 12) % 12;
+                if (modeModel.tendencies12) {
+                    this.tendency = modeModel.tendencies12[intervalFromRoot];
+                } else {
+                    this.tendency = 5; 
+                }
+
+                if (!isPaused) {
+                    this.rotationSpeed = (this.tendency * 0.006 * (globalGravityMult * 6.0)) + 0.003;
+                    this.orbitAngle += this.rotationSpeed;
+
+                    const shrinkFactor = (this.tendency * this.tendency * 0.00015 * (globalGravityMult * 6.0)) + 0.00005;
+                    this.currentDistance *= (1 - shrinkFactor);
+
+                    this.x = gravityCenter.x + Math.cos(this.orbitAngle) * this.currentDistance;
+                    this.y = gravityCenter.y + Math.sin(this.orbitAngle) * this.currentDistance;
+                }
+
+                const baseTonicRadius = Math.min(width, height) * 0.035 + 16;
+                const currentTonicRadius = baseTonicRadius * (1.0 + Math.sin(time * 0.05) * 0.05);
+
+                if (this.currentDistance <= (currentTonicRadius + this.radius)) {
+                    this.life = 0; 
+                    
+                    const burstCount = Math.max(8, this.tendency * 6);
+                    for (let i = 0; i < burstCount; i++) {
+                        const particleAngle = this.orbitAngle + (Math.random() * 1.2 - 0.6);
+                        const particleSpeed = Math.random() * (this.tendency * 0.8 + 2.0) + 1.5;
+                        particles.push(new ResolutionParticle(this.x, this.y, particleAngle, particleSpeed, this.color));
+                    }
+
+                    tonicPulse = Math.max(4, this.tendency * 1.5);
+
+                    noteInfoDisplay.textContent = "RESOLVED TO " + noteNames[currentRoot];
+                    const c = getCircleColor(currentRoot);
+                    noteInfoDisplay.style.color = c;
+                    noteInfoDisplay.style.textShadow = `0 0 10px ${c}`;
+                }
+            }
+
+            draw(ctx) {
+                if (this.tendency < 5) {
+                    ctx.beginPath();
+                    ctx.arc(tonicPos.x, tonicPos.y, this.currentDistance, 0, Math.PI * 2);
+                    ctx.strokeStyle = getCircleColor(currentRoot, 0.025);
+                    ctx.lineWidth = 0.5;
+                    ctx.stroke();
+                }
+
+                if (!isPaused) {
+                    this.pulsePhase += 0.05;
+                }
+                const pulseScale = 1.0 + Math.sin(this.pulsePhase) * 0.05; 
+                const currentRadius = this.radius * pulseScale;
+
+                if (width > 500) {
+                    const grad = ctx.createLinearGradient(this.x, this.y, tonicPos.x, tonicPos.y);
+                    grad.addColorStop(0, 'rgba(255, 255, 255, 0.01)'); 
+                    grad.addColorStop(1, getCircleColor(currentRoot, this.tendency * 0.035)); 
+                    
+                    ctx.beginPath();
+                    const cpX = tonicPos.x + Math.cos(this.orbitAngle + 0.4) * this.currentDistance * 0.7;
+                    const cpY = tonicPos.y + Math.sin(this.orbitAngle + 0.4) * this.currentDistance * 0.7;
+                    ctx.moveTo(this.x, this.y);
+                    ctx.quadraticCurveTo(cpX, cpY, tonicPos.x, tonicPos.y);
+                    ctx.strokeStyle = grad;
+                    ctx.lineWidth = Math.max(0.6, this.tendency * 0.18);
+                    ctx.stroke();
+                }
+
+                if (this.tendency > 5 && width > 500) {
+                    ctx.shadowBlur = this.tendency * 2.5;
+                    ctx.shadowColor = this.color;
+                }
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, currentRadius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.shadowBlur = 0; 
+
+                ctx.fillStyle = '#fff';
+                const displayName = noteNames[this.noteIndex];
+                const fontSizeMult = displayName.length > 4 ? 0.38 : (displayName.length > 1 ? 0.46 : 0.7);
+                ctx.font = `bold ${currentRadius * fontSizeMult}px sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(displayName, this.x, this.y);
+            }
+        }
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            tonicPos = { x: width / 2, y: height / 2 };
+        }
+
+        function injectTargetNote(noteIndex) {
+            const spawnRadius = Math.min(width, height) * 0.42;
+            const randomAngle = Math.random() * Math.PI * 2;
+            
+            const x = tonicPos.x + Math.cos(randomAngle) * spawnRadius;
+            const y = tonicPos.y + Math.sin(randomAngle) * spawnRadius;
+
+            const newNote = new FloatingNote(x, y, noteIndex);
+            activeNotes.push(newNote);
+
+            noteInfoDisplay.textContent = "NEW NOTE: " + noteNames[noteIndex];
+            noteInfoDisplay.style.color = newNote.color;
+            noteInfoDisplay.style.textShadow = `0 0 10px ${newNote.color}`;
+        }
+
+        function loop() {
+            if (!isPaused) {
+                time += 1; 
+            }
+            
+            ctx.fillStyle = 'rgba(3, 3, 7, 0.25)';
+            ctx.fillRect(0, 0, width, height);
+
+            const currentModeModel = modesData[currentModeName];
+
+            for (let ap of backgroundAmbientParticles) {
+                if (!isPaused) {
+                    ap.update();
+                }
+                ap.draw(ctx);
+            }
+
+            for (let i = activeNotes.length - 1; i >= 0; i--) {
+                activeNotes[i].update(tonicPos, currentModeModel);
+                if (activeNotes[i].life <= 0) {
+                    activeNotes.splice(i, 1);
+                } else {
+                    activeNotes[i].draw(ctx);
+                }
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                if (!isPaused) {
+                    particles[i].update();
+                }
+                if (particles[i].alpha <= 0) {
+                    particles.splice(i, 1);
+                } else {
+                    particles[i].draw(ctx);
+                }
+            }
+
+            if (width > 500) {
+                for (let i = 0; i < 12; i++) {
+                    const angle = (i / 12) * Math.PI * 2 - Math.PI / 2;
+                    ctx.beginPath();
+                    ctx.arc(tonicPos.x, tonicPos.y, 80 + (i * 20), angle - 0.1, angle + 0.1);
+                    ctx.strokeStyle = getCircleColor(circleOfFifthsOrder[i], 0.04);
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+
+            const tonicColor = getCircleColor(currentRoot);
+            const baseRadius = Math.min(width, height) * 0.035 + 16; 
+            const pulseScale = 1.0 + Math.sin(time * 0.05) * 0.05; 
+            
+            const animatedRadius = (baseRadius * pulseScale) + tonicPulse;
+            if (tonicPulse > 0 && !isPaused) tonicPulse *= 0.88; 
+
+            ctx.beginPath();
+            ctx.arc(tonicPos.x, tonicPos.y, animatedRadius, 0, Math.PI * 2);
+            ctx.fillStyle = tonicColor;
+            if (width > 500) {
+                ctx.shadowBlur = 35 + Math.sin(time * 0.05) * 15 + (tonicPulse * 3);
+                ctx.shadowColor = tonicColor;
+            }
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            
+            ctx.fillStyle = '#fff';
+            const centerName = noteNames[currentRoot];
+            const fontSizeMult = centerName.length > 4 ? 0.38 : (centerName.length > 1 ? 0.46 : 0.7);
+            ctx.font = `bold ${animatedRadius * fontSizeMult}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(centerName, tonicPos.x, tonicPos.y);
+
+            requestAnimationFrame(loop);
+        }
+
+        function injectAllTwelveNotes() {
+            activeNotes = []; 
+            particles = []; 
+
+            const radius = Math.min(width, height) * 0.38; 
+            const rootIndexInCircle = circleOfFifthsOrder.indexOf(currentRoot);
+
+            for (let i = 0; i < 12; i++) {
+                const targetCirclePos = (rootIndexInCircle + i) % 12;
+                const actualNoteIndex = circleOfFifthsOrder[targetCirclePos];
+
+                const angle = (i / 12) * Math.PI * 2 - Math.PI / 2;
+                const x = tonicPos.x + Math.cos(angle) * radius;
+                const y = tonicPos.y + Math.sin(angle) * radius;
+                
+                const newNote = new FloatingNote(x, y, actualNoteIndex);
+                activeNotes.push(newNote);
+            }
+
+            noteInfoDisplay.textContent = "CHROMATIC SCALE RELEASED";
+            noteInfoDisplay.style.color = "#fff";
+            noteInfoDisplay.style.textShadow = "0 0 10px rgba(255,255,255,0.5)";
+        }
+
+        function togglePause() {
+            isPaused = !isPaused;
+            const pauseBtn = document.getElementById('btn-pause');
+            const statusDisplay = document.getElementById('status');
+            
+            if (isPaused) {
+                pauseBtn.textContent = "Resume";
+                pauseBtn.style.borderColor = "rgba(255, 255, 255, 0.4)";
+                if (!document.getElementById('ui-panel').classList.contains('collapsed')) {
+                    statusDisplay.innerHTML = "TONAL GRAVITY SUSPENDED<br>MATRIX FROZEN";
+                }
+            } else {
+                pauseBtn.textContent = "Suspend";
+                pauseBtn.style.borderColor = "rgba(255, 255, 255, 0.15)";
+                if (!document.getElementById('ui-panel').classList.contains('collapsed')) {
+                    statusDisplay.innerHTML = "TONAL GRAVITY FIELD<br>DYNAMIC RESOLUTION ACTIVE";
+                }
+            }
+        }
+
+        function handleStart(clientX, clientY, isCanvasTarget) {
+            if (!isCanvasTarget) return;
+
+            draggedNote = null;
+            for (let note of activeNotes) {
+                const dx = clientX - note.x;
+                const dy = clientY - note.y;
+                if (dx*dx + dy*dy < note.radius * note.radius * 4) {
+                    draggedNote = note;
+                    return;
+                }
+            }
+
+            if (!draggedNote) {
+                const randomNoteIndex = Math.floor(Math.random() * 12);
+                const newNote = new FloatingNote(clientX, clientY, randomNoteIndex);
+                activeNotes.push(newNote);
+                
+                noteInfoDisplay.textContent = "NEW NOTE: " + noteNames[randomNoteIndex];
+                noteInfoDisplay.style.color = newNote.color;
+                noteInfoDisplay.style.textShadow = `0 0 10px ${newNote.color}`;
+            }
+        }
+
+        function handleMove(clientX, clientY) {
+            if (draggedNote) {
+                draggedNote.x = clientX;
+                draggedNote.y = clientY;
+                draggedNote.initOrbital(tonicPos); 
+            }
+        }
+
+        function syncCircleRotation() {
+            const rootPositionInCircle = circleOfFifthsOrder.indexOf(currentRoot);
+            const rotationDegrees = -rootPositionInCircle * 30;
+            injectorPad.style.transform = `rotate(${rotationDegrees}deg)`;
+
+            const buttons = injectorPad.querySelectorAll('.inject-pad-btn');
+            buttons.forEach(btn => {
+                btn.style.transform = `rotate(${-rotationDegrees}deg)`;
+            });
+
+            const centerName = noteNames[currentRoot];
+            circleCenterIndicator.textContent = centerName;
+            circleCenterIndicator.style.fontSize = centerName.length > 4 ? "0.5rem" : (centerName.length > 1 ? "0.6rem" : "0.85rem");
+
+            const tColor = getCircleColor(currentRoot);
+            circleCenterIndicator.style.color = tColor;
+            circleCenterIndicator.style.borderColor = getCircleColor(currentRoot, 0.4);
+            circleCenterIndicator.style.boxShadow = `inset 0 0 8px ${getCircleColor(currentRoot, 0.2)}, 0 0 10px ${getCircleColor(currentRoot, 0.1)}`;
+            
+            // 🌟 左下のインジェクターパッドのボタン背景色も最新のカラーロジックに同期
+            buttons.forEach((btn, idx) => {
+                const actualNoteIndex = circleOfFifthsOrder[idx];
+                btn.style.backgroundColor = getCircleColor(actualNoteIndex, 0.28);
+                btn.style.borderColor = getCircleColor(actualNoteIndex, 0.6);
+            });
+        }
+
+        function initUI() {
+            const rootSelect = document.getElementById('root-select');
+            const modeSelect = document.getElementById('mode-select');
+            const btnInjectAll = document.getElementById('btn-inject-all');
+            const btnPause = document.getElementById('btn-pause');
+            const btnTogglePanel = document.getElementById('btn-toggle-panel');
+
+            noteNames.forEach((name, i) => rootSelect.add(new Option(name, i)));
+            Object.keys(modesData).forEach(modeName => modeSelect.add(new Option(modeName, modeName)));
+
+            modeSelect.value = "Ionian (Major)";
+
+            circleOfFifthsOrder.forEach((actualNoteIndex, circlePos) => {
+                const name = noteNames[actualNoteIndex];
+                const btn = document.createElement('button');
+                btn.className = 'inject-pad-btn';
+                btn.textContent = name;
+                
+                const fontSize = name.length > 4 ? "0.45rem" : (name.length > 1 ? "0.52rem" : "0.68rem");
+                btn.style.fontSize = fontSize;
+                
+                const radius = 75;
+                const angleRad = (circlePos / 12) * Math.PI * 2 - Math.PI / 2; 
+                const x = Math.cos(angleRad) * radius;
+                const y = Math.sin(angleRad) * radius;
+                
+                btn.style.left = `calc(50% + ${x}px - 22px)`;
+                btn.style.top = `calc(50% + ${y}px - 22px)`;
+
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation(); 
+                    injectTargetNote(actualNoteIndex);
+                });
+                injectorPad.appendChild(btn);
+            });
+
+            rootSelect.addEventListener('change', (e) => {
+                currentRoot = parseInt(e.target.value);
+                noteInfoDisplay.textContent = "TONIC CENTER: " + noteNames[currentRoot];
+                const c = getCircleColor(currentRoot);
+                noteInfoDisplay.style.color = c;
+                noteInfoDisplay.style.textShadow = `0 0 10px ${c}`;
+                updateSliderStyle();
+                syncCircleRotation();
+            });
+            
+            modeSelect.addEventListener('change', (e) => currentModeName = e.target.value);
+            
+            gravSlider.addEventListener('input', (e) => {
+                globalGravityMult = parseFloat(e.target.value);
+                updateSliderStyle();
+            });
+
+            btnInjectAll.addEventListener('click', injectAllTwelveNotes);
+            btnPause.addEventListener('click', togglePause);
+            btnTogglePanel.addEventListener('click', () => {
+                const panel = document.getElementById('ui-panel');
+                panel.classList.toggle('collapsed');
+                btnTogglePanel.textContent = panel.classList.contains('collapsed') ? "▼" : "▲";
+            });
+
+            canvas.addEventListener('mousedown', (e) => handleStart(e.clientX, e.clientY, e.target === canvas));
+            window.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', () => draggedNote = null);
+
+            canvas.addEventListener('touchstart', (e) => {
+                const pos = getEventPos(e);
+                handleStart(pos.x, pos.y, e.target === canvas);
+            }, { passive: true });
+            
+            window.addEventListener('touchmove', (e) => {
+                const pos = getEventPos(e);
+                handleMove(pos.x, pos.y);
+            }, { passive: true });
+            
+            window.addEventListener('touchend', () => draggedNote = null);
+
+            for (let i = 0; i < 60; i++) {
+                backgroundAmbientParticles.push(new AmbientStreamParticle());
+            }
+
+            function getEventPos(e) {
+                if (e.touches && e.touches.length > 0) {
+                    return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+                return { x: e.clientX, y: e.clientY };
+            }
+
+            const initColor = getCircleColor(currentRoot);
+            noteInfoDisplay.textContent = "TONIC CENTER: " + noteNames[currentRoot];
+            noteInfoDisplay.style.color = initColor;
+            noteInfoDisplay.style.textShadow = `0 0 10px ${initColor}`;
+            
+            updateSliderStyle();
+            syncCircleRotation(); 
+        }
+
+        resize();
+        window.addEventListener('resize', resize);
+        initUI();
+        loop();
+    </script>
+</body>
+</html>
