@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>HARMONIC ORBIT - Tonal Gravity Matrix</title>
 
-     <meta property="og:url" content="https://dara-dara-bouka.github.io/harmonic-orbit/" />
+    <meta property="og:url" content="https://dara-dara-bouka.github.io/harmonic-orbit/" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="HARMONIC ORBIT - Tonal Gravity Matrix" />
     <meta property="og:description" content="主音の重力場を円形に周回する、美しい音階オーブのシミュレーター" />
@@ -249,7 +249,6 @@
             text-align: center;
         }
 
-        /* 五度圏パレット用の音ボタンのスタイル */
         .palette-note-btn {
             position: absolute;
             width: 28px;
@@ -362,7 +361,7 @@
 
     <script>
         const noteNames = ['C', 'C♯/D♭', 'D', 'D♯/E♭', 'E', 'F', 'F♯/G♭', 'G', 'G♯/A♭', 'A', 'A♯/B♭', 'B'];
-        const circleOfFifthsOrder = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5]; // C, G, D, A, E, B, F#, C#, G#, D#, A#, F
+        const circleOfFifthsOrder = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5]; 
 
         const noteFrequencies = {
             'C': 261.63, 'C♯/D♭': 277.18, 'D': 293.66, 'D♯/E♭': 311.13,
@@ -432,26 +431,79 @@
         let tonicPulse = 0; 
         let isPaused = false; 
 
+        // リバーブシミュレーション用のマスターコンプレッサー/リミッター
         let audioCtx = null;
-        function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+        let masterLimiter = null;
 
+        function initAudio() { 
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // 音割れ防止用のマスターリミッター回路
+                masterLimiter = audioCtx.createDynamicsCompressor();
+                masterLimiter.threshold.setValueAtTime(-3, audioCtx.currentTime);
+                masterLimiter.knee.setValueAtTime(4, audioCtx.currentTime);
+                masterLimiter.ratio.setValueAtTime(12, audioCtx.currentTime);
+                masterLimiter.attack.setValueAtTime(0.002, audioCtx.currentTime);
+                masterLimiter.release.setValueAtTime(0.1, audioCtx.currentTime);
+                
+                masterLimiter.connect(audioCtx.destination);
+            } 
+        }
+
+        // 音響回路：主音とオーブ音を分離し、残響（リリース）を大幅強化
         function playCollisionTone(rootFrequency, orbFrequency, tendencyValue) {
             if (!audioCtx) return;
             const now = audioCtx.currentTime;
-            const duration = Math.max(0.12, tendencyValue * 0.05); 
             
-            [rootFrequency, orbFrequency].forEach((freq, idx) => {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'sine'; 
-                osc.frequency.setValueAtTime(freq, now);
-                if (idx === 1 && rootFrequency !== orbFrequency) osc.frequency.setValueAtTime(freq * 1.0015, now);
-                gain.gain.setValueAtTime(0, now);
-                gain.gain.linearRampToValueAtTime(0.06, now + 0.005); 
-                gain.gain.exponentialRampToValueAtTime(0.001, now + duration); 
-                osc.connect(gain); gain.connect(audioCtx.destination); 
-                osc.start(now); osc.stop(now + duration + 0.01);
-            });
+            // 残響の長さを大幅に延長（2.5秒〜4.0秒のロングディケイ）
+            const duration = 2.5 + (tendencyValue * 0.15); 
+
+            // 1. 惑星オーブのサウンド（透明感のあるツヤのある正弦波）
+            const orbOsc = audioCtx.createOscillator();
+            const orbGain = audioCtx.createGain();
+            orbOsc.type = 'sine';
+            orbOsc.frequency.setValueAtTime(orbFrequency, now);
+            // わずかにデチューンして揺らぎと広がりを追加
+            orbOsc.frequency.setTargetAtTime(orbFrequency * 1.002, now + 0.01, 0.3);
+
+            orbGain.gain.setValueAtTime(0, now);
+            orbGain.gain.linearRampToValueAtTime(0.18, now + 0.01); // アタック音を明瞭に
+            orbGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+            orbOsc.connect(orbGain);
+            orbGain.connect(masterLimiter);
+
+            // 2. 主音（Tonic Center）のサウンド（和音の土台となる暖かみのある三角波）
+            const rootOsc = audioCtx.createOscillator();
+            const rootGain = audioCtx.createGain();
+            rootOsc.type = 'triangle';
+            rootOsc.frequency.setValueAtTime(rootFrequency, now);
+
+            rootGain.gain.setValueAtTime(0, now);
+            rootGain.gain.linearRampToValueAtTime(0.12, now + 0.015);
+            rootGain.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.8); // オーブより少し早く減衰させてスッキリさせる
+
+            rootOsc.connect(rootGain);
+            rootGain.connect(masterLimiter);
+
+            // 3. 重厚感を出すためのサブベース音（主音の1オクターブ下のサイン波）
+            const subOsc = audioCtx.createOscillator();
+            const subGain = audioCtx.createGain();
+            subOsc.type = 'sine';
+            subOsc.frequency.setValueAtTime(rootFrequency * 0.5, now); // 1オクターブ下
+
+            subGain.gain.setValueAtTime(0, now);
+            subGain.gain.linearRampToValueAtTime(0.15, now + 0.02);
+            subGain.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.7);
+
+            subOsc.connect(subGain);
+            subGain.connect(masterLimiter);
+
+            // すべての発音をスタート＆ストップ
+            orbOsc.start(now); orbOsc.stop(now + duration + 0.1);
+            rootOsc.start(now); rootOsc.stop(now + duration + 0.1);
+            subOsc.start(now); subOsc.stop(now + duration + 0.1);
         }
 
         class ResolutionWave {
@@ -674,12 +726,10 @@
 
         function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; tonicPos = { x: width / 2, y: height / 2 }; }
         
-        // 改善1：背景タップ時は完全にランダムな惑星オーブを出現させる
         function handleStart(clientX, clientY, isCanvasTarget) {
             if (!isCanvasTarget) return;
             initAudio(); 
             
-            // 12音階から完全にランダムに選択
             const actualNoteIndex = Math.floor(Math.random() * 12);
             
             const newNote = new FloatingNote(clientX, clientY, actualNoteIndex);
@@ -688,11 +738,9 @@
             noteInfoDisplay.style.color = newNote.color; noteInfoDisplay.style.textShadow = `0 0 10px ${newNote.color}`;
         }
 
-        // 改善2：パレットの音をタップした際に、画面内のランダムな位置にオーブを出現させる関数
         function spawnNoteFromPalette(noteIndex) {
             initAudio();
             
-            // 画面内（ただし中心の主音に近すぎず、外に飛び出さない範囲）のランダムな座標を計算
             const angle = Math.random() * Math.PI * 2;
             const minRadius = Math.min(width, height) * 0.15;
             const maxRadius = Math.min(width, height) * 0.42;
@@ -730,7 +778,6 @@
             ctx.fillRect(0, 0, width, height);
             const currentModeModel = modesData[currentModeName];
             
-            // 背景描画レイヤー
             ctx.save(); for (let star of farFieldStars.slice(0, 700)) star.draw(ctx); ctx.restore();
             for (let nebula of farSpaceNebulas) { if (!isPaused) nebula.update(); nebula.draw(ctx); }
             ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let star of farFieldStars.slice(700, 1000)) star.draw(ctx); ctx.restore();
@@ -740,7 +787,6 @@
             
             for (let i = resolutionWaves.length - 1; i >= 0; i--) { if (!isPaused) resolutionWaves[i].update(); if (resolutionWaves[i].alpha <= 0) resolutionWaves.splice(i, 1); else resolutionWaves[i].draw(ctx); }
             
-            // オーブの更新と描画
             for (let i = activeNotes.length - 1; i >= 0; i--) { 
                 activeNotes[i].update(tonicPos, currentModeModel); 
                 if (activeNotes[i].life <= 0) activeNotes.splice(i, 1); 
@@ -776,16 +822,12 @@
             circleCenterIndicator.style.boxShadow = `inset 0 0 8px ${getCircleColor(currentRoot, 0.2)}, 0 0 10px ${getCircleColor(currentRoot, 0.1)}`;
         }
 
-        // 改善2：左下のラッパー内に五度圏の形で音階ボタンパレットを動的に生成・配置する
         function buildCircleOfFifthsPalette() {
             const wrapper = document.getElementById('injector-pad-wrapper');
-            
-            // 既存のボタンがあれば一度削除（リサイズや再初期化の考慮）
             const oldButtons = wrapper.querySelectorAll('.palette-note-btn');
             oldButtons.forEach(btn => btn.remove());
 
             const totalNotes = 12;
-            // 画面幅に応じてパレットの配置半径を自動調整
             const isMobile = window.innerWidth <= 500;
             const radius = isMobile ? 52 : 70; 
 
@@ -793,25 +835,19 @@
                 const btn = document.createElement('div');
                 btn.className = 'palette-note-btn';
                 
-                // 表示テキストを整形（シャープやフラットが見やすくなるように省略や文字サイズで対応）
                 const fullText = noteNames[noteIdx];
                 btn.textContent = fullText.includes('♯') ? fullText.split('/')[0] : fullText; 
                 
-                // 五度圏の角度を計算（12等分、真上「C」から時計回りに配置）
                 const angle = (i / totalNotes) * Math.PI * 2 - Math.PI / 2;
-                
-                // 円周上の位置を計算
                 const x = Math.cos(angle) * radius;
                 const y = Math.sin(angle) * radius;
                 
-                // ボタンの個別スタイルを設定（五度圏特有のハローカラーを背景にする）
                 btn.style.left = `calc(50% + ${x}px - ${isMobile ? 11 : 14}px)`;
                 btn.style.top = `calc(50% + ${y}px - ${isMobile ? 11 : 14}px)`;
                 btn.style.backgroundColor = getCircleColor(noteIdx, 0.75);
                 
-                // タップイベント設定
                 const triggerSpawn = (e) => {
-                    e.stopPropagation(); // 背景のキャンバスタップが発火するのを防ぐ
+                    e.stopPropagation(); 
                     spawnNoteFromPalette(noteIdx);
                 };
                 btn.addEventListener('mousedown', triggerSpawn);
@@ -844,10 +880,9 @@
             for (let i = 0; i < 5; i++) gravityRipples.push(new GravityRipple()); 
 
             updateSliderStyle(); syncCircleRotation(); 
-            buildCircleOfFifthsPalette(); // パレットの組み立てを実行
+            buildCircleOfFifthsPalette(); 
         }
 
-        // リサイズ時のパレット再計算も含める
         window.addEventListener('resize', () => {
             resize();
             buildCircleOfFifthsPalette();
