@@ -47,6 +47,7 @@
             display: block;
             width: 100vw;
             height: 100vh;
+            touch-action: none;
         }
 
         /* Top Navigation Bar */
@@ -123,6 +124,78 @@
         .icon-btn.square { width: 32px; padding: 0; }
         .icon-btn:hover { background: rgba(255,255,255,0.1); border-color: var(--hairline-strong); }
         .icon-btn.muted { color: var(--danger); border-color: rgba(251, 113, 133, 0.35); }
+        .icon-btn.paused { color: var(--accent); border-color: rgba(94, 234, 212, 0.45); background: rgba(94, 234, 212, 0.14); }
+        .icon-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+        .icon-btn:disabled:hover { background: var(--surface); border-color: var(--hairline); }
+
+        #pause-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 7, 15, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 38;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        #pause-overlay.open { display: flex; }
+        .pause-card {
+            width: min(380px, 100%);
+            background: linear-gradient(180deg, rgba(16, 20, 36, 0.94) 0%, rgba(9, 11, 22, 0.96) 100%);
+            border: 1px solid var(--hairline-strong);
+            border-radius: 22px;
+            padding: 26px 24px 22px;
+            text-align: center;
+            box-shadow: 0 28px 64px rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .pause-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #fff;
+            margin: 0;
+        }
+        .pause-sub {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin: 0;
+        }
+        .pause-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin-top: 4px;
+        }
+        .pause-btn-primary {
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #5eead4 0%, #38bdf8 100%);
+            color: #050814;
+            font-weight: 800;
+            font-size: 0.9rem;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            transition: transform 0.14s ease, filter 0.14s ease;
+        }
+        .pause-btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+        .pause-btn-secondary {
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--hairline);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .pause-btn-secondary:hover { background: rgba(255, 255, 255, 0.11); border-color: var(--hairline-strong); }
         .icon-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
         /* Minimalist Telemetry HUD */
@@ -415,6 +488,45 @@
             text-overflow: ellipsis;
         }
 
+        /* Expansion Bottom Action Bar (Mode 4 & 7) */
+        #exp-bottom-bar {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(560px, calc(100vw - 28px));
+            background: var(--surface);
+            border: 1px solid var(--hairline-strong);
+            border-radius: 16px;
+            padding: 9px 14px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: 20;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            box-shadow: 0 14px 36px rgba(0,0,0,0.55);
+        }
+        #exp-bottom-bar.visible { display: flex; }
+        .exp-pill-btn {
+            background: rgba(255,255,255,0.06);
+            color: var(--text);
+            border: 1px solid var(--hairline-strong);
+            border-radius: 999px;
+            padding: 7px 13px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.16s ease;
+        }
+        .exp-pill-btn:hover:not(:disabled) { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.35); }
+        .exp-pill-btn:disabled { opacity: 0.32; cursor: not-allowed; }
+        .exp-pill-btn.accent { background: rgba(94, 234, 212, 0.15); color: var(--accent); border-color: rgba(94, 234, 212, 0.45); }
+        .exp-pill-btn.active { background: rgba(251, 191, 36, 0.22); color: var(--warn); border-color: rgba(251, 191, 36, 0.65); }
+
         /* Timing Mode Resolve Button */
         #timing-action-wrap {
             position: absolute;
@@ -503,6 +615,118 @@
         #feedback-toast.show { opacity: 1; transform: translate(-50%, -68%); }
 
         /* Standby / 3-Mode Selector & Scale Setup & GAME START Overlay */
+        /* Arcade Title Screen Overlay */
+        #title-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 50% 45%, rgba(12, 18, 38, 0.42) 0%, rgba(4, 6, 14, 0.84) 75%);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            z-index: 45;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+        #title-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .title-stage {
+            width: min(560px, 100%);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            padding: 36px 24px;
+            border-radius: 28px;
+            background: linear-gradient(180deg, rgba(14, 18, 34, 0.72) 0%, rgba(7, 9, 19, 0.82) 100%);
+            border: 1px solid rgba(94, 234, 212, 0.22);
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.72), 0 0 60px rgba(94, 234, 212, 0.08);
+            position: relative;
+        }
+        .title-lang-wrap {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+        }
+        .title-kicker {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--accent);
+            opacity: 0.9;
+        }
+        .title-logo {
+            margin: 0;
+            font-family: 'Outfit', 'Inter', sans-serif;
+            font-size: clamp(2.1rem, 8vw, 3.8rem);
+            font-weight: 800;
+            letter-spacing: 3px;
+            line-height: 1.05;
+            background: linear-gradient(135deg, #ffffff 10%, #5eead4 55%, #38bdf8 95%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 24px rgba(94, 234, 212, 0.35));
+        }
+        .title-sub {
+            margin: 0;
+            font-size: 0.88rem;
+            color: var(--muted);
+            max-width: 460px;
+            line-height: 1.5;
+        }
+        .arcade-start-btn {
+            margin-top: 10px;
+            padding: 15px 46px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: linear-gradient(135deg, #5eead4 0%, #38bdf8 100%);
+            color: #03131a;
+            font-family: 'Outfit', 'Inter', sans-serif;
+            font-size: 1.08rem;
+            font-weight: 800;
+            letter-spacing: 2.5px;
+            cursor: pointer;
+            box-shadow: 0 0 28px rgba(94, 234, 212, 0.42), 0 10px 26px rgba(0, 0, 0, 0.45);
+            animation: arcadePulse 2.1s ease-in-out infinite;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .arcade-start-btn:hover {
+            transform: scale(1.04);
+            filter: brightness(1.08);
+        }
+        .arcade-start-btn:active {
+            transform: scale(0.97);
+        }
+        .title-hint {
+            font-size: 0.68rem;
+            letter-spacing: 1.5px;
+            color: rgba(255, 255, 255, 0.45);
+            text-transform: uppercase;
+        }
+        @keyframes arcadePulse {
+            0%, 100% { box-shadow: 0 0 24px rgba(94, 234, 212, 0.35), 0 10px 26px rgba(0, 0, 0, 0.45); }
+            50% { box-shadow: 0 0 42px rgba(94, 234, 212, 0.65), 0 10px 30px rgba(56, 189, 248, 0.35); }
+        }
+        .title-back-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--hairline);
+            color: var(--muted);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .title-back-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
+
         #start-overlay {
             position: absolute;
             inset: 0;
@@ -749,12 +973,21 @@
         .primary-btn:hover { filter: brightness(1.07); }
 
         @media (max-width: 640px) {
-            #top-bar { top: 10px; left: 10px; right: 10px; }
-            .mode-btn { padding: 5px 9px; font-size: 0.64rem; }
-            .icon-btn { height: 28px; padding: 0 9px; font-size: 0.66rem; }
+            #top-bar { top: 8px; left: 8px; right: 8px; gap: 6px; }
+            .mode-tabs {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                scrollbar-width: none;
+                max-width: 100%;
+                -webkit-overflow-scrolling: touch;
+            }
+            .mode-tabs::-webkit-scrollbar { display: none; }
+            .top-right-controls { width: 100%; justify-content: flex-end; gap: 5px; }
+            .mode-btn { padding: 5px 10px; font-size: 0.64rem; }
+            .icon-btn { height: 28px; padding: 0 9px; font-size: 0.64rem; }
             .icon-btn.square { width: 28px; }
-            #hud-banner { top: 54px; padding: 8px 12px; }
-            .target-chord-name { font-size: 1.1rem; }
+            #hud-banner { top: 82px; padding: 7px 11px; }
+            .target-chord-name { font-size: 1.05rem; }
             #left-console { bottom: 12px; left: 12px; }
             #injector-pad-wrapper { width: 146px; height: 146px; }
             #injector-pad-wrapper::before { width: 104px; height: 104px; }
@@ -776,8 +1009,17 @@
             <button class="mode-btn active" data-mode="puzzle" id="tab-puzzle">1. コードパズル</button>
             <button class="mode-btn" data-mode="timing" id="tab-timing">2. ジャスト解決</button>
             <button class="mode-btn" data-mode="survival" id="tab-survival">3. テンション防衛</button>
+            <button class="mode-btn" data-mode="route" id="tab-route">4. 五度圏迷路</button>
+            <button class="mode-btn" data-mode="mod" id="tab-mod">5. 転調サバイバル</button>
+            <button class="mode-btn" data-mode="hunter" id="tab-hunter">6. 調号迎撃</button>
+            <button class="mode-btn" data-mode="detective" id="tab-detective">7. 和声推理</button>
         </div>
         <div class="top-right-controls">
+            <button class="icon-btn" id="btn-top-pause" title="Pause (P / Esc)" aria-label="Pause" disabled>
+                <svg id="icon-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                <svg id="icon-play" style="display:none" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <span id="top-pause-label">一時停止</span>
+            </button>
             <button class="icon-btn" id="btn-help">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                 <span id="help-btn-label">遊び方</span>
@@ -847,17 +1089,61 @@
         </button>
     </div>
 
+    <!-- Expansion Bottom Bar (Modes 4 & 7) -->
+    <div id="exp-bottom-bar">
+        <button class="exp-pill-btn" id="btn-rt-ccw" style="display:none;">◀ -1 (+4度 / A)</button>
+        <button class="exp-pill-btn accent" id="btn-rt-warp" style="display:none;">⚡ +3 ワープ (W)</button>
+        <button class="exp-pill-btn" id="btn-rt-cw" style="display:none;">▶ +1 (+5度 / D)</button>
+        <button class="exp-pill-btn" id="btn-route-reset" style="display:none;">やり直し</button>
+        <button class="exp-pill-btn" id="btn-det-play" style="display:none;">🔊 進行を聴く</button>
+        <button class="exp-pill-btn accent" id="btn-det-hint" style="display:none;">次のコードを見る</button>
+        <button class="exp-pill-btn" id="btn-det-memo" style="display:none;">除外メモ: OFF</button>
+    </div>
+
     <!-- 3-Second Countdown Overlay -->
     <div id="countdown-overlay"><div id="countdown-text" class="countdown-num">3</div></div>
 
+    <!-- Pause Overlay -->
+    <div id="pause-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <div class="pause-card">
+            <h2 class="pause-title" id="pause-title">一時停止中</h2>
+            <p class="pause-sub" id="pause-sub"></p>
+            <div class="pause-actions">
+                <button class="pause-btn-primary" id="btn-pause-resume">再開 (P / Esc)</button>
+                <button class="pause-btn-secondary" id="btn-pause-restart">このモードをやり直す</button>
+                <button class="pause-btn-secondary" id="btn-pause-menu">ゲーム選択に戻る</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Floating Judgment Toast -->
     <div id="feedback-toast"></div>
+
+    <!-- Arcade Title Screen -->
+    <div id="title-overlay">
+        <div class="title-stage">
+            <div class="title-lang-wrap">
+                <div class="lang-pill-group" id="title-lang-toggle">
+                    <button class="lang-pill active" data-lang="ja">JP</button>
+                    <button class="lang-pill" data-lang="en">EN</button>
+                </div>
+            </div>
+            <div class="title-kicker" id="title-kicker">CIRCLE OF FIFTHS ARCADE</div>
+            <h1 class="title-logo">HARMONIC ORBIT</h1>
+            <p class="title-sub" id="title-sub">宇宙と五度圏を舞台に、直感と音感で挑む7つの音楽理論ゲーム。</p>
+            <button class="arcade-start-btn" id="btn-arcade-start">START</button>
+            <div class="title-hint" id="title-hint">タップ または ENTER キーでモード選択へ</div>
+        </div>
+    </div>
 
     <!-- Standby / 3-Mode Selector & Scale Setup & GAME START Overlay -->
     <div id="start-overlay">
         <div class="start-card">
             <div class="start-top-row">
-                <div class="start-brand">HARMONIC ORBIT</div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="start-brand">HARMONIC ORBIT</div>
+                    <button class="title-back-btn" id="btn-back-title">◀ タイトル</button>
+                </div>
                 <div class="lang-pill-group" id="start-lang-toggle">
                     <button class="lang-pill active" data-lang="ja">JP</button>
                     <button class="lang-pill" data-lang="en">EN</button>
@@ -885,6 +1171,34 @@
                         <span class="start-mode-card-tag">SURVIVAL</span>
                     </div>
                     <div class="start-mode-card-desc" id="card-desc-survival">赤い不協和オーブを三和音や主音・5度で浄化し、テンション100%到達を防ぎきろう。</div>
+                </button>
+                <button class="start-mode-card" data-mode="route" id="card-route">
+                    <div class="start-mode-card-head">
+                        <span id="card-title-route">4. 五度圏迷路</span>
+                        <span class="start-mode-card-tag">ROUTE</span>
+                    </div>
+                    <div class="start-mode-card-desc" id="card-desc-route">-1(+4度)・+1(+5度)・回数制限付き+3ワープだけでブラックホールを避けて目標コード進行を踏破。</div>
+                </button>
+                <button class="start-mode-card" data-mode="mod" id="card-mod">
+                    <div class="start-mode-card-head">
+                        <span id="card-title-mod">5. 転調サバイバル</span>
+                        <span class="start-mode-card-tag">MODULATION</span>
+                    </div>
+                    <div class="start-mode-card-desc" id="card-desc-mod">次々と転調する恒星（調）に合わせ、現在の調に含まれないノンダイアトニック和音だけをタッチで除外。</div>
+                </button>
+                <button class="start-mode-card" data-mode="hunter" id="card-hunter">
+                    <div class="start-mode-card-head">
+                        <span id="card-title-hunter">6. 調号迎撃</span>
+                        <span class="start-mode-card-tag">KEY HUNTER</span>
+                    </div>
+                    <div class="start-mode-card-desc" id="card-desc-hunter">C(0♯/♭)を基準に♯は時計回り・♭は反時計回りに数えて、飛来する指令彗星を回転惑星から迎撃。</div>
+                </button>
+                <button class="start-mode-card" data-mode="detective" id="card-detective">
+                    <div class="start-mode-card-head">
+                        <span id="card-title-detective">7. 和声推理</span>
+                        <span class="start-mode-card-tag">DETECTIVE</span>
+                    </div>
+                    <div class="start-mode-card-desc" id="card-desc-detective">1コードずつ明かされる進行の響きと除外メモを頼りに、少ないヒント数で真の主星を推理。</div>
                 </button>
             </div>
 
@@ -960,7 +1274,11 @@
                 tabs: {
                     puzzle: '1. コードパズル',
                     timing: '2. ジャスト解決',
-                    survival: '3. テンション防衛'
+                    survival: '3. テンション防衛',
+                    route: '4. 五度圏迷路',
+                    mod: '5. 転調サバイバル',
+                    hunter: '6. 調号迎撃',
+                    detective: '7. 和声推理'
                 },
                 helpBtn: '遊び方',
                 startHeading: 'ゲームモードを選択',
@@ -972,7 +1290,11 @@
                 startModes: {
                     puzzle: { title: '1. コードパズル', desc: '左下の五度圏パレットから音を発射し、目標コードの構成音をすべて同時に軌道へ揃えよう。' },
                     timing: { title: '2. ジャスト解決', desc: '中心の点線リングにオーブが重なる瞬間に RESOLVE（またはSpaceキー）で解決させよう。' },
-                    survival: { title: '3. テンション防衛', desc: '赤い不協和オーブを三和音や主音・5度で浄化し、テンション100%到達を防ぎきろう。' }
+                    survival: { title: '3. テンション防衛', desc: '赤い不協和オーブを三和音や主音・5度で浄化し、テンション100%到達を防ぎきろう。' },
+                    route: { title: '4. 五度圏迷路', desc: '-1(+4度)・+1(+5度)・回数制限付き+3ワープだけでブラックホールを避けて目標コード進行を踏破。' },
+                    mod: { title: '5. 転調サバイバル', desc: '次々と転調する恒星（調）に合わせ、現在の調に含まれないノンダイアトニック和音だけをタッチで除外。' },
+                    hunter: { title: '6. 調号迎撃', desc: 'C(0♯/♭)を基準に♯は時計回り・♭は反時計回りに数えて、飛来する指令彗星を回転惑星から迎撃。' },
+                    detective: { title: '7. 和声推理', desc: '1コードずつ明かされる進行の響きと除外メモを頼りに、少ないヒント数で真の主星を推理。' }
                 },
                 settingsTitle: '設定 / SETTINGS',
                 lblRoot: 'Tonic Center (主音)',
@@ -987,7 +1309,7 @@
                 survivalTitle: 'Harmonic Tension (100%で終了)',
                 survivalNone: 'なし',
                 survivalHintPrefix: '軌道上の音',
-                survivalHintSuffix: '三和音(メジャー/マイナー)か主音/5度で浄化',
+                survivalHintSuffix: '敵を含む三和音か主音/5度で浄化（1発+3%）',
                 helpModalTitle: '遊び方ガイド (How to Play)',
                 closeBtn: '戻る',
                 playAgainBtn: 'ゲーム選択へ (もう一度遊ぶ)',
@@ -1006,7 +1328,23 @@
                     </div>
                     <div class="guide-section">
                         <div class="guide-section-title">3. テンション防衛 <span class="guide-tag">SURVIVAL</span></div>
-                        <div>撃った音を含むメジャー/マイナー三和音で全浄化。<strong>主音・5度</strong>は撃った音と敵1個を相殺します（再使用2.5秒）。25秒ごとに転調。</div>
+                        <div><strong>敵の音を1つ以上含む</strong>メジャー/マイナー三和音で、使った3音が消えます（-18%）。<strong>主音・5度</strong>は撃った音と敵1個を相殺（再使用2.5秒）。1発ごとにテンション+3%。25秒ごとに転調。</div>
+                    </div>
+                    <div class="guide-section">
+                        <div class="guide-section-title">4. 五度圏迷路 <span class="guide-tag">ROUTE</span></div>
+                        <div>下部の推進ボタン（<code>-1 / +1 / +3ワープ</code>、または <code>A/D/W</code>）だけで移動し、ブラックホールを避けて目標コード順を通過します。</div>
+                    </div>
+                    <div class="guide-section">
+                        <div class="guide-section-title">5. 転調サバイバル <span class="guide-tag">MODULATION</span></div>
+                        <div>中央の調が一定時間ごとに転調します。現在の調に<strong>含まれない和音（ノンダイアトニック）だけ</strong>をタップで除外し、調内の和音は通します。</div>
+                    </div>
+                    <div class="guide-section">
+                        <div class="guide-section-title">6. 調号迎撃 <span class="guide-tag">KEY HUNTER</span></div>
+                        <div><code>C(0♯/♭)</code> を基準に、♯は時計回り・♭は反時計回りに数えて、飛来する彗星に合う回転惑星をタップして撃墜します。</div>
+                    </div>
+                    <div class="guide-section">
+                        <div class="guide-section-title">7. 和声推理 <span class="guide-tag">DETECTIVE</span></div>
+                        <div>1コードずつ公開される進行を耳で聴き直し、除外メモを活用しながら五度圏上の真の主星を特定します。</div>
                     </div>
                 `
             },
@@ -1014,7 +1352,11 @@
                 tabs: {
                     puzzle: '1. Chord Puzzle',
                     timing: '2. Orbit Timing',
-                    survival: '3. Tension Survival'
+                    survival: '3. Tension Survival',
+                    route: '4. Harmonic Route',
+                    mod: '5. Modulation',
+                    hunter: '6. Key Hunter',
+                    detective: '7. Harmonic Detective'
                 },
                 helpBtn: 'Guide',
                 startHeading: 'Select a Game Mode',
@@ -1026,7 +1368,11 @@
                 startModes: {
                     puzzle: { title: '1. Chord Puzzle', desc: 'Launch notes from the Circle of Fifths pad so all target chord tones orbit simultaneously.' },
                     timing: { title: '2. Orbit Timing', desc: 'Press RESOLVE (or Spacebar / tap) right as each incoming orb crosses the dashed ring.' },
-                    survival: { title: '3. Tension Survival', desc: 'Purify dissonant crimson orbs by forming triads or shooting the Tonic / 5th before Tension hits 100%.' }
+                    survival: { title: '3. Tension Survival', desc: 'Purify dissonant crimson orbs by forming triads or shooting the Tonic / 5th before Tension hits 100%.' },
+                    route: { title: '4. Harmonic Route', desc: 'Navigate using -1, +1, and limited +3 Warps around Black Holes to hit the chord sequence.' },
+                    mod: { title: '5. Modulation', desc: 'As the central key modulates, tap ONLY non-diatonic asteroid chords to purge them.' },
+                    hunter: { title: '6. Key Hunter', desc: 'Count from C(0♯/♭)—♯ clockwise, ♭ counter-clockwise—to intercept incoming signal comets.' },
+                    detective: { title: '7. Harmonic Detective', desc: 'Deduce the hidden Major Key from revealed chords using ear replay and elimination memos.' }
                 },
                 settingsTitle: 'SETTINGS',
                 lblRoot: 'Tonic Center (Key)',
@@ -1060,7 +1406,23 @@
                     </div>
                     <div class="guide-section">
                         <div class="guide-section-title">3. Tension Survival <span class="guide-tag">SURVIVAL</span></div>
-                        <div>A major/minor triad that includes your shot purges everything. <strong>Tonic or 5th</strong> cancels itself and one enemy (2.5s cooldown).</div>
+                        <div>A major/minor triad using <strong>at least one enemy note</strong> removes those 3 orbs (-18%). <strong>Tonic or 5th</strong> cancels one enemy (2.5s cooldown). Each shot adds +3% tension.</div>
+                    </div>
+                    <div class="guide-section">
+                        <div class="guide-section-title">4. Harmonic Route <span class="guide-tag">ROUTE</span></div>
+                        <div>Use only <code>-1 / +1 / +3 Warp</code> thrusters (or <code>A/D/W</code>) to reach the target chords while avoiding Black Holes.</div>
+                    </div>
+                    <div class="guide-section">
+                        <div class="guide-section-title">5. Modulation <span class="guide-tag">MODULATION</span></div>
+                        <div>Tap ONLY non-diatonic chord asteroids to purge them; let diatonic chords pass safely into the modulated key.</div>
+                    </div>
+                    <div class="guide-section">
+                        <div class="guide-section-title">6. Key Hunter <span class="guide-tag">KEY HUNTER</span></div>
+                        <div>Count from <code>C(0♯/♭)</code>—♯ clockwise, ♭ counter-clockwise—and tap the matching rotating planet before comets hit.</div>
+                    </div>
+                    <div class="guide-section">
+                        <div class="guide-section-title">7. Harmonic Detective <span class="guide-tag">DETECTIVE</span></div>
+                        <div>Replay clues by ear, mark off ruled-out keys in Memo mode, and tap the true Major Key planet.</div>
                     </div>
                 `
             }
@@ -1413,7 +1775,7 @@
                         tension = Math.min(100, tension + 12);
                         showToast('+12% TENSION', '#fb7185');
                     } else {
-                        tension = Math.max(0, tension - 6);
+                        // 自分の音が中心に落ちても回復しない
                     }
                     updateHUD();
                 } else if (gameMode === 'puzzle' && !isGameOver) {
@@ -1653,19 +2015,22 @@
             for (let r = 0; r < 12; r++) {
                 for (const shape of [[0, 4, 7], [0, 3, 7]]) {
                     const triad = shape.map(iv => (r + iv) % 12);
-                    if (triad.includes(shot.noteIndex) && triad.every(n => present.has(n))) {
-                        survivalPurified += 1;
-                        combo += 1;
-                        maxCombo = Math.max(maxCombo, combo);
-                        score += 400 * combo;
-                        tension = Math.max(0, tension - 28);
-                        playSuccessChord(triad);
-                        showToast('TRIAD PURIFY! -28%', '#5eead4');
-                        activeNotes.forEach(o => burstOrb(o.x, o.y, o.hue, 18));
-                        activeNotes = [];
-                        updateHUD();
-                        return;
-                    }
+                    if (!triad.includes(shot.noteIndex) || !triad.every(n => present.has(n))) continue;
+                    // 各音1個ずつ使う（敵を優先）。敵を1つ以上含まない三和音は無効
+                    const used = triad.map(n => n === shot.noteIndex ? shot
+                        : (activeNotes.find(o => o.noteIndex === n && o.isEnemy) || activeNotes.find(o => o.noteIndex === n)));
+                    if (!used.some(o => o.isEnemy)) continue;
+                    survivalPurified += 1;
+                    combo += 1;
+                    maxCombo = Math.max(maxCombo, combo);
+                    score += 400 * combo;
+                    tension = Math.max(0, tension - 18);
+                    playSuccessChord(triad);
+                    showToast('TRIAD PURIFY! -18%', '#5eead4');
+                    used.forEach(o => burstOrb(o.x, o.y, o.hue, 18));
+                    activeNotes = activeNotes.filter(o => !used.includes(o));
+                    updateHUD();
+                    return;
                 }
             }
             const interval = (shot.noteIndex - currentRoot + 12) % 12;
@@ -1683,16 +2048,18 @@
 
         function computeSurvivalTensionDelta(dt) {
             let dissonance = 0;
-            for (let i = 0; i < activeNotes.length; i++) {
-                for (let j = i + 1; j < activeNotes.length; j++) {
-                    const diff = Math.abs(activeNotes[i].noteIndex - activeNotes[j].noteIndex);
+            const pcs = [...new Set(activeNotes.map(o => o.noteIndex))];
+            for (let i = 0; i < pcs.length; i++) {
+                for (let j = i + 1; j < pcs.length; j++) {
+                    const diff = Math.abs(pcs[i] - pcs[j]);
                     const semi = diff > 6 ? 12 - diff : diff;
                     if (semi === 1) dissonance += 5.5;
                     else if (semi === 6) dissonance += 4.2;
                     else if (semi === 2) dissonance += 1.6;
-                    else if (semi === 5 || semi === 4 || semi === 3) dissonance -= 0.7;
+                    else if (semi >= 3) dissonance -= 0.7;
                 }
             }
+            dissonance = Math.max(0, dissonance); // 協和音を溜めても回復しない
             const enemyPressure = activeNotes.filter(o => o.isEnemy).length * 1.1;
             tension = Math.max(0, Math.min(100, tension + (dissonance + enemyPressure) * dt));
             if (tension >= 100 && !isGameOver) {
@@ -1738,6 +2105,252 @@
             }
         }
 
+        // --- Expansion Modes 4-7 (Route, Modulation, Key Hunter, Harmonic Detective) ---
+        const expBottomBar = document.getElementById('exp-bottom-bar');
+        const keySigs = ["0♯/♭", "1♯", "2♯", "3♯", "4♯", "5♯", "6♯/6♭", "5♭", "4♭", "3♭", "2♭", "1♭"];
+        const expRoute = { stage: 1, pos: 0, startPos: 0, targets: [], targetIdx: 0, movesLeft: 7, maxMoves: 7, warpsLeft: 2, maxWarps: 2, blocked: [], trail: [] };
+        const expMod = { lives: 5, keyFifthIdx: 0, modTimer: 11, modInterval: 11, asteroids: [], spawnTimer: 0.8 };
+        const expHunter = { lives: 5, rot: 0, comets: [], lasers: [], spawnTimer: 0.6 };
+        const expDet = { lives: 3, caseNum: 1, secretKey: 0, prog: [], revealed: 1, memoMode: false, ruledOut: Array(12).fill(false) };
+
+        function isExpMode(m = gameMode) {
+            return m === 'route' || m === 'mod' || m === 'hunter' || m === 'detective';
+        }
+        function expRingGeom() {
+            const cx = tonicPos.x, cy = tonicPos.y + 18;
+            const ringR = Math.max(88, Math.min(width * 0.34, height * 0.24, 195));
+            return { cx, cy, ringR };
+        }
+        function getDiatonicFifths(kFifthIdx) {
+            return [
+                { name: noteNames[circleOfFifthsOrder[kFifthIdx]], noteIdx: circleOfFifthsOrder[kFifthIdx], isMinor: false },
+                { name: noteNames[circleOfFifthsOrder[(kFifthIdx + 2) % 12]] + "m", noteIdx: circleOfFifthsOrder[(kFifthIdx + 2) % 12], isMinor: true },
+                { name: noteNames[circleOfFifthsOrder[(kFifthIdx + 4) % 12]] + "m", noteIdx: circleOfFifthsOrder[(kFifthIdx + 4) % 12], isMinor: true },
+                { name: noteNames[circleOfFifthsOrder[(kFifthIdx + 11) % 12]], noteIdx: circleOfFifthsOrder[(kFifthIdx + 11) % 12], isMinor: false },
+                { name: noteNames[circleOfFifthsOrder[(kFifthIdx + 1) % 12]], noteIdx: circleOfFifthsOrder[(kFifthIdx + 1) % 12], isMinor: false },
+                { name: noteNames[circleOfFifthsOrder[(kFifthIdx + 3) % 12]] + "m", noteIdx: circleOfFifthsOrder[(kFifthIdx + 3) % 12], isMinor: true }
+            ];
+        }
+        function chordMatchesFifthKey(chordName, kFifthIdx) {
+            return getDiatonicFifths(kFifthIdx).some(c => c.name === chordName);
+        }
+        function playExpTriad(noteIdx, isMinor = false, delay = 0) {
+            if (isMuted || !audioCtx) return;
+            const ivs = isMinor ? [0, 3, 7] : [0, 4, 7];
+            ivs.forEach((iv, i) => playTone(noteFrequencies[(noteIdx + iv) % 12], 'sine', 0.45, i === 0 ? 0.12 : 0.08, delay));
+        }
+
+        function drawExpOrb(x, y, r, hue, label, alpha = 1, badge = "") {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            const outer = ctx.createRadialGradient(x, y, r * 0.2, x, y, r * 2.1);
+            outer.addColorStop(0, getHsla(hue, 95, 56, 0.34));
+            outer.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = outer;
+            ctx.beginPath(); ctx.arc(x, y, r * 2.1, 0, Math.PI * 2); ctx.fill();
+
+            const core = ctx.createRadialGradient(x, y, 0, x, y, r);
+            core.addColorStop(0, getHsla(hue, 75, 16, 0.92));
+            core.addColorStop(0.65, getHsla(hue, 88, 34, 0.86));
+            core.addColorStop(1, getHsla(hue, 96, 56, 0.72));
+            ctx.fillStyle = core;
+            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+
+            ctx.strokeStyle = getHsla(hue, 95, 68, 0.9);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+
+            if (label) {
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `700 ${label.length > 4 ? r * 0.36 : (label.length > 2 ? r * 0.48 : r * 0.68)}px "Outfit", "JetBrains Mono", sans-serif`;
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(label, x, y + (badge ? -3 : 0.5));
+            }
+            if (badge) {
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '700 8.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(badge, x, y + r * 0.48);
+            }
+            ctx.restore();
+        }
+
+        function initExpRoute(reset = true) {
+            if (reset) { expRoute.stage = 1; score = 0; combo = 0; }
+            expRoute.startPos = (expRoute.stage === 1) ? 0 : Math.floor(Math.random() * 12);
+            expRoute.pos = expRoute.startPos;
+            expRoute.trail = [expRoute.pos];
+            expRoute.blocked = [];
+            const len = Math.min(4, 2 + Math.floor(expRoute.stage / 2));
+            expRoute.targets = [];
+            let simPos = expRoute.startPos, simMoves = 0, warpsUsed = 0;
+            for (let i = 0; i < len; i++) {
+                if (warpsUsed < 2 && Math.random() < 0.45) {
+                    simPos = (simPos + 3) % 12; simMoves += 1; warpsUsed++;
+                } else {
+                    const steps = 1 + Math.floor(Math.random() * 2);
+                    const dir = Math.random() < 0.5 ? 1 : 11;
+                    simPos = (simPos + dir * steps) % 12; simMoves += steps;
+                }
+                expRoute.targets.push(simPos);
+            }
+            if (expRoute.stage >= 2) {
+                for (let k = 0; k < 12; k++) {
+                    if (k !== expRoute.startPos && !expRoute.targets.includes(k) && Math.random() < 0.22) {
+                        expRoute.blocked.push(k);
+                        if (expRoute.blocked.length >= 2) break;
+                    }
+                }
+            }
+            expRoute.maxWarps = Math.max(1, warpsUsed + 1);
+            expRoute.warpsLeft = expRoute.maxWarps;
+            expRoute.maxMoves = simMoves + 2;
+            expRoute.movesLeft = expRoute.maxMoves;
+            expRoute.targetIdx = 0;
+            if (!routeSolvable()) initExpRoute(false);
+        }
+        function routeSolvable() {
+            const R = expRoute, seen = new Set();
+            let frontier = [[R.startPos, 0, R.maxWarps]];
+            for (let m = 0; m < R.maxMoves; m++) {
+                const next = [];
+                for (const [p, i, w] of frontier) {
+                    for (const d of [1, 11, 3]) {
+                        const n = (p + d) % 12;
+                        if ((d === 3 && !w) || R.blocked.includes(n)) continue;
+                        const j = n === R.targets[i] ? i + 1 : i, v = w - (d === 3 ? 1 : 0);
+                        if (j === R.targets.length) return true;
+                        if (!seen.has(`${n},${j},${v}`)) { seen.add(`${n},${j},${v}`); next.push([n, j, v]); }
+                    }
+                }
+                frontier = next;
+            }
+            return false;
+        }
+        function resetExpRoute() {
+            expRoute.pos = expRoute.startPos; expRoute.trail = [expRoute.pos];
+            expRoute.targetIdx = 0; expRoute.movesLeft = expRoute.maxMoves; expRoute.warpsLeft = expRoute.maxWarps;
+            playExpTriad(circleOfFifthsOrder[expRoute.pos]);
+            syncExpBottomBar(); updateMissionUI(); updateHUD();
+        }
+        function thrustExpRoute(delta, isWarp = false) {
+            if (gameMode !== 'route' || isGameOver || isPaused || !hasStarted) return;
+            if (isWarp && expRoute.warpsLeft <= 0) return;
+            initAudio();
+            const nextPos = (expRoute.pos + delta + 12) % 12;
+            if (expRoute.blocked.includes(nextPos)) {
+                playErrorBuzz();
+                showToast(currentLang === 'ja' ? 'ブラックホールで進行不可！' : 'Blocked by Black Hole!', '#fb7185');
+                return;
+            }
+            expRoute.pos = nextPos; expRoute.trail.push(nextPos);
+            expRoute.movesLeft--; if (isWarp) expRoute.warpsLeft--;
+            playExpTriad(circleOfFifthsOrder[nextPos]);
+            if (nextPos === expRoute.targets[expRoute.targetIdx]) {
+                expRoute.targetIdx++;
+                showToast('CHECKPOINT!', '#5eead4');
+                if (expRoute.targetIdx >= expRoute.targets.length) {
+                    const bonus = 150 + expRoute.movesLeft * 40 + expRoute.warpsLeft * 25;
+                    score += bonus; combo++; maxCombo = Math.max(maxCombo, combo);
+                    try { if (score > getBest('route')) localStorage.setItem('ho_best_route', score); } catch (e) {}
+                    expRoute.stage++;
+                    showToast(`ROUTE CLEAR! +${bonus}`, '#fbbf24');
+                    initExpRoute(false);
+                }
+            } else if (expRoute.movesLeft <= 0) {
+                combo = 0;
+                showToast(currentLang === 'ja' ? '燃料切れ！リトライ' : 'Out of Fuel!', '#fb7185');
+                resetExpRoute();
+            }
+            syncExpBottomBar(); updateMissionUI(); updateHUD();
+        }
+
+        function initExpMod() {
+            expMod.lives = 5; expMod.keyFifthIdx = 0; expMod.modInterval = 11; expMod.modTimer = 11;
+            expMod.asteroids = []; expMod.spawnTimer = 0.8;
+            spawnExpModAsteroid();
+        }
+        function spawnExpModAsteroid() {
+            const diat = getDiatonicFifths(expMod.keyFifthIdx);
+            const isDiat = Math.random() < 0.58;
+            let c;
+            if (isDiat) c = diat[Math.floor(Math.random() * diat.length)];
+            else {
+                const rNote = circleOfFifthsOrder[(expMod.keyFifthIdx + 5 + Math.floor(Math.random() * 5)) % 12];
+                const isM = Math.random() < 0.4;
+                c = { name: noteNames[rNote] + (isM ? "m" : ""), noteIdx: rNote, isMinor: isM };
+            }
+            expMod.asteroids.push({
+                name: c.name, noteIdx: c.noteIdx, isMinor: c.isMinor,
+                ang: (-0.18 + Math.random() * 1.36) * Math.PI,
+                dist: Math.min(width * 0.45, height * 0.39),
+                speed: (Math.min(width * 0.45, height * 0.39) - 44) / Math.max(4.5, 7.5 - score * 0.002)
+            });
+        }
+
+        function initExpHunter() {
+            expHunter.lives = 5; expHunter.rot = 0; expHunter.comets = []; expHunter.lasers = []; expHunter.spawnTimer = 0.6;
+            spawnExpHunterComet();
+        }
+        function spawnExpHunterComet() {
+            const type = Math.floor(Math.random() * 3);
+            const k = Math.floor(Math.random() * 12);
+            const kName = noteNames[circleOfFifthsOrder[k]];
+            let label = "", ansFifthIdx = k;
+            if (type === 0) { label = `Key:${keySigs[k]}`; ansFifthIdx = k; }
+            else if (type === 1) { label = `V of ${kName}`; ansFifthIdx = (k + 1) % 12; }
+            else { label = `IV of ${kName}`; ansFifthIdx = (k + 11) % 12; }
+            expHunter.comets.push({
+                label, ansFifthIdx,
+                ang: (-0.18 + Math.random() * 1.36) * Math.PI,
+                dist: Math.min(width * 0.45, height * 0.39),
+                speed: (Math.min(width * 0.45, height * 0.39) - expRingGeom().ringR) / Math.max(3, 5 - score * 0.001)
+            });
+        }
+
+        function initExpDet() {
+            expDet.lives = 3; expDet.caseNum = 1; expDet.memoMode = false;
+            nextExpDetCase();
+        }
+        function nextExpDetCase() {
+            expDet.secretKey = Math.floor(Math.random() * 12);
+            const d = getDiatonicFifths(expDet.secretKey);
+            const pats = [[d[1], d[4], d[5], d[3]], [d[3], d[1], d[4], d[5]], [d[2], d[5], d[3], d[4]]]; // 主和音は出さない
+            expDet.prog = pats[Math.floor(Math.random() * pats.length)];
+            expDet.revealed = 1;
+            expDet.ruledOut = Array(12).fill(false);
+            if (hasStarted) playExpTriad(expDet.prog[0].noteIdx, expDet.prog[0].isMinor);
+        }
+        function replayExpDetClues() {
+            if (gameMode !== 'detective' || isGameOver || isPaused || !hasStarted) return;
+            initAudio();
+            for (let i = 0; i < expDet.revealed; i++) {
+                const c = expDet.prog[i];
+                playExpTriad(c.noteIdx, c.isMinor, i * 0.42);
+            }
+        }
+
+        function syncExpBottomBar() {
+            const show = hasStarted && !isGameOver && (gameMode === 'route' || gameMode === 'detective');
+            expBottomBar.classList.toggle('visible', show);
+            const isRt = show && gameMode === 'route';
+            document.getElementById('btn-rt-ccw').style.display = isRt ? 'inline-flex' : 'none';
+            document.getElementById('btn-rt-warp').style.display = isRt ? 'inline-flex' : 'none';
+            document.getElementById('btn-rt-warp').disabled = expRoute.warpsLeft <= 0;
+            document.getElementById('btn-rt-cw').style.display = isRt ? 'inline-flex' : 'none';
+            document.getElementById('btn-route-reset').style.display = isRt ? 'inline-flex' : 'none';
+
+            const isDt = show && gameMode === 'detective';
+            document.getElementById('btn-det-play').style.display = isDt ? 'inline-flex' : 'none';
+            const hBtn = document.getElementById('btn-det-hint');
+            hBtn.style.display = isDt ? 'inline-flex' : 'none';
+            hBtn.disabled = expDet.revealed >= expDet.prog.length;
+            const mBtn = document.getElementById('btn-det-memo');
+            mBtn.style.display = isDt ? 'inline-flex' : 'none';
+            mBtn.classList.toggle('active', expDet.memoMode);
+            mBtn.textContent = (currentLang === 'ja' ? '除外メモ: ' : 'Memo: ') + (expDet.memoMode ? 'ON' : 'OFF');
+        }
+
         // --- Language & UI Updates ---
 
         function updateStartOverlayContent() {
@@ -1753,11 +2366,16 @@
                 startRootSelect.options[0].textContent = t.randomTonic;
             }
 
-            ['puzzle', 'timing', 'survival'].forEach(m => {
-                document.getElementById(`card-title-${m}`).textContent = t.startModes[m].title;
-                document.getElementById(`card-desc-${m}`).textContent = t.startModes[m].desc + (getBest(m) ? `（BEST ${getBest(m).toLocaleString()}）` : '');
-                document.getElementById(`card-${m}`).classList.toggle('selected', gameMode === m);
+            ['puzzle', 'timing', 'survival', 'route', 'mod', 'hunter', 'detective'].forEach(m => {
+                const titleEl = document.getElementById(`card-title-${m}`);
+                const descEl = document.getElementById(`card-desc-${m}`);
+                const cardEl = document.getElementById(`card-${m}`);
+                if (titleEl && t.startModes[m]) titleEl.textContent = t.startModes[m].title;
+                if (descEl && t.startModes[m]) descEl.textContent = t.startModes[m].desc + (getBest(m) ? `（BEST ${getBest(m).toLocaleString()}）` : '');
+                if (cardEl) cardEl.classList.toggle('selected', gameMode === m);
             });
+            const setupBox = document.querySelector('.start-setup-box');
+            if (setupBox) setupBox.style.display = isExpMode() ? 'none' : 'grid';
         }
 
         function applyLanguage(lang) {
@@ -1767,6 +2385,13 @@
             document.getElementById('tab-puzzle').textContent = t.tabs.puzzle;
             document.getElementById('tab-timing').textContent = t.tabs.timing;
             document.getElementById('tab-survival').textContent = t.tabs.survival;
+            document.getElementById('tab-route').textContent = t.tabs.route;
+            document.getElementById('tab-mod').textContent = t.tabs.mod;
+            document.getElementById('tab-hunter').textContent = t.tabs.hunter;
+            document.getElementById('tab-detective').textContent = t.tabs.detective;
+            document.getElementById('btn-route-reset').textContent = lang === 'ja' ? 'やり直し' : 'Reset';
+            document.getElementById('btn-det-play').textContent = lang === 'ja' ? '🔊 進行を聴く' : '🔊 Replay Clues';
+            document.getElementById('btn-det-hint').textContent = lang === 'ja' ? '次のコードを見る' : 'Reveal Next Chord';
             document.getElementById('help-btn-label').textContent = t.helpBtn;
             document.getElementById('btn-lang').textContent = lang === 'ja' ? 'JP / EN' : 'EN / JP';
 
@@ -1776,8 +2401,21 @@
             document.getElementById('lbl-gravity').firstElementChild.textContent = t.lblGravity;
             document.getElementById('btn-restart-mode').textContent = t.restartBtn;
             document.getElementById('btn-pause').textContent = isPaused ? t.resume : t.pause;
+            document.getElementById('top-pause-label').textContent = isPaused ? (lang === 'ja' ? '再開' : 'Resume') : (lang === 'ja' ? '一時停止' : 'Pause');
+            document.getElementById('pause-title').textContent = lang === 'ja' ? '一時停止中' : 'PAUSED';
+            document.getElementById('btn-pause-resume').textContent = lang === 'ja' ? '再開 (P / Esc)' : 'Resume (P / Esc)';
+            document.getElementById('btn-pause-restart').textContent = lang === 'ja' ? 'このモードをやり直す' : 'Restart Mode';
+            document.getElementById('btn-pause-menu').textContent = t.restartBtn;
+            syncPauseUI();
 
-            [modalLangToggle, startLangToggle].forEach(group => {
+            document.getElementById('title-sub').textContent = lang === 'ja'
+                ? '宇宙と五度圏を舞台に、直感と音感で挑む7つの音楽理論ゲーム。'
+                : '7 Circle-of-Fifths music theory arcade games in deep space.';
+            document.getElementById('title-hint').textContent = lang === 'ja'
+                ? 'タップ または ENTER キーでモード選択へ'
+                : 'TAP OR PRESS ENTER TO SELECT MODE';
+            document.getElementById('btn-back-title').textContent = lang === 'ja' ? '◀ タイトル' : '◀ Title';
+            [modalLangToggle, startLangToggle, document.getElementById('title-lang-toggle')].forEach(group => {
                 group.querySelectorAll('.lang-pill').forEach(p => {
                     p.classList.toggle('active', p.dataset.lang === lang);
                 });
@@ -1799,6 +2437,39 @@
                 btn.classList.toggle('active', btn.dataset.mode === mode);
             });
             resetCurrentMode(showStandby);
+        }
+
+        const pauseOverlay = document.getElementById('pause-overlay');
+        const btnTopPause = document.getElementById('btn-top-pause');
+
+        function syncPauseUI() {
+            const t = i18n[currentLang];
+            const canPause = hasStarted && !isGameOver && !isCountingDown;
+            btnTopPause.disabled = !canPause;
+            btnTopPause.classList.toggle('paused', isPaused && canPause);
+            document.getElementById('icon-pause').style.display = isPaused ? 'none' : 'block';
+            document.getElementById('icon-play').style.display = isPaused ? 'block' : 'none';
+            document.getElementById('top-pause-label').textContent = isPaused
+                ? (currentLang === 'ja' ? '再開' : 'Resume')
+                : (currentLang === 'ja' ? '一時停止' : 'Pause');
+            document.getElementById('btn-pause').textContent = isPaused ? t.resume : t.pause;
+
+            const showOverlay = isPaused && canPause && !modalOverlay.classList.contains('open');
+            pauseOverlay.classList.toggle('open', showOverlay);
+            if (showOverlay) {
+                const modeTitle = (t.startModes[gameMode] && t.startModes[gameMode].title) || gameMode.toUpperCase();
+                document.getElementById('pause-sub').textContent = `${modeTitle}  •  SCORE ${score.toLocaleString()}`;
+            }
+        }
+
+        function setPaused(paused) {
+            if (paused && (!hasStarted || isGameOver || isCountingDown)) return;
+            if (isPaused && !paused && hasStarted && gameMode === 'timing') {
+                timingClock -= BEAT * 4; // 4拍ぶん巻き戻して助走をつける
+                for (let i = 0; i < 4; i++) playTone(98, 'sine', 0.12, 0.12, i * BEAT);
+            }
+            isPaused = !!paused;
+            syncPauseUI();
         }
 
         function clearCountdown() {
@@ -1842,6 +2513,7 @@
             hasStarted = false;
             isPaused = false;
             isCountingDown = true;
+            syncPauseUI();
             startOverlay.classList.add('hidden');
             noteInfoDisplay.textContent = 'GET READY...';
             noteInfoDisplay.style.color = getCircleColor(currentRoot);
@@ -1855,7 +2527,10 @@
                 triggerCountStep('START!', true, 2.0);
                 hasStarted = true;
                 isCountingDown = false;
+                syncPauseUI();
                 noteInfoDisplay.textContent = `${noteNames[currentRoot]} ${currentModeName.split(' ')[0]}`;
+                syncExpBottomBar();
+                if (gameMode === 'detective') replayExpDetClues();
             }, 2850));
             countdownTimerIds.push(setTimeout(() => {
                 countdownOverlay.classList.remove('active');
@@ -1864,11 +2539,14 @@
 
         function resetCurrentMode(showStandby = false) {
             clearCountdown();
+            clearTimeout(expDet.timer); expDet.busy = false;
+            document.querySelector('.start-setup-box').style.display = isExpMode() ? 'none' : '';
+            document.querySelector('.hud-key-strip').style.display = isExpMode() ? 'none' : '';
             const t = i18n[currentLang];
             isGameOver = false;
             isPaused = false;
             hasStarted = !showStandby;
-            document.getElementById('btn-pause').textContent = t.pause;
+            syncPauseUI();
             activeNotes = [];
             timingClock = timingBeat = timingLockUntil = nextShotAt = purgeReadyAt = 0;
             particles = [];
@@ -1878,6 +2556,7 @@
             maxCombo = 0;
 
             padWrapper.classList.remove('disabled');
+            document.getElementById('left-console').style.display = isExpMode() ? 'none' : 'flex';
             timingWrap.style.display = 'none';
 
             if (gameMode === 'puzzle') {
@@ -1899,7 +2578,16 @@
                 survivalSpawnTimer = 0.8;
                 survivalPurified = 0;
                 highlightPaletteTargets(true);
+            } else if (gameMode === 'route') {
+                initExpRoute(true);
+            } else if (gameMode === 'mod') {
+                initExpMod();
+            } else if (gameMode === 'hunter') {
+                initExpHunter();
+            } else if (gameMode === 'detective') {
+                initExpDet();
             }
+            syncExpBottomBar();
 
             if (showStandby) {
                 updateStartOverlayContent();
@@ -1934,6 +2622,17 @@
                     fill.style.width = `${Math.round(tension)}%`;
                     fill.style.background = tension >= 75 ? '#fb7185' : (tension >= 45 ? '#fbbf24' : '#5eead4');
                 }
+            } else if (gameMode === 'route') {
+                hudThirdWrap.innerHTML = `FUEL <span class="stat-val">${expRoute.movesLeft}</span>`;
+            } else if (gameMode === 'mod') {
+                const hearts = '♥'.repeat(Math.max(0, expMod.lives)) + '♡'.repeat(Math.max(0, 5 - expMod.lives));
+                hudThirdWrap.innerHTML = `LIFE <span class="stat-val stat-danger">${hearts}</span>`;
+            } else if (gameMode === 'hunter') {
+                const hearts = '♥'.repeat(Math.max(0, expHunter.lives)) + '♡'.repeat(Math.max(0, 5 - expHunter.lives));
+                hudThirdWrap.innerHTML = `SHIELD <span class="stat-val stat-danger">${hearts}</span>`;
+            } else if (gameMode === 'detective') {
+                const hearts = '♥'.repeat(Math.max(0, expDet.lives)) + '♡'.repeat(Math.max(0, 3 - expDet.lives));
+                hudThirdWrap.innerHTML = `LIFE <span class="stat-val stat-danger">${hearts}</span>`;
             }
         }
 
@@ -1972,6 +2671,29 @@
                     </div>
                     <div class="mission-hint">${t.survivalHintPrefix}: <strong>${orbitingNames}</strong> — ${t.survivalHintSuffix}</div>
                 `;
+            } else if (gameMode === 'route') {
+                const progStr = expRoute.targets.map((tIdx, i) => i < expRoute.targetIdx ? `[${noteNames[circleOfFifthsOrder[tIdx]]}]` : noteNames[circleOfFifthsOrder[tIdx]]).join(' → ');
+                missionArea.innerHTML = `
+                    <div class="target-chord-name" style="font-size:1.05rem;">NOW: ${noteNames[circleOfFifthsOrder[expRoute.pos]]} &nbsp;|&nbsp; ${progStr}</div>
+                    <div class="mission-hint">${currentLang === 'ja' ? `残りワープ: ${expRoute.warpsLeft}回（下部ボタンまたは A/D/W で航行）` : `Warps left: ${expRoute.warpsLeft} (use buttons or A/D/W)`}</div>
+                `;
+            } else if (gameMode === 'mod') {
+                const kName = noteNames[circleOfFifthsOrder[expMod.keyFifthIdx]];
+                missionArea.innerHTML = `
+                    <div class="target-chord-name" style="font-size:1.1rem;">ACTIVE KEY: ${kName} Major (${Math.ceil(expMod.modTimer)}s)</div>
+                    <div class="mission-hint">${currentLang === 'ja' ? '現在の調にない不協和コードだけをタップで除外！（調内の音は通す）' : 'Tap NON-DIATONIC chords to purge! Let diatonic chords pass'}</div>
+                `;
+            } else if (gameMode === 'hunter') {
+                missionArea.innerHTML = `
+                    <div class="target-chord-name" style="font-size:1.05rem;">${currentLang === 'ja' ? '指令彗星を迎撃せよ！' : 'INTERCEPT SIGNAL COMETS!'}</div>
+                    <div class="mission-hint">${currentLang === 'ja' ? 'C(0♯/♭)を基準に、♯は時計回り・♭は反時計回りに数えて迎撃' : 'Count from C(0♯/♭): ♯ clockwise, ♭ counter-clockwise'}</div>
+                `;
+            } else if (gameMode === 'detective') {
+                const shown = expDet.prog.slice(0, expDet.revealed).map(c => c.name).join(' → ');
+                missionArea.innerHTML = `
+                    <div class="target-chord-name" style="font-size:1.08rem;">CASE #${expDet.caseNum}: ${shown}</div>
+                    <div class="mission-hint">${expDet.memoMode ? (currentLang === 'ja' ? 'メモモードON: タップで候補を除外/復帰' : 'Memo ON: Tap planets to cross out') : (currentLang === 'ja' ? '真の主星をタップ！（音声再生や除外メモも活用）' : 'Tap the true Major Key planet!')}</div>
+                `;
             }
         }
 
@@ -1990,6 +2712,8 @@
 
         function endGame(title, htmlSummary) {
             isGameOver = true;
+            isPaused = false;
+            syncPauseUI();
             modalKind = 'gameover';
             modalLangToggle.style.display = 'none';
             modalTitle.textContent = title;
@@ -2010,6 +2734,7 @@
 
         function showHelpModal() {
             isPaused = true;
+            syncPauseUI();
             modalKind = 'help';
             modalLangToggle.style.display = 'inline-flex';
             renderHelpModalContent();
@@ -2139,6 +2864,53 @@
                         updateMissionUI();
                     }
                     computeSurvivalTensionDelta(dt);
+                } else if (gameMode === 'mod') {
+                    expMod.modTimer -= dt;
+                    if (expMod.modTimer <= 0) {
+                        const delta = score > 600 ? (Math.random() < 0.5 ? 1 : 3) : (Math.random() < 0.5 ? 1 : 11);
+                        expMod.keyFifthIdx = (expMod.keyFifthIdx + delta) % 12;
+                        expMod.modInterval = Math.max(6.5, expMod.modInterval - 0.35);
+                        expMod.modTimer = expMod.modInterval;
+                        playExpTriad(circleOfFifthsOrder[expMod.keyFifthIdx]);
+                        showToast(`MODULATE → ${noteNames[circleOfFifthsOrder[expMod.keyFifthIdx]]}`, '#fbbf24');
+                    }
+                    expMod.spawnTimer -= dt;
+                    if (expMod.spawnTimer <= 0) { spawnExpModAsteroid(); expMod.spawnTimer = 1.6; }
+                    for (let i = expMod.asteroids.length - 1; i >= 0; i--) {
+                        const a = expMod.asteroids[i];
+                        a.dist -= a.speed * dt;
+                        if (a.dist <= 44) {
+                            expMod.asteroids.splice(i, 1);
+                            if (!chordMatchesFifthKey(a.name, expMod.keyFifthIdx)) {
+                                combo = 0; expMod.lives--;
+                                playErrorBuzz(); showToast('INTRUSION HIT!', '#fb7185');
+                                if (expMod.lives <= 0) endGame('GAME OVER', `Score: ${score.toLocaleString()} pts`);
+                            } else {
+                                score += 30;
+                                playExpTriad(a.noteIdx, a.isMinor);
+                            }
+                        }
+                    }
+                    updateMissionUI();
+                } else if (gameMode === 'hunter') {
+                    expHunter.rot += dt * 0.22;
+                    expHunter.spawnTimer -= dt;
+                    if (expHunter.spawnTimer <= 0) {
+                        if (expHunter.comets.length < 3) spawnExpHunterComet();
+                        expHunter.spawnTimer = Math.max(1.5, 2.7 - score * 0.0004);
+                    }
+                    const { ringR } = expRingGeom();
+                    for (let i = expHunter.comets.length - 1; i >= 0; i--) {
+                        const c = expHunter.comets[i];
+                        c.dist -= c.speed * dt;
+                        if (c.dist <= ringR) {
+                            expHunter.comets.splice(i, 1);
+                            combo = 0; expHunter.lives--;
+                            playErrorBuzz(); showToast('BREACH!', '#fb7185');
+                            if (expHunter.lives <= 0) endGame('GAME OVER', `Score: ${score.toLocaleString()} pts`);
+                        }
+                    }
+                    expHunter.lasers = expHunter.lasers.filter(l => { l.life -= dt * 3; return l.life > 0; });
                 }
                 updateHUD();
             }
@@ -2207,7 +2979,70 @@
                 else particles[i].draw(ctx);
             }
 
-            drawTonicStar(ctx);
+            if (isExpMode()) {
+                const { cx, cy, ringR } = expRingGeom();
+                ctx.save();
+                ctx.beginPath(); ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)'; ctx.lineWidth = 1.5; ctx.stroke();
+                ctx.restore();
+
+                if (gameMode === 'route') {
+                    if (expRoute.trail.length > 1) {
+                        ctx.save();
+                        ctx.strokeStyle = 'rgba(94, 234, 212, 0.45)'; ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        expRoute.trail.forEach((idx, i) => {
+                            const ang = (idx / 12) * Math.PI * 2 - Math.PI / 2;
+                            const x = cx + Math.cos(ang) * ringR, y = cy + Math.sin(ang) * ringR;
+                            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                        });
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                    for (let i = 0; i < 12; i++) {
+                        const ang = (i / 12) * Math.PI * 2 - Math.PI / 2;
+                        const nx = cx + Math.cos(ang) * ringR, ny = cy + Math.sin(ang) * ringR;
+                        const nIdx = circleOfFifthsOrder[i];
+                        const isBlk = expRoute.blocked.includes(i);
+                        const isCur = i === expRoute.pos;
+                        drawExpOrb(nx, ny, isCur ? 24 : 18, isBlk ? 220 : (isCur ? 170 : getNoteHue(nIdx)), isBlk ? '×' : noteNames[nIdx], isBlk ? 0.4 : 0.92);
+                    }
+                } else if (gameMode === 'mod') {
+                    const kNote = circleOfFifthsOrder[expMod.keyFifthIdx];
+                    drawExpOrb(cx, cy, 34, getNoteHue(kNote), noteNames[kNote]);
+                    for (const a of expMod.asteroids) {
+                        drawExpOrb(cx + Math.cos(a.ang) * a.dist, cy + Math.sin(a.ang) * a.dist, 21, getNoteHue(a.noteIdx), a.name);
+                    }
+                } else if (gameMode === 'hunter') {
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
+                    ctx.font = '700 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('↺ ♭ (CCW)   |   ♯ (CW) ↻', cx, cy - ringR - 28);
+                    ctx.restore();
+                    for (let i = 0; i < 12; i++) {
+                        const ang = (i / 12) * Math.PI * 2 - Math.PI / 2 + expHunter.rot;
+                        const nIdx = circleOfFifthsOrder[i];
+                        drawExpOrb(cx + Math.cos(ang) * ringR, cy + Math.sin(ang) * ringR, 19, getNoteHue(nIdx), noteNames[nIdx], 1, i === 0 ? '0♯/♭' : '');
+                    }
+                    for (const c of expHunter.comets) {
+                        drawExpOrb(cx + Math.cos(c.ang) * c.dist, cy + Math.sin(c.ang) * c.dist, 27, 42, c.label);
+                    }
+                    for (const l of expHunter.lasers) {
+                        ctx.save(); ctx.globalAlpha = l.life; ctx.strokeStyle = l.color; ctx.lineWidth = 3;
+                        ctx.beginPath(); ctx.moveTo(l.x1, l.y1); ctx.lineTo(l.x2, l.y2); ctx.stroke(); ctx.restore();
+                    }
+                } else if (gameMode === 'detective') {
+                    for (let i = 0; i < 12; i++) {
+                        const ang = (i / 12) * Math.PI * 2 - Math.PI / 2;
+                        const nIdx = circleOfFifthsOrder[i];
+                        const out = expDet.ruledOut[i];
+                        drawExpOrb(cx + Math.cos(ang) * ringR, cy + Math.sin(ang) * ringR, 19, out ? 220 : getNoteHue(nIdx), noteNames[nIdx], out ? 0.28 : 1);
+                    }
+                }
+            } else {
+                drawTonicStar(ctx);
+            }
         }
 
         function resize() {
@@ -2249,6 +3084,7 @@
                     if (gameMode === 'survival') {
                         if (performance.now() < nextShotAt) return;
                         nextShotAt = performance.now() + 350;
+                        if (hasStarted && !isPaused && !isGameOver) tension = Math.min(100, tension + 3);
                     }
                     if (gameMode !== 'timing') spawnOrb(noteIdx);
                 });
@@ -2333,7 +3169,7 @@
                 applyLanguage(currentLang === 'ja' ? 'en' : 'ja');
             });
 
-            [modalLangToggle, startLangToggle].forEach(group => {
+            [modalLangToggle, startLangToggle, document.getElementById('title-lang-toggle')].forEach(group => {
                 group.querySelectorAll('.lang-pill').forEach(pill => {
                     pill.addEventListener('click', () => applyLanguage(pill.dataset.lang));
                 });
@@ -2347,10 +3183,25 @@
                 document.getElementById('icon-sound-off').style.display = isMuted ? 'block' : 'none';
             });
 
-            document.getElementById('btn-pause').addEventListener('click', (e) => {
-                if (isGameOver || !hasStarted) return;
-                isPaused = !isPaused;
-                e.target.textContent = isPaused ? i18n[currentLang].resume : i18n[currentLang].pause;
+            document.getElementById('btn-pause').addEventListener('click', () => {
+                if (isGameOver || !hasStarted || isCountingDown) return;
+                setPaused(!isPaused);
+                if (isPaused) document.getElementById('ui-panel').classList.add('hidden');
+            });
+            btnTopPause.addEventListener('click', () => {
+                setPaused(!isPaused);
+            });
+            document.getElementById('btn-pause-resume').addEventListener('click', () => {
+                setPaused(false);
+            });
+            document.getElementById('btn-pause-restart').addEventListener('click', () => {
+                isPaused = false;
+                resetCurrentMode(false);
+                beginPlay();
+            });
+            document.getElementById('btn-pause-menu').addEventListener('click', () => {
+                isPaused = false;
+                resetCurrentMode(true);
             });
 
             document.getElementById('btn-restart-mode').addEventListener('click', () => {
@@ -2358,6 +3209,18 @@
                 resetCurrentMode(true);
             });
 
+            const titleOverlay = document.getElementById('title-overlay');
+            function enterModeSelectFromTitle() {
+                initAudio();
+                [0, 7, 2, 4].forEach((n, idx) => {
+                    setTimeout(() => playTone(noteFrequencies[n] * (idx === 3 ? 2 : 1), 'sine', 0.32, 0.09), idx * 55);
+                });
+                titleOverlay.classList.add('hidden');
+            }
+            document.getElementById('btn-arcade-start').addEventListener('click', enterModeSelectFromTitle);
+            document.getElementById('btn-back-title').addEventListener('click', () => {
+                titleOverlay.classList.remove('hidden');
+            });
             document.getElementById('btn-game-start').addEventListener('click', beginPlay);
             document.getElementById('btn-start-guide').addEventListener('click', showHelpModal);
             document.getElementById('btn-help').addEventListener('click', showHelpModal);
@@ -2367,7 +3230,7 @@
                 if (isGameOver) {
                     resetCurrentMode(true);
                 } else {
-                    isPaused = false;
+                    setPaused(false);
                 }
             });
 
@@ -2386,10 +3249,130 @@
                 }
             }, { passive: false });
 
+            document.getElementById('btn-rt-ccw').addEventListener('click', () => thrustExpRoute(-1, false));
+            document.getElementById('btn-rt-cw').addEventListener('click', () => thrustExpRoute(1, false));
+            document.getElementById('btn-rt-warp').addEventListener('click', () => thrustExpRoute(3, true));
+            document.getElementById('btn-route-reset').addEventListener('click', resetExpRoute);
+            document.getElementById('btn-det-play').addEventListener('click', replayExpDetClues);
+            document.getElementById('btn-det-hint').addEventListener('click', () => {
+                if (!expDet.busy && expDet.revealed < expDet.prog.length) {
+                    const c = expDet.prog[expDet.revealed];
+                    expDet.revealed++;
+                    playExpTriad(c.noteIdx, c.isMinor);
+                    syncExpBottomBar(); updateMissionUI();
+                }
+            });
+            document.getElementById('btn-det-memo').addEventListener('click', () => {
+                expDet.memoMode = !expDet.memoMode;
+                syncExpBottomBar(); updateMissionUI();
+            });
+
+            canvas.addEventListener('pointerdown', (e) => {
+                if (!hasStarted || isPaused || isGameOver || !isExpMode()) return;
+                const rect = canvas.getBoundingClientRect();
+                const px = e.clientX - rect.left, py = e.clientY - rect.top;
+                const { cx, cy, ringR } = expRingGeom();
+
+                if (gameMode === 'mod') {
+                    for (let i = expMod.asteroids.length - 1; i >= 0; i--) {
+                        const a = expMod.asteroids[i];
+                        if (Math.hypot(px - (cx + Math.cos(a.ang) * a.dist), py - (cy + Math.sin(a.ang) * a.dist)) <= 28) {
+                            expMod.asteroids.splice(i, 1);
+                            if (!chordMatchesFifthKey(a.name, expMod.keyFifthIdx)) {
+                                combo++; maxCombo = Math.max(maxCombo, combo);
+                                const pts = 100 + Math.min(combo * 15, 150);
+                                score += pts; playExpTriad(a.noteIdx, a.isMinor);
+                                showToast(`PURGED! +${pts}`, '#5eead4');
+                            } else {
+                                combo = 0; expMod.lives--;
+                                playErrorBuzz(); showToast('THAT WAS DIATONIC!', '#fb7185');
+                                if (expMod.lives <= 0) endGame('GAME OVER', `Score: ${score.toLocaleString()} pts`);
+                            }
+                            updateHUD(); return;
+                        }
+                    }
+                    return;
+                }
+
+                const rotOff = gameMode === 'hunter' ? expHunter.rot : 0;
+                for (let i = 0; i < 12; i++) {
+                    const ang = (i / 12) * Math.PI * 2 - Math.PI / 2 + rotOff;
+                    const nx = cx + Math.cos(ang) * ringR, ny = cy + Math.sin(ang) * ringR;
+                    if (Math.hypot(px - nx, py - ny) <= 28) {
+                        if (gameMode === 'hunter') {
+                            const matchIdx = expHunter.comets.findIndex(c => c.ansFifthIdx === i);
+                            if (matchIdx !== -1) {
+                                const c = expHunter.comets[matchIdx];
+                                expHunter.lasers.push({ x1: nx, y1: ny, x2: cx + Math.cos(c.ang) * c.dist, y2: cy + Math.sin(c.ang) * c.dist, life: 1, color: '#5eead4' });
+                                expHunter.comets.splice(matchIdx, 1);
+                                combo++; maxCombo = Math.max(maxCombo, combo);
+                                const pts = 120 + Math.min(combo * 15, 180);
+                                score += pts; playExpTriad(circleOfFifthsOrder[i]);
+                                showToast(`INTERCEPT! +${pts}`, '#5eead4');
+                            } else {
+                                combo = 0; expHunter.lives--;
+                                playErrorBuzz(); showToast('MISFIRE!', '#fb7185');
+                                if (expHunter.lives <= 0) endGame('GAME OVER', `Score: ${score.toLocaleString()} pts`);
+                            }
+                            updateHUD();
+                        } else if (gameMode === 'detective') {
+                            if (expDet.memoMode) { expDet.ruledOut[i] = !expDet.ruledOut[i]; return; }
+                            if (expDet.busy || expDet.ruledOut[i]) return;
+                            if (i === expDet.secretKey) {
+                                const pts = Math.max(100, 500 - (expDet.revealed - 1) * 100);
+                                score += pts; expDet.caseNum++;
+                                playExpTriad(circleOfFifthsOrder[i]);
+                                showToast(`CASE SOLVED! +${pts}`, '#5eead4');
+                                expDet.busy = true; updateHUD();
+                                expDet.timer = setTimeout(() => {
+                                    expDet.busy = false; nextExpDetCase(); syncExpBottomBar(); updateMissionUI();
+                                }, 1300);
+                            } else {
+                                expDet.lives--; expDet.ruledOut[i] = true;
+                                playErrorBuzz(); showToast('WRONG KEY!', '#fb7185');
+                                if (expDet.lives <= 0) endGame('GAME OVER', `Score: ${score.toLocaleString()} pts`);
+                                updateHUD();
+                            }
+                        }
+                        return;
+                    }
+                }
+            });
+
             window.addEventListener('keydown', (e) => {
+                if (!titleOverlay.classList.contains('hidden')) {
+                    if (!e.repeat && (e.key === 'Enter' || e.code === 'Space')) {
+                        e.preventDefault();
+                        enterModeSelectFromTitle();
+                    }
+                    return;
+                }
+                const keyLower = e.key.toLowerCase();
+                if (!e.repeat && (keyLower === 'p' || e.key === 'Escape')) {
+                    if (modalOverlay.classList.contains('open') && e.key === 'Escape' && modalKind === 'help') {
+                        modalPrimaryBtn.click();
+                        return;
+                    }
+                    if (modalOverlay.classList.contains('open')) return;
+                    const uiPanel = document.getElementById('ui-panel');
+                    if (!uiPanel.classList.contains('hidden') && e.key === 'Escape') {
+                        uiPanel.classList.add('hidden');
+                        return;
+                    }
+                    if (hasStarted && !isGameOver && !isCountingDown) {
+                        e.preventDefault();
+                        setPaused(!isPaused);
+                        return;
+                    }
+                }
                 if (e.code === 'Space' && gameMode === 'timing') {
                     e.preventDefault();
                     if (!e.repeat) handleTimingHit();
+                } else if (gameMode === 'route' && !e.repeat && hasStarted && !isPaused && !isGameOver) {
+                    const k = e.key.toLowerCase();
+                    if (k === 'a' || e.key === 'ArrowLeft') thrustExpRoute(-1, false);
+                    if (k === 'd' || e.key === 'ArrowRight') thrustExpRoute(1, false);
+                    if (k === 'w' || e.key === 'ArrowUp') thrustExpRoute(3, true);
                 }
             });
 
@@ -2402,6 +3385,11 @@
             resetCurrentMode(true);
             applyLanguage('ja');
             window.addEventListener('resize', resize);
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden && hasStarted && !isPaused && !isGameOver && !isCountingDown) {
+                    setPaused(true);
+                }
+            });
 
             if (animFrameId) cancelAnimationFrame(animFrameId);
             lastFrameTime = performance.now();
