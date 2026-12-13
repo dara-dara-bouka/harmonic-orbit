@@ -937,6 +937,7 @@
         const chordCatalog = [
             { suffix: "Major", intervals: [0, 4, 7], tier: 1 },
             { suffix: "minor", intervals: [0, 3, 7], tier: 1 },
+            { suffix: "dim",   intervals: [0, 3, 6], tier: 1 },
             { suffix: "sus4",  intervals: [0, 5, 7], tier: 1 },
             { suffix: "maj7",  intervals: [0, 4, 7, 11], tier: 2 },
             { suffix: "m7",    intervals: [0, 3, 7, 10], tier: 2 },
@@ -988,15 +989,15 @@
                     </div>
                     <div class="guide-section">
                         <div class="guide-section-title">1. コードパズル <span class="guide-tag">PUZZLE</span></div>
-                        <div>制限時間45秒！目標コードの構成音を自分の耳と知識で見極め、<strong>中心に落ち切る前にすべて同時に軌道へ揃える</strong>とクリア（不正解は-3秒）。3問ごとに転調します。</div>
+                        <div>出題は現在のキーのダイアトニックコードです。45秒以内に構成音をすべて軌道へ揃えよう（不正解は-3秒）。6問クリア後は借用和音も登場し、3問ごとに転調します。</div>
                     </div>
                     <div class="guide-section">
                         <div class="guide-section-title">2. ジャスト解決 <span class="guide-tag">RHYTHM</span></div>
-                        <div>外側から落ちてくるオーブが中心の<strong>点線リングに重なる瞬間</strong>に、右下の <strong>RESOLVE</strong>（または画面タップ / Spaceキー）を押して解決させよう！8回成功ごとに転調が発生します。</div>
+                        <div>オーブは拍に合わせてリングに届きます。重なる瞬間に <strong>RESOLVE</strong>（画面タップ / Space）。PERFECTは±60ms、GOODは±130ms。PERFECTでV7→Iが鳴り、空振りは0.4秒硬直します。8回成功ごとに転調。</div>
                     </div>
                     <div class="guide-section">
                         <div class="guide-section-title">3. テンション防衛 <span class="guide-tag">SURVIVAL</span></div>
-                        <div>赤い光をまとった不協和オーブが増えるとTensionが上昇します。パレットから音を足して<strong>メジャー/マイナー三和音</strong>を完成させるか、<strong>主音・5度</strong>を撃ち込んで浄化しよう！25秒ごとに転調します。</div>
+                        <div>撃った音を含むメジャー/マイナー三和音で全浄化。<strong>主音・5度</strong>は撃った音と敵1個を相殺します（再使用2.5秒）。25秒ごとに転調。</div>
                     </div>
                 `
             },
@@ -1042,15 +1043,15 @@
                     </div>
                     <div class="guide-section">
                         <div class="guide-section-title">1. Chord Puzzle <span class="guide-tag">PUZZLE</span></div>
-                        <div>45-second challenge! Deduce and launch all tones of the target chord so they <strong>orbit simultaneously</strong> before falling in (wrong notes cost -3s). Modulates every 3 clears!</div>
+                        <div>Targets are diatonic to the current key. Stack every chord tone within 45s (wrong note: -3s). Borrowed chords appear after 6 clears; the key shifts every 3.</div>
                     </div>
                     <div class="guide-section">
                         <div class="guide-section-title">2. Orbit Timing <span class="guide-tag">RHYTHM</span></div>
-                        <div>Press <strong>RESOLVE</strong>, tap anywhere, or hit <strong>Space</strong> right as an orb crosses the dashed ring around the Tonic. Modulates every 8 resolves!</div>
+                        <div>Orbs reach the ring on the beat. Hit RESOLVE (tap / Space). PERFECT ±60ms, GOOD ±130ms. PERFECT plays V7→I; an empty hit locks you for 0.4s.</div>
                     </div>
                     <div class="guide-section">
                         <div class="guide-section-title">3. Tension Survival <span class="guide-tag">SURVIVAL</span></div>
-                        <div>Dissonant crimson orbs raise Tension. Form a <strong>Major/Minor triad</strong> or shoot the <strong>Tonic / 5th</strong> to purify enemies before Tension hits 100%! Modulates every 25s.</div>
+                        <div>A major/minor triad that includes your shot purges everything. <strong>Tonic or 5th</strong> cancels itself and one enemy (2.5s cooldown).</div>
                     </div>
                 `
             }
@@ -1123,6 +1124,14 @@
         let gravityRipples = [];
 
         let gameMode = 'puzzle';
+        const BEAT = 0.625; // 96 BPM
+        let timingClock = 0, timingBeat = 0, timingLockUntil = 0, nextShotAt = 0, purgeReadyAt = 0, lastDtScale = 1;
+        const scaleSteps = {
+            "Ionian (Major)": [0,2,4,5,7,9,11], "Dorian": [0,2,3,5,7,9,10], "Phrygian": [0,1,3,5,7,8,10],
+            "Lydian": [0,2,4,6,7,9,11], "Mixolydian": [0,2,4,5,7,9,10],
+            "Aeolian (Nat. Minor)": [0,2,3,5,7,8,10], "Locrian": [0,1,3,5,6,8,10]
+        };
+        const inScale = (n, mode = currentModeName) => scaleSteps[mode].includes((n - currentRoot + 12) % 12);
         let isGameOver = false;
         let score = 0;
         let combo = 0;
@@ -1160,9 +1169,9 @@
             if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         }
 
-        function playTone(freq, type = 'sine', duration = 0.8, volume = 0.14) {
+        function playTone(freq, type = 'sine', duration = 0.8, volume = 0.14, delay = 0) {
             if (isMuted || !audioCtx) return;
-            const now = audioCtx.currentTime;
+            const now = audioCtx.currentTime + delay;
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
             osc.type = type;
@@ -1182,11 +1191,10 @@
         }
 
         function playSuccessChord(noteIndices) {
-            if (isMuted || !audioCtx) return;
-            noteIndices.forEach((idx, i) => {
-                setTimeout(() => playTone(noteFrequencies[idx], 'sine', 1.4, 0.11), i * 45);
-            });
-            playTone(noteFrequencies[noteIndices[0]] * 0.5, 'triangle', 1.5, 0.1);
+            const r = noteIndices[0];
+            [7, 11, 2, 5].forEach(iv => playTone(noteFrequencies[(r + iv) % 12], 'triangle', 0.34, 0.06));
+            noteIndices.forEach((n, i) => playTone(noteFrequencies[n], 'sine', 1.4, 0.11, 0.32 + i * 0.03));
+            playTone(noteFrequencies[r] * 0.5, 'triangle', 1.5, 0.1, 0.32);
         }
 
         function playErrorBuzz() {
@@ -1267,10 +1275,10 @@
                 this.alpha = 1.0;
                 this.decay = Math.random() * 0.025 + 0.018;
             }
-            update() {
-                this.x += this.vx; this.y += this.vy;
-                this.vx *= 0.94; this.vy *= 0.94;
-                this.alpha -= this.decay;
+            update(k) {
+                this.x += this.vx * k; this.y += this.vy * k;
+                this.vx *= Math.pow(0.94, k); this.vy *= Math.pow(0.94, k);
+                this.alpha -= this.decay * k;
             }
             draw(ctx) {
                 ctx.save();
@@ -1292,9 +1300,9 @@
                 this.hue = hue;
                 this.alpha = 0.85;
             }
-            update() {
-                this.radius += this.maxRadius * 0.045;
-                this.alpha -= 0.028;
+            update(k) {
+                this.radius += this.maxRadius * 0.045 * k;
+                this.alpha -= 0.028 * k;
             }
             draw(ctx) {
                 if (this.alpha <= 0) return;
@@ -1322,6 +1330,8 @@
                 this.life = 1.0;
                 this.tendency = 3;
                 this.isEnemy = Boolean(options.isEnemy);
+                this.hitTime = options.hitTime;
+                this.startDist = options.fixedDistance;
                 this.history = [];
                 this.maxHistory = 24;
                 this.pulsePhase = Math.random() * Math.PI * 2;
@@ -1354,7 +1364,13 @@
                 if (gameMode === 'timing') {
                     shrinkFactor = (0.0018 + (this.tendency * 0.00025)) * (gravMult * 7.0) * dtScale;
                 }
-                this.currentDistance *= Math.max(0.95, 1 - shrinkFactor);
+                if (this.hitTime !== undefined) {
+                    const ring = getTimingRingRadius();
+                    const travel = BEAT * Math.max(2, Math.min(8, Math.round(0.56 / globalGravityMult)));
+                    this.currentDistance = ring + (this.hitTime - timingClock) / travel * (this.startDist - ring);
+                } else {
+                    this.currentDistance *= Math.max(0.95, 1 - shrinkFactor);
+                }
                 this.x = tonicPos.x + Math.cos(this.orbitAngle) * this.currentDistance;
                 this.y = tonicPos.y + Math.sin(this.orbitAngle) * this.currentDistance;
                 this.pulsePhase += 0.08 * dtScale;
@@ -1540,15 +1556,20 @@
 
         function pickNextTargetChord() {
             const maxTier = puzzleChordsCleared >= 6 ? 3 : (puzzleChordsCleared >= 2 ? 2 : 1);
-            const pool = chordCatalog.filter(c => c.tier <= maxTier);
-            const chosen = pool[Math.floor(Math.random() * pool.length)];
-            const chordRoot = Math.floor(Math.random() * 12);
-            const notes = chosen.intervals.map(iv => (chordRoot + iv) % 12);
-            targetChord = {
-                root: chordRoot,
-                name: `${noteNames[chordRoot]} ${chosen.suffix}`,
-                notes
-            };
+            const borrow = puzzleChordsCleared >= 6 && Math.random() < 0.25;
+            const pool = [];
+            for (const c of chordCatalog.filter(c => c.tier <= maxTier)) {
+                for (let r = 0; r < 12; r++) {
+                    const notes = c.intervals.map(iv => (r + iv) % 12);
+                    const diatonic = notes.every(n => inScale(n));
+                    const borrowed = !diatonic && Object.keys(scaleSteps).some(m => notes.every(n => inScale(n, m)));
+                    const name = `${noteNames[r]} ${c.suffix}`;
+                    if ((borrow ? borrowed : diatonic) && (!targetChord || !targetChord.name.startsWith(name))) {
+                        pool.push({ root: r, notes, name: borrow ? `${name}(借用)` : name });
+                    }
+                }
+            }
+            targetChord = pool[Math.floor(Math.random() * pool.length)];
             updateMissionUI();
             highlightPaletteTargets();
         }
@@ -1583,67 +1604,54 @@
         function handleTimingHit() {
             if (gameMode !== 'timing' || isGameOver || isPaused || !hasStarted) return;
             initAudio();
-            const ringR = getTimingRingRadius();
-            const toleranceGood = 36;
-            const tolerancePerfect = 16;
-
-            let bestOrb = null;
-            let bestDiff = Infinity;
+            const t = timingClock + Math.min(0.05, (performance.now() - lastFrameTime) / 1000);
+            if (t < timingLockUntil) return;
+            let best = null, diff = Infinity;
             for (const orb of activeNotes) {
-                const diff = Math.abs(orb.currentDistance - ringR);
-                if (diff < bestDiff) {
-                    bestDiff = diff;
-                    bestOrb = orb;
-                }
+                const d = Math.abs(orb.hitTime - t);
+                if (d < diff) { diff = d; best = orb; }
             }
-
-            if (bestOrb && bestDiff <= toleranceGood) {
-                const isPerfect = bestDiff <= tolerancePerfect;
+            if (best && diff <= 0.13) {
+                const isPerfect = diff <= 0.06;
                 combo += 1;
                 maxCombo = Math.max(maxCombo, combo);
                 timingResolved += 1;
                 if (isPerfect) timingPerfects += 1;
-
                 const pts = (isPerfect ? 300 : 120) * Math.min(8, combo);
                 score += pts;
-
-                burstOrb(bestOrb.x, bestOrb.y, bestOrb.hue, isPerfect ? 32 : 18);
-                playCollisionTone(currentRoot, bestOrb.noteIndex, 6);
+                burstOrb(best.x, best.y, best.hue, isPerfect ? 32 : 18);
+                if (isPerfect) playSuccessChord([0, 2, 4].map(i => (currentRoot + scaleSteps[currentModeName][i]) % 12));
+                else playCollisionTone(currentRoot, best.noteIndex, 6);
                 tonicPulse = isPerfect ? 10 : 5;
-                activeNotes = activeNotes.filter(o => o !== bestOrb);
-
-                if (modulationEnabled && timingResolved % 8 === 0) {
-                    triggerModulationShift();
-                } else {
-                    showToast(isPerfect ? `PERFECT! +${pts}` : `GOOD +${pts}`, isPerfect ? '#5eead4' : '#fbbf24');
-                }
-                noteInfoDisplay.textContent = `${isPerfect ? 'PERFECT' : 'GOOD'}: ${noteNames[bestOrb.noteIndex]}`;
+                activeNotes = activeNotes.filter(o => o !== best);
+                if (modulationEnabled && timingResolved % 8 === 0) triggerModulationShift();
+                else showToast(isPerfect ? `PERFECT! +${pts}` : `GOOD +${pts}`, isPerfect ? '#5eead4' : '#fbbf24');
+                noteInfoDisplay.textContent = `${isPerfect ? 'PERFECT' : 'GOOD'}: ${noteNames[best.noteIndex]}`;
             } else {
                 combo = 0;
+                timingLockUntil = t + 0.4;
                 playErrorBuzz();
-                showToast(currentLang === 'ja' ? 'タイミング外れ' : 'EARLY / EMPTY', '#fb7185');
+                showToast(currentLang === 'ja' ? '空振り（0.4秒硬直）' : 'MISS (0.4s lock)', '#fb7185');
             }
             updateHUD();
         }
 
         function checkSurvivalHarmony() {
             if (gameMode !== 'survival' || isGameOver) return;
-            const present = Array.from(new Set(activeNotes.map(o => o.noteIndex)));
-            if (present.length >= 3) {
-                for (let r = 0; r < 12; r++) {
-                    const hasMaj = [0, 4, 7].every(iv => present.includes((r + iv) % 12));
-                    const hasMin = [0, 3, 7].every(iv => present.includes((r + iv) % 12));
-                    if (hasMaj || hasMin) {
-                        const triadNotes = (hasMaj ? [0, 4, 7] : [0, 3, 7]).map(iv => (r + iv) % 12);
+            const shot = activeNotes[activeNotes.length - 1];
+            if (!shot || shot.isEnemy) return; // 敵だけでは浄化しない
+            const present = new Set(activeNotes.map(o => o.noteIndex));
+            for (let r = 0; r < 12; r++) {
+                for (const shape of [[0, 4, 7], [0, 3, 7]]) {
+                    const triad = shape.map(iv => (r + iv) % 12);
+                    if (triad.includes(shot.noteIndex) && triad.every(n => present.has(n))) {
                         survivalPurified += 1;
                         combo += 1;
                         maxCombo = Math.max(maxCombo, combo);
-                        const pts = 400 * combo;
-                        score += pts;
+                        score += 400 * combo;
                         tension = Math.max(0, tension - 28);
-
-                        playSuccessChord(triadNotes);
-                        showToast(`TRIAD PURIFY! -28%`, '#5eead4');
+                        playSuccessChord(triad);
+                        showToast('TRIAD PURIFY! -28%', '#5eead4');
                         activeNotes.forEach(o => burstOrb(o.x, o.y, o.hue, 18));
                         activeNotes = [];
                         updateHUD();
@@ -1651,21 +1659,16 @@
                     }
                 }
             }
-
-            const lastOrb = activeNotes[activeNotes.length - 1];
-            if (lastOrb && !lastOrb.isEnemy) {
-                const interval = (lastOrb.noteIndex - currentRoot + 12) % 12;
-                if (interval === 0 || interval === 7) {
-                    const targetEnemy = activeNotes.find(o => o.isEnemy);
-                    if (targetEnemy) {
-                        burstOrb(targetEnemy.x, targetEnemy.y, 170, 18);
-                        activeNotes = activeNotes.filter(o => o !== targetEnemy);
-                        tension = Math.max(0, tension - 12);
-                        score += 120;
-                        showToast('STABILIZED -12%', '#38bdf8');
-                        updateHUD();
-                    }
-                }
+            const interval = (shot.noteIndex - currentRoot + 12) % 12;
+            const enemy = activeNotes.find(o => o.isEnemy);
+            if ((interval === 0 || interval === 7) && enemy && performance.now() >= purgeReadyAt) {
+                purgeReadyAt = performance.now() + 2500;
+                burstOrb(enemy.x, enemy.y, 170, 18);
+                activeNotes = activeNotes.filter(o => o !== enemy && o !== shot);
+                tension = Math.max(0, tension - 12);
+                score += 120;
+                showToast('STABILIZED -12%', '#38bdf8');
+                updateHUD();
             }
         }
 
@@ -1678,7 +1681,7 @@
                     if (semi === 1) dissonance += 5.5;
                     else if (semi === 6) dissonance += 4.2;
                     else if (semi === 2) dissonance += 1.6;
-                    else if (semi === 7 || semi === 4 || semi === 3) dissonance -= 0.7;
+                    else if (semi === 5 || semi === 4 || semi === 3) dissonance -= 0.7;
                 }
             }
             const enemyPressure = activeNotes.filter(o => o.isEnemy).length * 1.1;
@@ -1743,7 +1746,7 @@
 
             ['puzzle', 'timing', 'survival'].forEach(m => {
                 document.getElementById(`card-title-${m}`).textContent = t.startModes[m].title;
-                document.getElementById(`card-desc-${m}`).textContent = t.startModes[m].desc;
+                document.getElementById(`card-desc-${m}`).textContent = t.startModes[m].desc + (getBest(m) ? `（BEST ${getBest(m).toLocaleString()}）` : '');
                 document.getElementById(`card-${m}`).classList.toggle('selected', gameMode === m);
             });
         }
@@ -1824,6 +1827,8 @@
             document.getElementById('mode-select').value = currentModeName;
             syncCenterIndicator();
             updateKeyBadge();
+            if (gameMode === 'puzzle') pickNextTargetChord();
+            timingClock = timingBeat = timingLockUntil = nextShotAt = purgeReadyAt = 0;
 
             hasStarted = false;
             isPaused = false;
@@ -1856,6 +1861,7 @@
             hasStarted = !showStandby;
             document.getElementById('btn-pause').textContent = t.pause;
             activeNotes = [];
+            timingClock = timingBeat = timingLockUntil = nextShotAt = purgeReadyAt = 0;
             particles = [];
             resolutionWaves = [];
             score = 0;
@@ -1969,12 +1975,19 @@
             });
         }
 
+        function getBest(mode) {
+            try { return Number(localStorage.getItem(`ho_best_${mode}`)) || 0; } catch (e) { return 0; }
+        }
+
         function endGame(title, htmlSummary) {
             isGameOver = true;
             modalKind = 'gameover';
             modalLangToggle.style.display = 'none';
             modalTitle.textContent = title;
-            modalBody.innerHTML = `<p>${htmlSummary}</p>`;
+            const prev = getBest(gameMode);
+            if (score > prev) { try { localStorage.setItem(`ho_best_${gameMode}`, score); } catch (e) {} }
+            const note = score > prev ? 'NEW RECORD!' : `BEST: ${prev.toLocaleString()} pts`;
+            modalBody.innerHTML = `<p>${htmlSummary}<br><strong>${note}</strong></p>`;
             modalPrimaryBtn.textContent = i18n[currentLang].playAgainBtn;
             modalOverlay.classList.add('open');
         }
@@ -2012,7 +2025,7 @@
             const hue = getNoteHue(currentRoot);
             const baseR = getTonicRadius();
             const animR = baseR * (1 + Math.sin(time * 0.05) * 0.04) + tonicPulse;
-            if (tonicPulse > 0 && !isPaused) tonicPulse *= 0.88;
+            if (tonicPulse > 0 && !isPaused) tonicPulse *= Math.pow(0.88, lastDtScale);
 
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
@@ -2074,6 +2087,7 @@
             const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
             lastFrameTime = now;
             const dtScale = dt * 60;
+            lastDtScale = dtScale;
 
             if (!isPaused) time += dtScale;
 
@@ -2088,12 +2102,17 @@
                         endGame('TIME UP!', msg);
                     }
                 } else if (gameMode === 'timing') {
-                    timingSpawnTimer -= dt;
-                    if (timingSpawnTimer <= 0) {
-                        const interval = Math.max(0.75, 1.75 - timingResolved * 0.025);
-                        timingSpawnTimer = interval;
-                        const randNote = Math.floor(Math.random() * 12);
-                        spawnOrb(randNote, { fixedDistance: Math.min(width, height) * 0.44 });
+                    timingClock += dt;
+                    if (timingClock >= timingBeat * BEAT) {
+                        const accent = timingBeat % 4 === 0;
+                        playTone(accent ? noteFrequencies[currentRoot] * 0.5 : 98, 'sine', 0.12, accent ? 0.14 : 0.08);
+                        if (timingBeat % 2 === 0 || (timingResolved >= 16 && Math.random() < 0.4)) {
+                            const steps = scaleSteps[currentModeName];
+                            const note = (currentRoot + steps[Math.floor(Math.random() * steps.length)]) % 12;
+                            const travel = BEAT * Math.max(2, Math.min(8, Math.round(0.56 / globalGravityMult)));
+                            spawnOrb(note, { fixedDistance: Math.min(width, height) * 0.44, hitTime: timingBeat * BEAT + travel });
+                        }
+                        timingBeat += 1;
                     }
                 } else if (gameMode === 'survival') {
                     survivalTime += dt;
@@ -2162,7 +2181,7 @@
             }
 
             for (let i = resolutionWaves.length - 1; i >= 0; i--) {
-                if (!isPaused) resolutionWaves[i].update();
+                if (!isPaused) resolutionWaves[i].update(dtScale);
                 if (resolutionWaves[i].alpha <= 0) resolutionWaves.splice(i, 1);
                 else resolutionWaves[i].draw(ctx);
             }
@@ -2174,7 +2193,7 @@
             }
 
             for (let i = particles.length - 1; i >= 0; i--) {
-                if (!isPaused) particles[i].update();
+                if (!isPaused) particles[i].update(dtScale);
                 if (particles[i].alpha <= 0) particles.splice(i, 1);
                 else particles[i].draw(ctx);
             }
@@ -2218,6 +2237,10 @@
 
                 btn.addEventListener('click', (e) => {
                     e.stopPropagation();
+                    if (gameMode === 'survival') {
+                        if (performance.now() < nextShotAt) return;
+                        nextShotAt = performance.now() + 350;
+                    }
                     if (gameMode !== 'timing') spawnOrb(noteIdx);
                 });
                 padWrapper.appendChild(btn);
@@ -2270,10 +2293,12 @@
                 syncCenterIndicator();
                 updateKeyBadge();
                 updateMissionUI();
+                if (gameMode === 'puzzle') pickNextTargetChord();
             });
             modeSelect.addEventListener('change', (e) => {
                 currentModeName = e.target.value;
                 updateKeyBadge();
+                if (gameMode === 'puzzle') pickNextTargetChord();
             });
             document.getElementById('gravity-slider').addEventListener('input', (e) => {
                 globalGravityMult = parseFloat(e.target.value);
@@ -2337,7 +2362,7 @@
                 }
             });
 
-            document.getElementById('btn-resolve-hit').addEventListener('click', (e) => {
+            document.getElementById('btn-resolve-hit').addEventListener('pointerdown', (e) => {
                 e.stopPropagation();
                 handleTimingHit();
             });
@@ -2355,7 +2380,7 @@
             window.addEventListener('keydown', (e) => {
                 if (e.code === 'Space' && gameMode === 'timing') {
                     e.preventDefault();
-                    handleTimingHit();
+                    if (!e.repeat) handleTimingHit();
                 }
             });
 
