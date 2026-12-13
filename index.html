@@ -3,892 +3,2295 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>HARMONIC ORBIT - Tonal Gravity Matrix</title>
-
-    <meta property="og:url" content="https://dara-dara-bouka.github.io/harmonic-orbit/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="HARMONIC ORBIT - Tonal Gravity Matrix" />
-    <meta property="og:description" content="主音の重力場を円形に周回する、美しい音階オーブのシミュレーター" />
-    <meta property="og:image" content="https://dara-dara-bouka.github.io/harmonic-orbit/og-image.png" />
-
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="HARMONIC ORBIT - Tonal Gravity Matrix" />
-    <meta name="twitter:description" content="主音の重力場を円形に周回する、美しい音階オーブのシミュレーター" />
-    <meta name="twitter:image" content="https://dara-dara-bouka.github.io/harmonic-orbit/og-image.png" />
-
+    <title>HARMONIC ORBIT — Tonal Gravity Arcade</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Noto+Sans+JP:wght@500;700&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #000002;
-            --text-color: #c5c5ca;
-            --panel-bg: rgba(4, 4, 7, 0.94);
+            --bg: #020308;
+            --surface: rgba(10, 12, 22, 0.72);
+            --surface-solid: rgba(11, 14, 24, 0.95);
+            --text: #eef1f8;
+            --muted: #7c849b;
+            --accent: #5eead4;
+            --accent-2: #38bdf8;
+            --warn: #fbbf24;
+            --danger: #fb7185;
+            --hairline: rgba(255, 255, 255, 0.09);
+            --hairline-strong: rgba(255, 255, 255, 0.2);
         }
-        body { 
-            margin: 0; padding: 0; background: var(--bg-color); color: var(--text-color); 
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
-            overflow: hidden; 
-            user-select: none; -webkit-user-select: none; touch-action: none;
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Outfit", "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+            -webkit-font-smoothing: antialiased;
         }
-        canvas { display: block; width: 100vw; height: 100vh; }
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
 
-        #ui-panel { 
-            position: absolute; 
-            top: 20px; 
-            right: 20px; 
-            width: 270px; 
-            background: var(--panel-bg); 
-            border-radius: 6px; 
-            backdrop-filter: blur(12px); 
-            -webkit-backdrop-filter: blur(12px);
-            border: 0.5px solid rgba(255, 255, 255, 0.08); 
-            box-shadow: 0 15px 35px rgba(0,0,0,0.8); 
-            z-index: 10; 
-            box-sizing: border-box;
+        /* Top Navigation Bar */
+        #top-bar {
+            position: absolute;
+            top: 16px;
+            left: 18px;
+            right: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            z-index: 25;
+            pointer-events: none;
+        }
+        .mode-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            background: var(--surface);
+            padding: 3px;
+            border-radius: 999px;
+            border: 1px solid var(--hairline);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            pointer-events: auto;
+        }
+        .mode-btn {
+            background: transparent;
+            color: var(--muted);
+            border: none;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            transition: color 0.2s, background 0.2s;
+            white-space: nowrap;
+        }
+        .mode-btn:hover { color: var(--text); }
+        .mode-btn.active {
+            background: rgba(255, 255, 255, 0.11);
+            color: #fff;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+        }
+
+        .top-right-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            pointer-events: auto;
+        }
+        .icon-btn {
+            height: 32px;
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--hairline);
+            border-radius: 999px;
+            padding: 0 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .icon-btn.square { width: 32px; padding: 0; }
+        .icon-btn:hover { background: rgba(255,255,255,0.1); border-color: var(--hairline-strong); }
+        .icon-btn.muted { color: var(--danger); border-color: rgba(251, 113, 133, 0.35); }
+        .icon-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+        /* Minimalist Telemetry HUD */
+        #hud-banner {
+            position: absolute;
+            top: 62px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(420px, calc(100vw - 28px));
+            background: linear-gradient(180deg, rgba(14, 17, 30, 0.72) 0%, rgba(8, 10, 18, 0.55) 100%);
+            border: 1px solid var(--hairline);
+            border-radius: 16px;
+            padding: 10px 18px;
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            z-index: 15;
             display: flex;
             flex-direction: column;
-            transition: width 0.3s ease;
+            gap: 7px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+            transition: border-color 0.3s ease;
         }
-        
-        .panel-header {
+        #hud-banner.combo-hot { border-color: rgba(94, 234, 212, 0.38); }
+        .hud-stats-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 14px 16px;
+            font-size: 0.62rem;
+            color: var(--muted);
+            letter-spacing: 1.1px;
+            text-transform: uppercase;
         }
-        h1 { font-size: 0.9rem; margin: 0; color: #fff; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 500; flex-grow: 1; text-align: left; }
-        
-        .toggle-panel-btn {
-            background: transparent;
-            border: none;
-            color: #8e8e93;
-            font-size: 1.1rem;
-            cursor: pointer;
-            padding: 4px;
-            outline: none;
-            transition: color 0.2s, transform 0.3s ease;
-            line-height: 1;
+        .stat-item { display: flex; align-items: baseline; gap: 6px; }
+        .stat-val {
+            color: #fff;
+            font-weight: 700;
+            font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+            font-size: 0.9rem;
+            letter-spacing: 0;
+        }
+        .stat-accent { color: var(--accent); }
+        .stat-warn { color: var(--warn); }
+        .stat-danger { color: var(--danger); }
+
+        .hud-key-strip {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.64rem;
+            color: var(--muted);
+            letter-spacing: 0.6px;
+        }
+        .hud-key-pill {
+            color: #e2e8f0;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .mission-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding-top: 7px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+        .mission-title { font-size: 0.65rem; letter-spacing: 0.6px; color: var(--muted); }
+        .target-chord-name { font-size: 1.35rem; font-weight: 700; color: #fff; letter-spacing: 0.6px; }
+        .note-slots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+        .note-slot {
+            min-width: 34px;
+            height: 24px;
+            padding: 0 9px;
+            border-radius: 999px;
+            border: 1px solid rgba(255,255,255,0.16);
+            background: rgba(255,255,255,0.03);
+            color: var(--muted);
+            font-size: 0.7rem;
+            font-weight: 600;
             display: flex;
             align-items: center;
             justify-content: center;
+            transition: all 0.22s ease;
         }
-        .toggle-panel-btn:hover { color: #fff; }
-        #ui-panel.collapsed .toggle-panel-btn { transform: rotate(45deg); color: #616375; }
+        .note-slot.filled {
+            color: #04070d;
+            border-color: transparent;
+            box-shadow: 0 0 16px currentColor;
+            transform: scale(1.06);
+        }
 
-        .subtitle { font-size: 0.7rem; margin: -8px 0 14px 0; text-align: left; color: #616375; text-transform: uppercase; letter-spacing: 1px; padding: 0 16px; }
-        
-        #panel-content {
-            max-height: 400px; 
-            opacity: 1;
+        /* Tension Meter */
+        .tension-wrap { width: 100%; display: flex; flex-direction: column; gap: 5px; }
+        .tension-bar-bg {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 999px;
             overflow: hidden;
-            transition: max-height 0.35s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.25s ease, padding 0.35s ease;
-            padding: 0 16px 16px 16px;
-            box-sizing: border-box;
         }
-        
-        #ui-panel.collapsed #panel-content {
-            max-height: 0;
-            opacity: 0;
-            padding-top: 0;
-            padding-bottom: 0;
-            pointer-events: none;
+        #tension-fill {
+            width: 0%;
+            height: 100%;
+            background: var(--accent);
+            border-radius: 999px;
+            transition: width 0.15s ease, background-color 0.25s ease;
         }
+        .mission-hint { font-size: 0.68rem; color: #9aa2b8; text-align: center; line-height: 1.4; }
 
-        .control-group { margin-bottom: 12px; }
-        label { display: block; font-size: 0.7rem; margin-bottom: 5px; color: #8e8e93; text-transform: uppercase; letter-spacing: 1px; font-weight: 500; }
-        
-        select { 
-            width: 100%; 
-            background: rgba(0, 0, 0, 0.4); 
-            color: #fff; 
-            border: 0.5px solid rgba(255, 255, 255, 0.12); 
-            padding: 8px 10px; 
-            border-radius: 4px; 
-            font-size: 0.8rem; 
-            box-sizing: border-box;
+        /* Settings Drawer */
+        #ui-panel {
+            position: absolute;
+            top: 56px;
+            right: 18px;
+            width: 256px;
+            background: var(--surface-solid);
+            border-radius: 14px;
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--hairline-strong);
+            box-shadow: 0 22px 50px rgba(0,0,0,0.8);
+            z-index: 38;
+            overflow: hidden;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        #ui-panel.hidden { opacity: 0; pointer-events: none; transform: translateY(-6px); }
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--hairline);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            color: #fff;
+        }
+        .panel-close-btn {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-size: 0.95rem;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        .panel-close-btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+        .panel-inner { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+        .control-group label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.64rem;
+            margin-bottom: 5px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+        select {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            color: #fff;
+            border: 1px solid var(--hairline);
+            padding: 7px 9px;
+            border-radius: 8px;
+            font-size: 0.76rem;
             outline: none;
             cursor: pointer;
-            -webkit-appearance: none;
-            appearance: none;
         }
-        select:focus { border-color: rgba(255, 255, 255, 0.3); }
-        
-        .slider-container {
-            position: relative;
-            width: 100%;
-            height: 24px;
-            display: flex;
-            align-items: center;
-        }
-        input[type=range] { 
-            width: 100%; 
-            margin: 0; 
-            cursor: pointer; 
-            background: transparent;
-            height: 24px;
-            -webkit-appearance: none;
-            appearance: none;
-            position: absolute;
-            z-index: 2;
-        }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            height: 14px;
-            width: 14px;
-            border-radius: 50%;
-            background: #fff;
-            cursor: pointer;
-            box-shadow: 0 0 5px rgba(0,0,0,0.5);
-            margin-top: -5.5px;
-        }
-        input[type=range]::-moz-range-thumb {
-            height: 14px;
-            width: 14px;
-            border-radius: 50%;
-            background: #fff;
-            cursor: pointer;
-            border: none;
-            box-shadow: 0 0 5px rgba(0,0,0,0.5);
-        }
-        .slider-track-bg {
-            position: absolute;
-            left: 0;
-            width: 100%;
-            height: 3px;
-            background: rgba(255,255,255,0.05);
-            border-radius: 2px;
-            z-index: 0;
-        }
-        .slider-track-fill {
-            position: absolute;
-            left: 0;
-            height: 3px;
-            border-radius: 2px;
-            z-index: 1;
-            pointer-events: none;
-            transition: background 0.2s ease;
-        }
-
-        .btn-container {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            margin-top: 6px;
-        }
-
+        select option { background: #0c0f1a; color: #fff; }
+        input[type=range] { width: 100%; cursor: pointer; accent-color: var(--accent); }
         .action-btn {
-            background: rgba(255, 255, 255, 0.03);
-            color: #fff;
-            border: 0.5px solid rgba(255, 255, 255, 0.15);
-            padding: 9px 8px;
-            border-radius: 4px;
-            font-size: 0.7rem;
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            color: var(--text);
+            border: 1px solid var(--hairline);
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 0.72rem;
             font-weight: 600;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
             cursor: pointer;
-            transition: background 0.2s, border-color 0.2s;
-            box-sizing: border-box;
+            transition: background 0.18s, border-color 0.18s;
         }
-        .action-btn:hover {
-            background: rgba(255, 255, 255, 0.08);
-            border-color: rgba(255, 255, 255, 0.3);
-        }
-        
-        #status { 
-            font-size: 0.65rem; 
-            color: #515361; 
-            text-align: center; 
-            margin-top: 12px; 
-            border-top: 0.5px solid rgba(255,255,255,0.06); 
-            padding-top: 10px; 
-            letter-spacing: 1px; 
-            text-transform: uppercase;
-        }
-        
+        .action-btn:hover { background: rgba(255,255,255,0.11); border-color: var(--hairline-strong); }
+
+        /* Precision Astrolabe Circle of Fifths Pad */
         #left-console {
-            position: absolute; 
-            bottom: 24px; 
-            left: 24px; 
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 12px;
-            z-index: 10;
+            gap: 8px;
+            z-index: 15;
         }
-
         #injector-pad-wrapper {
             position: relative;
             width: 190px;
             height: 190px;
-            background: rgba(8, 8, 12, 0.7);
-            border: 0.5px solid rgba(255, 255, 255, 0.08);
+            background: radial-gradient(circle, rgba(16, 20, 36, 0.76) 0%, rgba(6, 8, 16, 0.65) 100%);
+            border: 1px solid var(--hairline);
             border-radius: 50%;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: 0 14px 36px rgba(0,0,0,0.65), inset 0 0 28px rgba(255,255,255,0.02);
             display: flex;
             justify-content: center;
             align-items: center;
+            transition: opacity 0.25s ease;
         }
-
+        #injector-pad-wrapper::before {
+            content: "";
+            position: absolute;
+            width: 138px;
+            height: 138px;
+            border-radius: 50%;
+            border: 1px dashed rgba(255,255,255,0.1);
+            pointer-events: none;
+        }
+        #injector-pad-wrapper.disabled { opacity: 0.26; pointer-events: none; }
         #circle-center-indicator {
             position: absolute;
-            width: 46px;
-            height: 46px;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
-            background: rgba(0,0,0,0.85);
-            border: 0.5px solid rgba(255,255,255,0.15);
+            background: rgba(5, 7, 14, 0.92);
+            border: 1px solid var(--hairline-strong);
             color: #fff;
-            font-weight: bold;
+            font-weight: 700;
             display: flex;
             justify-content: center;
             align-items: center;
             pointer-events: none;
             z-index: 12;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
-            transition: color 0.3s, border-color 0.3s, font-size 0.3s;
-            text-align: center;
+            font-size: 0.85rem;
         }
-
         .palette-note-btn {
             position: absolute;
-            width: 28px;
-            height: 28px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
-            border: 0.5px solid rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.28);
             color: #fff;
-            font-size: 0.65rem;
-            font-weight: 600;
+            font-size: 0.58rem;
+            line-height: 1.02;
+            font-weight: 700;
             display: flex;
             justify-content: center;
             align-items: center;
+            text-align: center;
             cursor: pointer;
             z-index: 11;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
-            transition: transform 0.1s, border-color 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.55);
+            transition: transform 0.12s, box-shadow 0.2s, border-color 0.2s;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.7);
         }
         .palette-note-btn:hover {
             border-color: #fff;
-            box-shadow: 0 0 8px rgba(255,255,255,0.4);
+            box-shadow: 0 0 14px rgba(255,255,255,0.55);
+            transform: scale(1.14);
         }
-        .palette-note-btn:active {
-            transform: scale(0.9) !important;
+        .palette-note-btn:active { transform: scale(0.9); }
+        .palette-note-btn.target-glow {
+            box-shadow: 0 0 16px #fff, 0 0 22px var(--accent);
+            border-color: #fff;
+            animation: pulseGlow 1.6s infinite ease-in-out;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.12); }
         }
 
-        #note-info { 
-            font-size: 0.75rem; 
-            font-weight: 500; 
-            letter-spacing: 1px;
-            background: var(--panel-bg);
-            padding: 8px 14px;
-            border-radius: 4px;
-            border: 0.5px solid rgba(255, 255, 255, 0.06);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
-            pointer-events: none; 
-            margin: 0;
+        #note-info {
+            font-size: 0.66rem;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            background: var(--surface);
+            padding: 5px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--hairline);
             text-align: center;
             width: 190px;
-            box-sizing: border-box;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        @media (max-width: 500px) {
-            #ui-panel { top: 12px; right: 12px; width: 195px; }
-            .panel-header { padding: 10px 12px; }
-            h1 { font-size: 0.75rem; letter-spacing: 1px; }
-            .subtitle { font-size: 0.6rem; margin-bottom: 8px; padding: 0 12px; }
-            #panel-content { padding: 0 12px 12px 12px; }
-            .control-group { margin-bottom: 8px; }
-            label { font-size: 0.6rem; margin-bottom: 3px; }
-            select { padding: 6px 6px; font-size: 0.72rem; letter-spacing: -0.2px; }
-            .action-btn { padding: 7px 4px; font-size: 0.62rem; }
-            #status { font-size: 0.58rem; margin-top: 8px; padding-top: 8px; }
+        /* Timing Mode Resolve Button */
+        #timing-action-wrap {
+            position: absolute;
+            bottom: 24px;
+            right: 24px;
+            z-index: 16;
+            display: none;
+        }
+        #btn-resolve-hit {
+            background: radial-gradient(circle at 35% 30%, rgba(94, 234, 212, 0.28), rgba(56, 189, 248, 0.14));
+            color: #fff;
+            border: 1.5px solid rgba(94, 234, 212, 0.7);
+            border-radius: 50%;
+            width: 110px;
+            height: 110px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            cursor: pointer;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 0 32px rgba(94, 234, 212, 0.22);
+            transition: transform 0.08s ease, box-shadow 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+        }
+        #btn-resolve-hit span.sub { font-size: 0.56rem; font-weight: 600; color: var(--accent); letter-spacing: 0.8px; }
+        #btn-resolve-hit:active { transform: scale(0.92); box-shadow: 0 0 44px rgba(94, 234, 212, 0.5); }
 
-            #left-console { bottom: 16px; left: 16px; gap: 8px; }
-            #injector-pad-wrapper { width: 145px; height: 145px; }
-            #circle-center-indicator { width: 34px; height: 34px; }
+        /* Floating Judgment Toast */
+        #feedback-toast {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: 1.4px;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 18;
+            text-align: center;
+            text-shadow: 0 2px 24px rgba(0,0,0,0.95);
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+        #feedback-toast.show { opacity: 1; transform: translate(-50%, -68%); }
+
+        /* Standby / 3-Mode Selector & Scale Setup & GAME START Overlay */
+        #start-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, rgba(2, 3, 8, 0.4) 0%, rgba(2, 3, 8, 0.84) 100%);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 32;
+            padding: 16px;
+            transition: opacity 0.25s ease;
+        }
+        #start-overlay.hidden { opacity: 0; pointer-events: none; }
+        .start-card {
+            width: min(490px, 100%);
+            max-height: 92vh;
+            overflow-y: auto;
+            background: rgba(11, 14, 25, 0.93);
+            border: 1px solid var(--hairline-strong);
+            border-radius: 20px;
+            padding: 20px 22px;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.88);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .start-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .start-brand {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+        .start-heading {
+            margin: 0;
+            font-size: 1.22rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 0.3px;
+        }
+        .start-mode-list { display: flex; flex-direction: column; gap: 7px; }
+        .start-mode-card {
+            text-align: left;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--hairline);
+            border-radius: 12px;
+            padding: 10px 13px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .start-mode-card:hover { background: rgba(255, 255, 255, 0.07); border-color: var(--hairline-strong); }
+        .start-mode-card.selected {
+            background: linear-gradient(135deg, rgba(94, 234, 212, 0.14), rgba(56, 189, 248, 0.08));
+            border-color: rgba(94, 234, 212, 0.55);
+            box-shadow: 0 0 20px rgba(94, 234, 212, 0.1);
+        }
+        .start-mode-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .start-mode-card-tag {
+            font-size: 0.58rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.08);
+            color: var(--muted);
+        }
+        .start-mode-card.selected .start-mode-card-tag {
+            background: rgba(94, 234, 212, 0.2);
+            color: var(--accent);
+        }
+        .start-mode-card-desc { font-size: 0.72rem; line-height: 1.42; color: #9fa8c0; }
+
+        /* Start Screen Scale & Key Setup */
+        .start-setup-box {
+            background: rgba(255,255,255,0.025);
+            border: 1px solid var(--hairline);
+            border-radius: 12px;
+            padding: 10px 12px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .setup-field { display: flex; flex-direction: column; gap: 4px; }
+        .setup-field.full { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; padding-top: 2px; }
+        .setup-label { font-size: 0.62rem; color: var(--muted); letter-spacing: 0.5px; text-transform: uppercase; font-weight: 600; }
+        .toggle-chip {
+            background: rgba(255,255,255,0.06);
+            color: var(--muted);
+            border: 1px solid var(--hairline);
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .toggle-chip.on {
+            background: rgba(94, 234, 212, 0.16);
+            color: var(--accent);
+            border-color: rgba(94, 234, 212, 0.45);
+        }
+
+        .start-actions { display: flex; flex-direction: column; gap: 7px; margin-top: 2px; }
+        .btn-game-start {
+            width: 100%;
+            background: linear-gradient(135deg, #5eead4 0%, #38bdf8 100%);
+            color: #031518;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            cursor: pointer;
+            box-shadow: 0 10px 28px rgba(94, 234, 212, 0.28);
+            transition: transform 0.12s ease, filter 0.15s ease;
+        }
+        .btn-game-start:hover { filter: brightness(1.06); }
+        .btn-game-start:active { transform: scale(0.98); }
+        .btn-start-guide {
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid var(--hairline);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: color 0.15s, border-color 0.15s;
+        }
+        .btn-start-guide:hover { color: #fff; border-color: var(--hairline-strong); }
+
+        /* Modal Overlay (How to Play / Game Over) */
+        #modal-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(2, 3, 8, 0.82);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 45;
+            padding: 16px;
+        }
+        #modal-overlay.open { display: flex; }
+        .modal-card {
+            width: min(500px, 100%);
+            max-height: 88vh;
+            overflow-y: auto;
+            background: var(--surface-solid);
+            border: 1px solid var(--hairline-strong);
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 26px 68px rgba(0,0,0,0.9);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 1px solid var(--hairline);
+            padding-bottom: 12px;
+        }
+        .modal-card h2 { margin: 0; font-size: 1.1rem; color: #fff; }
+        .lang-pill-group {
+            display: inline-flex;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--hairline);
+            border-radius: 999px;
+            padding: 2px;
+        }
+        .lang-pill {
+            background: transparent;
+            color: var(--muted);
+            border: none;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .lang-pill.active { background: var(--accent); color: #031518; }
+
+        .modal-body { font-size: 0.83rem; line-height: 1.6; color: #c4c9da; }
+        .guide-section {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--hairline);
+            border-radius: 12px;
+            padding: 11px 13px;
+            margin-bottom: 10px;
+        }
+        .guide-section:last-child { margin-bottom: 0; }
+        .guide-section-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .guide-tag {
+            font-size: 0.62rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            font-weight: 600;
+        }
+        .modal-actions { display: flex; gap: 8px; margin-top: 2px; }
+        .primary-btn {
+            flex: 1;
+            background: linear-gradient(135deg, var(--accent), #38bdf8);
+            color: #031518;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .primary-btn:hover { filter: brightness(1.07); }
+
+        @media (max-width: 640px) {
+            #top-bar { top: 10px; left: 10px; right: 10px; }
+            .mode-btn { padding: 5px 9px; font-size: 0.64rem; }
+            .icon-btn { height: 28px; padding: 0 9px; font-size: 0.66rem; }
+            .icon-btn.square { width: 28px; }
+            #hud-banner { top: 54px; padding: 8px 12px; }
+            .target-chord-name { font-size: 1.1rem; }
+            #left-console { bottom: 12px; left: 12px; }
+            #injector-pad-wrapper { width: 146px; height: 146px; }
+            #injector-pad-wrapper::before { width: 104px; height: 104px; }
+            #circle-center-indicator { width: 34px; height: 34px; font-size: 0.72rem; }
             .palette-note-btn { width: 22px; height: 22px; font-size: 0.5rem; }
-            #note-info { font-size: 0.65rem; padding: 6px 10px; width: 145px; }
+            #note-info { width: 146px; font-size: 0.6rem; }
+            #timing-action-wrap { bottom: 16px; right: 14px; }
+            #btn-resolve-hit { width: 88px; height: 88px; font-size: 0.72rem; }
+            .start-setup-box { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
-
     <canvas id="simCanvas"></canvas>
 
-    <div id="ui-panel" class="collapsed">
-        <div class="panel-header">
-            <h1>HARMONIC ORBIT</h1>
-            <button class="toggle-panel-btn" id="btn-toggle-panel">⚙️</button>
+    <!-- Top Mode Switcher & Controls -->
+    <div id="top-bar">
+        <div class="mode-tabs" role="tablist" aria-label="Game Modes">
+            <button class="mode-btn active" data-mode="puzzle" id="tab-puzzle">1. コードパズル</button>
+            <button class="mode-btn" data-mode="timing" id="tab-timing">2. ジャスト解決</button>
+            <button class="mode-btn" data-mode="survival" id="tab-survival">3. テンション防衛</button>
         </div>
-        <div class="subtitle">Tonal Gravity Matrix</div>
-        
-        <div id="panel-content">
-            <div class="control-group">
-                <label for="root-select">Tonic Center</label>
-                <select id="root-select"></select>
-            </div>
-
-            <div class="control-group">
-                <label for="mode-select">Harmonic Mode</label>
-                <select id="mode-select"></select>
-            </div>
-
-            <div class="control-group">
-                <label>Tonal Gravity</label>
-                <div class="slider-container">
-                    <div class="slider-track-bg"></div>
-                    <div class="slider-track-fill" id="grav-fill"></div>
-                    <input type="range" id="gravity-slider" min="0.01" max="0.5" step="0.01" value="0.15">
-                </div>
-            </div>
-
-            <div class="btn-container">
-                <button class="action-btn" id="btn-inject-all">Release Chromatic Scale</button>
-                <button class="action-btn" id="btn-pause">Suspend</button>
-            </div>
-
-            <div id="status">GRAVITY FIELD ACTIVE</div>
+        <div class="top-right-controls">
+            <button class="icon-btn" id="btn-help">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span id="help-btn-label">遊び方</span>
+            </button>
+            <button class="icon-btn" id="btn-lang">JP / EN</button>
+            <button class="icon-btn square" id="btn-mute" aria-label="Sound Toggle" title="Sound">
+                <svg id="icon-sound-on" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                <svg id="icon-sound-off" style="display:none" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            </button>
+            <button class="icon-btn square" id="btn-toggle-panel" aria-label="Settings" title="Settings">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
         </div>
     </div>
 
+    <!-- Center HUD Banner -->
+    <div id="hud-banner">
+        <div class="hud-stats-row">
+            <div class="stat-item">SCORE <span class="stat-val stat-accent" id="hud-score">0</span></div>
+            <div class="stat-item">COMBO <span class="stat-val stat-warn" id="hud-combo">0</span></div>
+            <div class="stat-item" id="hud-third-wrap">TIME <span class="stat-val" id="hud-third">45s</span></div>
+        </div>
+        <div class="hud-key-strip">
+            <span id="hud-key-label">KEY &amp; SCALE</span>
+            <span class="hud-key-pill" id="hud-key-pill">C — Ionian (Major)</span>
+        </div>
+        <div class="mission-area" id="mission-area"></div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div id="ui-panel" class="hidden">
+        <div class="panel-header">
+            <span id="settings-title">設定 / SETTINGS</span>
+            <button class="panel-close-btn" id="btn-close-panel" aria-label="Close">✕</button>
+        </div>
+        <div class="panel-inner">
+            <div class="control-group">
+                <label for="root-select" id="lbl-root">Tonic Center (主音)</label>
+                <select id="root-select"></select>
+            </div>
+            <div class="control-group">
+                <label for="mode-select" id="lbl-mode">Harmonic Mode (音階)</label>
+                <select id="mode-select"></select>
+            </div>
+            <div class="control-group">
+                <label for="gravity-slider" id="lbl-gravity"><span>Gravity Speed</span><span id="grav-val-text">0.14</span></label>
+                <input type="range" id="gravity-slider" min="0.06" max="0.35" step="0.01" value="0.14">
+            </div>
+            <button class="action-btn" id="btn-restart-mode">ゲーム選択に戻る</button>
+            <button class="action-btn" id="btn-pause">一時停止 (Pause)</button>
+        </div>
+    </div>
+
+    <!-- Circle of Fifths Injector Pad -->
     <div id="left-console">
         <div id="injector-pad-wrapper">
             <div id="circle-center-indicator">C</div>
         </div>
-        <div id="note-info">TONIC CENTER: C</div>
+        <div id="note-info">STANDBY</div>
+    </div>
+
+    <!-- Timing Mode Action Button -->
+    <div id="timing-action-wrap">
+        <button id="btn-resolve-hit">
+            RESOLVE
+            <span class="sub">SPACE / TAP</span>
+        </button>
+    </div>
+
+    <!-- Floating Judgment Toast -->
+    <div id="feedback-toast"></div>
+
+    <!-- Standby / 3-Mode Selector & Scale Setup & GAME START Overlay -->
+    <div id="start-overlay">
+        <div class="start-card">
+            <div class="start-top-row">
+                <div class="start-brand">HARMONIC ORBIT</div>
+                <div class="lang-pill-group" id="start-lang-toggle">
+                    <button class="lang-pill active" data-lang="ja">JP</button>
+                    <button class="lang-pill" data-lang="en">EN</button>
+                </div>
+            </div>
+            <h1 class="start-heading" id="start-heading">ゲームモードを選択</h1>
+            <div class="start-mode-list" id="start-mode-list">
+                <button class="start-mode-card selected" data-mode="puzzle" id="card-puzzle">
+                    <div class="start-mode-card-head">
+                        <span id="card-title-puzzle">1. コードパズル</span>
+                        <span class="start-mode-card-tag">PUZZLE</span>
+                    </div>
+                    <div class="start-mode-card-desc" id="card-desc-puzzle">目標コードの構成音を、中心に落ちる前にすべて同時に軌道へ揃えよう。</div>
+                </button>
+                <button class="start-mode-card" data-mode="timing" id="card-timing">
+                    <div class="start-mode-card-head">
+                        <span id="card-title-timing">2. ジャスト解決</span>
+                        <span class="start-mode-card-tag">RHYTHM</span>
+                    </div>
+                    <div class="start-mode-card-desc" id="card-desc-timing">中心の点線リングにオーブが重なる瞬間に RESOLVE（またはSpaceキー）で解決させよう。</div>
+                </button>
+                <button class="start-mode-card" data-mode="survival" id="card-survival">
+                    <div class="start-mode-card-head">
+                        <span id="card-title-survival">3. テンション防衛</span>
+                        <span class="start-mode-card-tag">SURVIVAL</span>
+                    </div>
+                    <div class="start-mode-card-desc" id="card-desc-survival">赤い不協和オーブを三和音や主音・5度で浄化し、テンション100%到達を防ぎきろう。</div>
+                </button>
+            </div>
+
+            <!-- Tonic & Scale & Modulation Setup -->
+            <div class="start-setup-box">
+                <div class="setup-field">
+                    <label class="setup-label" for="start-root-select" id="lbl-start-root">主音 (TONIC)</label>
+                    <select id="start-root-select"></select>
+                </div>
+                <div class="setup-field">
+                    <label class="setup-label" for="start-scale-select" id="lbl-start-scale">スケール (SCALE)</label>
+                    <select id="start-scale-select"></select>
+                </div>
+                <div class="setup-field full">
+                    <span class="setup-label" id="lbl-start-mod">転調ギミック (進行中に主音・スケール変化)</span>
+                    <button type="button" class="toggle-chip on" id="btn-modulation-toggle">ON</button>
+                </div>
+            </div>
+
+            <div class="start-actions">
+                <button class="btn-game-start" id="btn-game-start">GAME START</button>
+                <button class="btn-start-guide" id="btn-start-guide">詳しい遊び方を見る (JP / EN)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Overlay (How to Play / Game Over) -->
+    <div id="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="modal-title">遊び方</h2>
+                <div class="lang-pill-group" id="modal-lang-toggle">
+                    <button class="lang-pill active" data-lang="ja">JP</button>
+                    <button class="lang-pill" data-lang="en">EN</button>
+                </div>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+            <div class="modal-actions">
+                <button class="primary-btn" id="modal-primary-btn">ゲーム選択へ</button>
+            </div>
+        </div>
     </div>
 
     <script>
         const noteNames = ['C', 'C♯/D♭', 'D', 'D♯/E♭', 'E', 'F', 'F♯/G♭', 'G', 'G♯/A♭', 'A', 'A♯/B♭', 'B'];
-        const circleOfFifthsOrder = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5]; 
-
-        const noteFrequencies = {
-            'C': 261.63, 'C♯/D♭': 277.18, 'D': 293.66, 'D♯/E♭': 311.13,
-            'E': 329.63, 'F': 349.23, 'F♯/G♭': 369.99, 'G': 392.00,
-            'G♯/A♭': 415.30, 'A': 440.00, 'A♯/B♭': 466.16, 'B': 493.88
-        };
+        const circleOfFifthsOrder = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
+        const noteFrequencies = [261.63, 277.18, 293.66, 311.13, 329.63, 349.23, 369.99, 392.00, 415.30, 440.00, 466.16, 493.88];
 
         const modesData = {
-            "Lydian Augmented ♯2":   { tendencies12: [0, 8, 5, 5, 1, 9, 3, 1, 4, 3, 6, 4] },
-            "Lydian Augmented":      { tendencies12: [0, 8, 2, 6, 2, 9, 3, 1, 4, 4, 6, 5] },
-            "Lydian ♯2":             { tendencies12: [0, 8, 6, 5, 1, 9, 3, 1, 5, 3, 6, 5] },
-            "Lydian":               { tendencies12: [0, 8, 2, 5, 1, 9, 2, 1, 5, 3, 6, 4] },
-            "Lydian Dominant":       { tendencies12: [0, 8, 2, 5, 1, 9, 3, 1, 5, 3, 6, 5] }, 
-            "Ionian ♯5":             { tendencies12: [0, 8, 3, 5, 2, 6, 4, 1, 5, 3, 6, 7] },
-            "Ionian (Major)":        { tendencies12: [0, 8, 1, 4, 2, 1, 4, 1, 5, 3, 5, 8] }, 
-            "Harmonic Major":        { tendencies12: [0, 8, 4, 4, 2, 5, 4, 1, 6, 4, 5, 8] }, 
-            "Mixolydian":           { tendencies12: [0, 8, 4, 4, 2, 5, 4, 1, 5, 3, 5, 5] }, 
-            "Phrygian Dominant":     { tendencies12: [0, 8, 5, 4, 3, 4, 5, 1, 6, 4, 6, 7] }, 
-            "Mixolydian ♭2":         { tendencies12: [0, 8, 5, 4, 2, 5, 4, 1, 5, 3, 5, 7] },
-            "Mixolydian ♭6":         { tendencies12: [0, 8, 4, 4, 2, 5, 4, 1, 6, 4, 5, 7] },
-            "Melodic Minor":         { tendencies12: [0, 8, 3, 2, 4, 5, 4, 1, 5, 4, 6, 7] }, 
-            "Dorian ♯4":             { tendencies12: [0, 8, 3, 2, 5, 5, 1, 1, 5, 3, 5, 7] }, 
-            "Lydian ♭3":             { tendencies12: [0, 8, 2, 2, 5, 7, 3, 1, 5, 3, 6, 5] }, 
-            "Harmonic Minor":        { tendencies12: [0, 8, 4, 2, 5, 5, 4, 1, 5, 4, 5, 8] }, 
+            "Ionian (Major)":       { tendencies12: [0, 8, 1, 4, 2, 1, 4, 1, 5, 3, 5, 8] },
             "Dorian":               { tendencies12: [0, 8, 3, 2, 5, 4, 4, 1, 5, 3, 5, 7] },
-            "Dorian ♭5":             { tendencies12: [0, 8, 3, 2, 5, 4, 7, 1, 5, 3, 6, 7] },
-            "Aeolian (Nat. Minor)":  { tendencies12: [0, 8, 4, 2, 4, 1, 5, 1, 4, 4, 5, 7] }, 
-            "Dorian ♭2":             { tendencies12: [0, 8, 4, 3, 4, 1, 5, 1, 5, 4, 5, 7] },
-            "Phrygian":             { tendencies12: [0, 8, 4, 3, 4, 1, 5, 1, 5, 5, 6, 7] }, 
-            "Phrygian ♭4":           { tendencies12: [0, 8, 4, 3, 1, 5, 5, 1, 5, 5, 6, 7] },
-            "Locrian ♮6":            { tendencies12: [0, 8, 4, 5, 4, 5, 6, 1, 5, 3, 6, 7] }, 
-            "Locrian ♯2":            { tendencies12: [0, 8, 3, 2, 4, 7, 6, 1, 6, 4, 6, 7] },
-            "Locrian":              { tendencies12: [0, 9, 5, 4, 4, 7, 5, 1, 7, 4, 7, 8] }, 
-            "Super Locrian":        { tendencies12: [0, 9, 8, 7, 5, 9, 7, 1, 5, 4, 8, 9] }, 
-            "Locrian ♭♭7":           { tendencies12: [0, 9, 5, 4, 4, 7, 6, 1, 4, 4, 7, 8] },
-            "Ultralocrian":         { tendencies12: [0, 9, 9, 8, 4, 9, 8, 4, 9, 4, 8, 9] }
+            "Phrygian":             { tendencies12: [0, 8, 4, 3, 4, 1, 5, 1, 5, 5, 6, 7] },
+            "Lydian":               { tendencies12: [0, 8, 2, 5, 1, 9, 2, 1, 5, 3, 6, 4] },
+            "Mixolydian":           { tendencies12: [0, 8, 4, 4, 2, 5, 4, 1, 5, 3, 5, 5] },
+            "Aeolian (Nat. Minor)": { tendencies12: [0, 8, 4, 2, 4, 1, 5, 1, 4, 4, 5, 7] },
+            "Locrian":              { tendencies12: [0, 9, 5, 4, 4, 7, 5, 1, 7, 4, 7, 8] }
         };
 
-        function getCircleColor(noteIndex, alpha = 1.0) {
-            const circlePosition = circleOfFifthsOrder.indexOf(noteIndex);
-            let hue = (145 + (circlePosition * 30)) % 360;
-            let saturation = 95;
-            let lightness = 55;
-            if (noteIndex === 3) { hue = 42; saturation = 100; lightness = 50; }
-            return `hsla(${hue}, ${saturation}%, ${lightness}%, ${alpha})`;
+        const chordCatalog = [
+            { suffix: "Major", intervals: [0, 4, 7], tier: 1 },
+            { suffix: "minor", intervals: [0, 3, 7], tier: 1 },
+            { suffix: "sus4",  intervals: [0, 5, 7], tier: 1 },
+            { suffix: "maj7",  intervals: [0, 4, 7, 11], tier: 2 },
+            { suffix: "m7",    intervals: [0, 3, 7, 10], tier: 2 },
+            { suffix: "7",     intervals: [0, 4, 7, 10], tier: 2 },
+            { suffix: "m7♭5",  intervals: [0, 3, 6, 10], tier: 3 },
+            { suffix: "dim7",  intervals: [0, 3, 6, 9],  tier: 3 }
+        ];
+
+        const i18n = {
+            ja: {
+                tabs: {
+                    puzzle: '1. コードパズル',
+                    timing: '2. ジャスト解決',
+                    survival: '3. テンション防衛'
+                },
+                helpBtn: '遊び方',
+                startHeading: 'ゲームモードを選択',
+                startGuideBtn: '詳しい遊び方を見る (JP / EN)',
+                lblStartRoot: '主音 (TONIC)',
+                lblStartScale: 'スケール (SCALE)',
+                lblStartMod: '転調ギミック (プレイ中に主音・スケールが変化)',
+                randomTonic: 'ランダム (Random)',
+                startModes: {
+                    puzzle: { title: '1. コードパズル', desc: '左下の五度圏パレットから音を発射し、目標コードの構成音をすべて同時に軌道へ揃えよう。' },
+                    timing: { title: '2. ジャスト解決', desc: '中心の点線リングにオーブが重なる瞬間に RESOLVE（またはSpaceキー）で解決させよう。' },
+                    survival: { title: '3. テンション防衛', desc: '赤い不協和オーブを三和音や主音・5度で浄化し、テンション100%到達を防ぎきろう。' }
+                },
+                settingsTitle: '設定 / SETTINGS',
+                lblRoot: 'Tonic Center (主音)',
+                lblMode: 'Harmonic Mode (音階)',
+                lblGravity: 'Gravity Speed (落下速度)',
+                restartBtn: 'ゲーム選択に戻る',
+                pause: '一時停止 (Pause)',
+                resume: '再開 (Resume)',
+                puzzleMission: '目標コードを軌道上に同時に揃えよう',
+                timingMission: 'リング通過の瞬間に RESOLVE',
+                timingHint: '点線リングに重なったら画面タップ / Spaceキー',
+                survivalTitle: 'Harmonic Tension (100%で終了)',
+                survivalNone: 'なし',
+                survivalHintPrefix: '軌道上の音',
+                survivalHintSuffix: '三和音(メジャー/マイナー)か主音/5度で浄化',
+                helpModalTitle: '遊び方ガイド (How to Play)',
+                closeBtn: '戻る',
+                playAgainBtn: 'ゲーム選択へ (もう一度遊ぶ)',
+                helpHtml: `
+                    <div class="guide-section">
+                        <div class="guide-section-title">基本操作・転調ギミック <span class="guide-tag">COMMON</span></div>
+                        <div>中心の星が<strong>主音（Tonic）</strong>です。スタート時に選んだスケールや主音に応じてオーブの落下速度が変わります。<strong>転調ギミックがON</strong>の場合、プレイが進むと主音とスケールがダイナミックに切り替わります！</div>
+                    </div>
+                    <div class="guide-section">
+                        <div class="guide-section-title">1. コードパズル <span class="guide-tag">PUZZLE</span></div>
+                        <div>制限時間45秒！目標コードの構成音を自分の耳と知識で見極め、<strong>中心に落ち切る前にすべて同時に軌道へ揃える</strong>とクリア（不正解は-3秒）。3問ごとに転調します。</div>
+                    </div>
+                    <div class="guide-section">
+                        <div class="guide-section-title">2. ジャスト解決 <span class="guide-tag">RHYTHM</span></div>
+                        <div>外側から落ちてくるオーブが中心の<strong>点線リングに重なる瞬間</strong>に、右下の <strong>RESOLVE</strong>（または画面タップ / Spaceキー）を押して解決させよう！8回成功ごとに転調が発生します。</div>
+                    </div>
+                    <div class="guide-section">
+                        <div class="guide-section-title">3. テンション防衛 <span class="guide-tag">SURVIVAL</span></div>
+                        <div>赤い光をまとった不協和オーブが増えるとTensionが上昇します。パレットから音を足して<strong>メジャー/マイナー三和音</strong>を完成させるか、<strong>主音・5度</strong>を撃ち込んで浄化しよう！25秒ごとに転調します。</div>
+                    </div>
+                `
+            },
+            en: {
+                tabs: {
+                    puzzle: '1. Chord Puzzle',
+                    timing: '2. Orbit Timing',
+                    survival: '3. Tension Survival'
+                },
+                helpBtn: 'Guide',
+                startHeading: 'Select a Game Mode',
+                startGuideBtn: 'How to Play (JP / EN)',
+                lblStartRoot: 'Tonic Center',
+                lblStartScale: 'Scale / Mode',
+                lblStartMod: 'Modulation Gimmick (Dynamic Key/Scale Shifts)',
+                randomTonic: 'Random Key',
+                startModes: {
+                    puzzle: { title: '1. Chord Puzzle', desc: 'Launch notes from the Circle of Fifths pad so all target chord tones orbit simultaneously.' },
+                    timing: { title: '2. Orbit Timing', desc: 'Press RESOLVE (or Spacebar / tap) right as each incoming orb crosses the dashed ring.' },
+                    survival: { title: '3. Tension Survival', desc: 'Purify dissonant crimson orbs by forming triads or shooting the Tonic / 5th before Tension hits 100%.' }
+                },
+                settingsTitle: 'SETTINGS',
+                lblRoot: 'Tonic Center (Key)',
+                lblMode: 'Harmonic Mode (Scale)',
+                lblGravity: 'Gravity Speed',
+                restartBtn: 'Back to Mode Select',
+                pause: 'Pause',
+                resume: 'Resume',
+                puzzleMission: 'Keep all target chord notes in orbit at once',
+                timingMission: 'Hit RESOLVE when an orb crosses the ring',
+                timingHint: 'Tap screen / RESOLVE / Spacebar on the dashed ring',
+                survivalTitle: 'Harmonic Tension (Overload at 100%)',
+                survivalNone: 'None',
+                survivalHintPrefix: 'In Orbit',
+                survivalHintSuffix: 'Form Major/Minor triad or shoot Tonic/5th to purify',
+                helpModalTitle: 'How to Play (遊び方)',
+                closeBtn: 'Back',
+                playAgainBtn: 'Select Game / Play Again',
+                helpHtml: `
+                    <div class="guide-section">
+                        <div class="guide-section-title">Core Controls &amp; Modulation <span class="guide-tag">COMMON</span></div>
+                        <div>The star at the center is the <strong>Tonic</strong>. Each note's fall speed depends on the active scale. With <strong>Modulation ON</strong>, the Tonic and Scale dynamically shift as you progress!</div>
+                    </div>
+                    <div class="guide-section">
+                        <div class="guide-section-title">1. Chord Puzzle <span class="guide-tag">PUZZLE</span></div>
+                        <div>45-second challenge! Deduce and launch all tones of the target chord so they <strong>orbit simultaneously</strong> before falling in (wrong notes cost -3s). Modulates every 3 clears!</div>
+                    </div>
+                    <div class="guide-section">
+                        <div class="guide-section-title">2. Orbit Timing <span class="guide-tag">RHYTHM</span></div>
+                        <div>Press <strong>RESOLVE</strong>, tap anywhere, or hit <strong>Space</strong> right as an orb crosses the dashed ring around the Tonic. Modulates every 8 resolves!</div>
+                    </div>
+                    <div class="guide-section">
+                        <div class="guide-section-title">3. Tension Survival <span class="guide-tag">SURVIVAL</span></div>
+                        <div>Dissonant crimson orbs raise Tension. Form a <strong>Major/Minor triad</strong> or shoot the <strong>Tonic / 5th</strong> to purify enemies before Tension hits 100%! Modulates every 25s.</div>
+                    </div>
+                `
+            }
+        };
+
+        function getNoteHue(noteIndex) {
+            const pos = circleOfFifthsOrder.indexOf(noteIndex);
+            let hue = (145 + (pos * 30)) % 360;
+            if (noteIndex === 3) hue = 42;
+            return hue;
         }
 
+        function getCircleColor(noteIndex, alpha = 1.0) {
+            return `hsla(${getNoteHue(noteIndex)}, 92%, 58%, ${alpha})`;
+        }
+
+        function getHsla(hue, sat, light, alpha) {
+            return `hsla(${hue}, ${sat}%, ${light}%, ${alpha})`;
+        }
+
+        // DOM references
         const canvas = document.getElementById('simCanvas');
         const ctx = canvas.getContext('2d');
+        const hudBanner = document.getElementById('hud-banner');
+        const hudScore = document.getElementById('hud-score');
+        const hudCombo = document.getElementById('hud-combo');
+        const hudThirdWrap = document.getElementById('hud-third-wrap');
+        const hudKeyPill = document.getElementById('hud-key-pill');
+        const missionArea = document.getElementById('mission-area');
         const noteInfoDisplay = document.getElementById('note-info');
-        const gravSlider = document.getElementById('gravity-slider');
-        const gravFill = document.getElementById('grav-fill');
-        const circleCenterIndicator = document.getElementById('circle-center-indicator');
-        
-        let width, height, tonicPos;
-        let currentRoot = 0; 
-        let currentModeName = "Ionian (Major)"; 
-        let globalGravityMult = 0.15;
-        let activeNotes = [];
-        let particles = []; 
-        let resolutionWaves = []; 
-        let backgroundAmbientParticles = []; 
-        let farFieldStars = []; 
-        let farSpaceNebulas = []; 
-        let gravityRipples = []; 
-        let time = 0; 
-        let tonicPulse = 0; 
-        let isPaused = false; 
+        const padWrapper = document.getElementById('injector-pad-wrapper');
+        const timingWrap = document.getElementById('timing-action-wrap');
+        const feedbackToast = document.getElementById('feedback-toast');
+        const startOverlay = document.getElementById('start-overlay');
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+        const modalPrimaryBtn = document.getElementById('modal-primary-btn');
+        const modalLangToggle = document.getElementById('modal-lang-toggle');
+        const startLangToggle = document.getElementById('start-lang-toggle');
 
-        // リバーブシミュレーション用のマスターコンプレッサー/リミッター
+        // Global simulation & game state
+        let currentLang = 'ja';
+        let modalKind = 'help';
+        let hasStarted = false;
+
+        let width = 0, height = 0, tonicPos = { x: 0, y: 0 };
+        let currentRoot = 0;
+        let currentModeName = "Ionian (Major)";
+        let startRootChoice = 'random'; // 'random' | '0'..'11'
+        let startScaleChoice = 'Ionian (Major)';
+        let modulationEnabled = true;
+
+        let globalGravityMult = 0.14;
+        let isPaused = false;
+        let isMuted = false;
+        let time = 0;
+        let tonicPulse = 0;
+        let animFrameId = null;
+
+        let activeNotes = [];
+        let particles = [];
+        let resolutionWaves = [];
+        let farFieldStars = [];
+        let farSpaceNebulas = [];
+        let gravityRipples = [];
+
+        let gameMode = 'puzzle';
+        let isGameOver = false;
+        let score = 0;
+        let combo = 0;
+        let maxCombo = 0;
+        let lastFrameTime = performance.now();
+
+        let puzzleTimeLeft = 45;
+        let puzzleChordsCleared = 0;
+        let targetChord = null;
+
+        let timingLives = 3;
+        let timingResolved = 0;
+        let timingPerfects = 0;
+        let timingSpawnTimer = 0;
+
+        let tension = 15;
+        let survivalTime = 0;
+        let survivalSpawnTimer = 0;
+        let survivalPurified = 0;
+        let nextSurvivalModTime = 25;
+
+        // Web Audio API
         let audioCtx = null;
         let masterLimiter = null;
 
-        function initAudio() { 
+        function initAudio() {
             if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                
-                // 音割れ防止用のマスターリミッター回路
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioCtx();
                 masterLimiter = audioCtx.createDynamicsCompressor();
-                masterLimiter.threshold.setValueAtTime(-3, audioCtx.currentTime);
-                masterLimiter.knee.setValueAtTime(4, audioCtx.currentTime);
-                masterLimiter.ratio.setValueAtTime(12, audioCtx.currentTime);
-                masterLimiter.attack.setValueAtTime(0.002, audioCtx.currentTime);
-                masterLimiter.release.setValueAtTime(0.1, audioCtx.currentTime);
-                
+                masterLimiter.threshold.setValueAtTime(-4, audioCtx.currentTime);
+                masterLimiter.ratio.setValueAtTime(10, audioCtx.currentTime);
                 masterLimiter.connect(audioCtx.destination);
-            } 
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         }
 
-        // 音響回路：主音とオーブ音を分離し、残響（リリース）を大幅強化
-        function playCollisionTone(rootFrequency, orbFrequency, tendencyValue) {
-            if (!audioCtx) return;
+        function playTone(freq, type = 'sine', duration = 0.8, volume = 0.14) {
+            if (isMuted || !audioCtx) return;
             const now = audioCtx.currentTime;
-            
-            // 残響の長さを大幅に延長（2.5秒〜4.0秒のロングディケイ）
-            const duration = 2.5 + (tendencyValue * 0.15); 
-
-            // 1. 惑星オーブのサウンド（透明感のあるツヤのある正弦波）
-            const orbOsc = audioCtx.createOscillator();
-            const orbGain = audioCtx.createGain();
-            orbOsc.type = 'sine';
-            orbOsc.frequency.setValueAtTime(orbFrequency, now);
-            // わずかにデチューンして揺らぎと広がりを追加
-            orbOsc.frequency.setTargetAtTime(orbFrequency * 1.002, now + 0.01, 0.3);
-
-            orbGain.gain.setValueAtTime(0, now);
-            orbGain.gain.linearRampToValueAtTime(0.18, now + 0.01); // アタック音を明瞭に
-            orbGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-            orbOsc.connect(orbGain);
-            orbGain.connect(masterLimiter);
-
-            // 2. 主音（Tonic Center）のサウンド（和音の土台となる暖かみのある三角波）
-            const rootOsc = audioCtx.createOscillator();
-            const rootGain = audioCtx.createGain();
-            rootOsc.type = 'triangle';
-            rootOsc.frequency.setValueAtTime(rootFrequency, now);
-
-            rootGain.gain.setValueAtTime(0, now);
-            rootGain.gain.linearRampToValueAtTime(0.12, now + 0.015);
-            rootGain.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.8); // オーブより少し早く減衰させてスッキリさせる
-
-            rootOsc.connect(rootGain);
-            rootGain.connect(masterLimiter);
-
-            // 3. 重厚感を出すためのサブベース音（主音の1オクターブ下のサイン波）
-            const subOsc = audioCtx.createOscillator();
-            const subGain = audioCtx.createGain();
-            subOsc.type = 'sine';
-            subOsc.frequency.setValueAtTime(rootFrequency * 0.5, now); // 1オクターブ下
-
-            subGain.gain.setValueAtTime(0, now);
-            subGain.gain.linearRampToValueAtTime(0.15, now + 0.02);
-            subGain.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.7);
-
-            subOsc.connect(subGain);
-            subGain.connect(masterLimiter);
-
-            // すべての発音をスタート＆ストップ
-            orbOsc.start(now); orbOsc.stop(now + duration + 0.1);
-            rootOsc.start(now); rootOsc.stop(now + duration + 0.1);
-            subOsc.start(now); subOsc.stop(now + duration + 0.1);
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(masterLimiter);
+            osc.start(now);
+            osc.stop(now + duration + 0.05);
         }
 
-        class ResolutionWave {
-            constructor(x, y, maxRadius, color) {
-                this.x = x; this.y = y; this.radius = 0;
-                this.maxRadius = maxRadius; this.color = color;
-                this.alpha = 0.8; this.speed = maxRadius * 0.04;
-            }
-            update() { this.radius += this.speed; this.alpha -= 0.025; }
-            draw(ctx) {
-                if (this.alpha <= 0) return;
-                ctx.save(); ctx.globalAlpha = this.alpha; ctx.beginPath();
-                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                ctx.strokeStyle = this.color; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
-            }
+        function playCollisionTone(rootIdx, orbIdx, tendency) {
+            playTone(noteFrequencies[orbIdx], 'sine', 1.6 + tendency * 0.1, 0.13);
+            playTone(noteFrequencies[rootIdx] * 0.5, 'triangle', 1.1, 0.09);
         }
 
+        function playSuccessChord(noteIndices) {
+            if (isMuted || !audioCtx) return;
+            noteIndices.forEach((idx, i) => {
+                setTimeout(() => playTone(noteFrequencies[idx], 'sine', 1.4, 0.11), i * 45);
+            });
+            playTone(noteFrequencies[noteIndices[0]] * 0.5, 'triangle', 1.5, 0.1);
+        }
+
+        function playErrorBuzz() {
+            if (isMuted || !audioCtx) return;
+            playTone(110, 'sawtooth', 0.25, 0.08);
+            playTone(116.54, 'sawtooth', 0.25, 0.08);
+        }
+
+        // Visual Classes
         class FarFieldStar {
             constructor() {
-                const scatter = Math.max(window.innerWidth, window.innerHeight) * 1.5;
-                this.x = Math.random() * scatter - scatter * 0.25;
-                this.y = Math.random() * scatter - scatter * 0.25;
-                this.size = Math.random() * 0.8 + 0.1;
-                this.alpha = Math.random() * 0.4 + 0.1;
+                this.nx = Math.random();
+                this.ny = Math.random();
+                this.size = Math.random() * 1.15 + 0.2;
+                this.alpha = Math.random() * 0.5 + 0.12;
+                this.twinkleOffset = Math.random() * Math.PI * 2;
             }
             draw(ctx) {
-                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(200, 200, 210, ${this.alpha})`; ctx.fill();
+                const a = this.alpha * (0.75 + 0.25 * Math.sin(time * 0.03 + this.twinkleOffset));
+                ctx.beginPath();
+                ctx.arc(this.nx * width, this.ny * height, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(215, 222, 240, ${a})`;
+                ctx.fill();
             }
         }
 
-        class AmbientStreamParticle {
-            constructor() { this.reset(true); }
-            reset(initScatter = false) {
-                const maxRadius = Math.max(width, height) * 0.75;
-                this.orbitDistance = initScatter ? (Math.random() * maxRadius + 20) : maxRadius;
-                this.orbitAngle = Math.random() * Math.PI * 2;
-                this.mockNoteIndex = circleOfFifthsOrder[Math.floor(Math.random() * 12)];
-                const intervalFromRoot = (this.mockNoteIndex - currentRoot + 12) % 12;
-                const currentModeModel = modesData[currentModeName];
-                const tendency = currentModeModel.tendencies12 ? currentModeModel.tendencies12[intervalFromRoot] : 5;
-                this.rotationSpeed = ((tendency * 0.001) + 0.0005) * (globalGravityMult * 3.0 + 0.5);
-                this.size = Math.random() * 1.5 + 0.4; 
-                this.color = getCircleColor(this.mockNoteIndex, Math.random() * 0.16 + 0.08);
-                this.x = tonicPos.x + Math.cos(this.orbitAngle) * this.orbitDistance;
-                this.y = tonicPos.y + Math.sin(this.orbitAngle) * this.orbitDistance;
-            }
-            update() {
-                this.orbitAngle += this.rotationSpeed;
-                this.orbitDistance -= (0.22 * (globalGravityMult * 4 + 0.2));
-                this.x = tonicPos.x + Math.cos(this.orbitAngle) * this.orbitDistance;
-                this.y = tonicPos.y + Math.sin(this.orbitAngle) * this.orbitDistance;
-                if (this.orbitDistance <= 10) this.reset(false);
-            }
-            draw(ctx) {
-                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fillStyle = this.color; ctx.fill();
-            }
-        }
-        
         class FarSpaceNebula {
             constructor() {
-                const scatter = Math.max(window.innerWidth, window.innerHeight);
-                this.x = Math.random() * scatter * 1.5 - scatter * 0.25;
-                this.y = Math.random() * scatter * 1.5 - scatter * 0.25;
-                this.radius = Math.random() * 250 + 150;
-                this.noteIndices = [
-                    circleOfFifthsOrder[Math.floor(Math.random() * 12)],
-                    circleOfFifthsOrder[Math.floor(Math.random() * 12)]
-                ];
-                this.color1 = getCircleColor(this.noteIndices[0], 0.015);
-                this.color2 = getCircleColor(this.noteIndices[1], 0.015);
-                this.vx = (Math.random() - 0.5) * 0.03;
-                this.vy = (Math.random() - 0.5) * 0.03;
+                this.nx = Math.random();
+                this.ny = Math.random();
+                this.radius = Math.random() * 220 + 140;
+                const n1 = circleOfFifthsOrder[Math.floor(Math.random() * 12)];
+                this.color1 = getCircleColor(n1, 0.03);
+                this.vx = (Math.random() - 0.5) * 0.0001;
+                this.vy = (Math.random() - 0.5) * 0.0001;
             }
-            update() { this.x += this.vx; this.y += this.vy; }
+            update() {
+                this.nx = (this.nx + this.vx + 1) % 1;
+                this.ny = (this.ny + this.vy + 1) % 1;
+            }
             draw(ctx) {
-                const grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.radius);
-                grad.addColorStop(0, this.color1); grad.addColorStop(0.5, this.color2); grad.addColorStop(1, 'rgba(0,0,0,0)');
-                ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2); ctx.fillStyle = grad; ctx.fill();
+                const x = this.nx * width, y = this.ny * height;
+                const grad = ctx.createRadialGradient(x, y, 0, x, y, this.radius);
+                grad.addColorStop(0, this.color1);
+                grad.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.beginPath();
+                ctx.arc(x, y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = grad;
+                ctx.fill();
             }
         }
 
         class GravityRipple {
-            constructor() { this.reset(); }
-            reset() {
-                this.radius = Math.max(window.innerWidth, window.innerHeight) * 0.7;
-                this.alpha = 0;
-            }
-            update() {
-                this.radius -= (0.5 * (globalGravityMult * 5 + 0.5));
-                const maxD = Math.max(window.innerWidth, window.innerHeight) * 0.7;
-                this.alpha = (1 - (this.radius / maxD)) * 0.06;
-                if (this.radius <= 30) this.reset();
+            constructor(offset) { this.progress = offset; }
+            update(dt) {
+                this.progress -= dt * (0.16 + globalGravityMult * 0.35);
+                if (this.progress <= 0) this.progress = 1;
             }
             draw(ctx) {
-                if (this.alpha <= 0) return;
-                ctx.beginPath(); ctx.arc(tonicPos.x, tonicPos.y, this.radius, 0, Math.PI * 2);
-                ctx.strokeStyle = `rgba(255, 255, 255, ${this.alpha})`;
-                ctx.lineWidth = 1; ctx.stroke();
+                const maxD = Math.min(width, height) * 0.48;
+                const r = 24 + this.progress * maxD;
+                const alpha = (1 - this.progress) * 0.07;
+                ctx.beginPath();
+                ctx.arc(tonicPos.x, tonicPos.y, r, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
+                ctx.lineWidth = 1;
+                ctx.stroke();
             }
-        }
-
-        function updateSliderStyle() {
-            const min = parseFloat(gravSlider.min);
-            const max = parseFloat(gravSlider.max);
-            const val = parseFloat(gravSlider.value);
-            const percent = ((val - min) / (max - min)) * 100;
-            gravFill.style.width = percent + '%';
-            gravFill.style.background = getCircleColor(currentRoot);
         }
 
         class ResolutionParticle {
-            constructor(x, y, angle, speed, color) {
+            constructor(x, y, angle, speed, hue) {
                 this.x = x; this.y = y;
-                this.vx = Math.cos(angle) * speed; this.vy = Math.sin(angle) * speed;
-                this.radius = Math.random() * 2.5 + 1.2; this.color = color; this.alpha = 1.0;
-                this.decay = Math.random() * 0.02 + 0.015;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.radius = Math.random() * 2.4 + 1.0;
+                this.hue = hue;
+                this.alpha = 1.0;
+                this.decay = Math.random() * 0.025 + 0.018;
             }
-            update() { this.x += this.vx; this.y += this.vy; this.vx *= 0.94; this.vy *= 0.94; this.alpha -= this.decay; }
+            update() {
+                this.x += this.vx; this.y += this.vy;
+                this.vx *= 0.94; this.vy *= 0.94;
+                this.alpha -= this.decay;
+            }
             draw(ctx) {
-                ctx.save(); ctx.globalAlpha = this.alpha; ctx.beginPath();
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.globalAlpha = Math.max(0, this.alpha);
+                ctx.beginPath();
                 ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                ctx.fillStyle = this.color; ctx.fill(); ctx.restore();
+                ctx.fillStyle = getHsla(this.hue, 95, 72, 1);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        class ResolutionWave {
+            constructor(x, y, maxRadius, hue) {
+                this.x = x; this.y = y;
+                this.radius = 6;
+                this.maxRadius = maxRadius;
+                this.hue = hue;
+                this.alpha = 0.85;
+            }
+            update() {
+                this.radius += this.maxRadius * 0.045;
+                this.alpha -= 0.028;
+            }
+            draw(ctx) {
+                if (this.alpha <= 0) return;
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.strokeStyle = getHsla(this.hue, 95, 68, 1);
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
             }
         }
 
         class FloatingNote {
-            constructor(x, y, noteIndex) {
-                this.x = x; this.y = y;
-                this.baseRadius = Math.min(window.innerWidth, window.innerHeight) * 0.026 + 10; 
-                this.radius = this.baseRadius;
-                this.noteIndex = noteIndex; this.life = 1.0; this.tendency = 1;
+            constructor(x, y, noteIndex, options = {}) {
+                this.x = x;
+                this.y = y;
+                this.noteIndex = noteIndex;
+                this.hue = getNoteHue(noteIndex);
                 this.color = getCircleColor(noteIndex);
-                this.currentDistance = 0; this.orbitAngle = 0; this.rotationSpeed = 0; 
-                this.pulsePhase = Math.random() * Math.PI * 2; 
-                this.history = []; this.maxHistory = 14; 
-                this.initOrbital(tonicPos ? tonicPos : { x: window.innerWidth/2, y: window.innerHeight/2 });
-            }
-            initOrbital(centerPos) {
-                const dx = this.x - centerPos.x; const dy = this.y - centerPos.y;
-                this.currentDistance = Math.sqrt(dx * dx + dy * dy); this.orbitAngle = Math.atan2(dy, dx);
-            }
-            update(gravityCenter, modeModel) {
-                const intervalFromRoot = (this.noteIndex - currentRoot + 12) % 12;
-                const baseTendency = modeModel.tendencies12 ? modeModel.tendencies12[intervalFromRoot] : 5;
-                this.tendency = baseTendency;
+                this.baseRadius = Math.min(width, height) * 0.025 + 13;
+                this.radius = this.baseRadius;
+                this.life = 1.0;
+                this.tendency = 3;
+                this.isEnemy = Boolean(options.isEnemy);
+                this.history = [];
+                this.maxHistory = 24;
+                this.pulsePhase = Math.random() * Math.PI * 2;
+                this.wispPhase = Math.random() * Math.PI * 2;
 
-                let targetRadius = this.baseRadius;
-                if (baseTendency >= 7) targetRadius = this.baseRadius * 1.15;
-                else if (baseTendency <= 2) targetRadius = this.baseRadius * 0.85;
-                this.radius = targetRadius;
+                const dx = x - tonicPos.x;
+                const dy = y - tonicPos.y;
+                this.currentDistance = Math.max(40, Math.sqrt(dx * dx + dy * dy));
+                this.orbitAngle = Math.atan2(dy, dx);
+            }
 
-                if (!isPaused) {
-                    this.history.push({ x: this.x, y: this.y });
-                    if (this.history.length > this.maxHistory) this.history.shift();
-                    let scaleOutMultiplier = 1.0;
-                    if (baseTendency >= 3) {
-                        scaleOutMultiplier = 2.5; 
-                        this.rotationSpeed = (baseTendency * 0.006 * (globalGravityMult * 6.0)) * 1.8 + 0.003; 
+            update(dtScale) {
+                const interval = (this.noteIndex - currentRoot + 12) % 12;
+                const tArr = modesData[currentModeName].tendencies12;
+                this.tendency = tArr ? tArr[interval] : 5;
+
+                let gravMult = globalGravityMult;
+                if (gameMode === 'puzzle') gravMult *= 1.25;
+                if (gameMode === 'timing') gravMult *= (1.05 + Math.min(0.18, timingResolved * 0.005));
+                if (gameMode === 'survival') gravMult *= (0.72 + Math.min(0.16, survivalTime * 0.002));
+
+                this.history.push({ x: this.x, y: this.y });
+                if (this.history.length > this.maxHistory) this.history.shift();
+
+                const rotSpeed = ((this.tendency * 0.0055 * (gravMult * 6.0)) + 0.008) * dtScale;
+                this.orbitAngle += rotSpeed;
+                this.wispPhase += 0.045 * dtScale;
+
+                let shrinkFactor = ((this.tendency * this.tendency * 0.00012 * (gravMult * 6.0)) + 0.00045) * dtScale;
+                if (gameMode === 'timing') {
+                    shrinkFactor = (0.0018 + (this.tendency * 0.00025)) * (gravMult * 7.0) * dtScale;
+                }
+                this.currentDistance *= Math.max(0.95, 1 - shrinkFactor);
+                this.x = tonicPos.x + Math.cos(this.orbitAngle) * this.currentDistance;
+                this.y = tonicPos.y + Math.sin(this.orbitAngle) * this.currentDistance;
+                this.pulsePhase += 0.08 * dtScale;
+
+                const coreRadius = getTonicRadius();
+                if (this.currentDistance <= coreRadius + this.radius * 0.85) {
+                    this.onCoreCollision();
+                }
+            }
+
+            onCoreCollision() {
+                this.life = 0;
+                burstOrb(this.x, this.y, this.hue, 22);
+                playCollisionTone(currentRoot, this.noteIndex, this.tendency);
+                tonicPulse = Math.max(4, this.tendency * 1.3);
+
+                if (gameMode === 'timing' && !isGameOver) {
+                    combo = 0;
+                    timingLives -= 1;
+                    playErrorBuzz();
+                    showToast('MISS!', '#fb7185');
+                    if (timingLives <= 0) {
+                        const msg = currentLang === 'ja'
+                            ? `最終スコア: ${score.toLocaleString()} pts<br>最大コンボ: ${maxCombo} / 解決数: ${timingResolved}`
+                            : `Final Score: ${score.toLocaleString()} pts<br>Max Combo: ${maxCombo} / Resolved: ${timingResolved}`;
+                        endGame('GAME OVER', msg);
+                    }
+                    updateHUD();
+                } else if (gameMode === 'survival' && !isGameOver) {
+                    if (this.isEnemy) {
+                        tension = Math.min(100, tension + 12);
+                        showToast('+12% TENSION', '#fb7185');
                     } else {
-                        this.rotationSpeed = (baseTendency * 0.006 * (globalGravityMult * 6.0)) + 0.003;
+                        tension = Math.max(0, tension - 6);
                     }
-                    this.orbitAngle += this.rotationSpeed;
-                    const shrinkFactor = (baseTendency * baseTendency * 0.00015 * (globalGravityMult * 6.0)) + 0.00005;
-                    this.currentDistance *= (1 - shrinkFactor * scaleOutMultiplier);
-                    this.x = gravityCenter.x + Math.cos(this.orbitAngle) * this.currentDistance;
-                    this.y = gravityCenter.y + Math.sin(this.orbitAngle) * this.currentDistance;
-                }
-
-                const baseTonicRadius = Math.min(width, height) * 0.035 + 16;
-                const currentTonicRadius = baseTonicRadius * (1.0 + Math.sin(time * 0.05) * 0.05);
-                if (this.currentDistance <= (currentTonicRadius + this.radius)) {
-                    this.life = 0; 
-                    const burstCount = Math.max(8, this.tendency * 6);
-                    for (let i = 0; i < burstCount; i++) {
-                        particles.push(new ResolutionParticle(this.x, this.y, this.orbitAngle + (Math.random() * 1.2 - 0.6), Math.random() * (this.tendency * 0.8 + 2.0) + 1.5, this.color));
-                    }
-                    resolutionWaves.push(new ResolutionWave(this.x, this.y, Math.min(width, height) * 0.22, this.color));
-                    const rootNoteName = noteNames[currentRoot];
-                    const orbNoteName = noteNames[this.noteIndex];
-                    playCollisionTone(noteFrequencies[rootNoteName], noteFrequencies[orbNoteName], this.tendency);
-                    tonicPulse = Math.max(4, this.tendency * 1.5);
-                    noteInfoDisplay.textContent = "RESOLVED TO " + noteNames[currentRoot];
-                    const c = getCircleColor(currentRoot); noteInfoDisplay.style.color = c; noteInfoDisplay.style.textShadow = `0 0 10px ${c}`;
+                    updateHUD();
+                } else if (gameMode === 'puzzle' && !isGameOver) {
+                    noteInfoDisplay.textContent = `RESOLVED: ${noteNames[this.noteIndex]}`;
+                    updateMissionUI();
                 }
             }
+
             draw(ctx) {
-                if (this.history.length > 1 && !isPaused) {
+                const hue = this.isEnemy ? 350 : this.hue;
+                const r = this.radius * (1.0 + Math.sin(this.pulsePhase) * 0.06);
+
+                // 1. Soft comet trail of pure light (additive)
+                if (this.history.length > 1) {
                     ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
                     for (let i = 0; i < this.history.length - 1; i++) {
-                        const pt1 = this.history[i]; const pt2 = this.history[i+1]; const ratio = i / this.history.length;
-                        ctx.beginPath(); ctx.moveTo(pt1.x, pt1.y); ctx.lineTo(pt2.x, pt2.y);
-                        ctx.strokeStyle = this.color; ctx.globalAlpha = ratio * 0.35;
-                        ctx.lineWidth = this.radius * 1.3 * ratio; ctx.lineCap = 'round'; ctx.stroke();
+                        const p1 = this.history[i], p2 = this.history[i + 1];
+                        const ratio = i / this.history.length;
+                        ctx.beginPath();
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.strokeStyle = getHsla(hue, 95, 64, ratio * 0.24);
+                        ctx.lineWidth = r * 0.75 * ratio;
+                        ctx.lineCap = 'round';
+                        ctx.stroke();
                     }
                     ctx.restore();
                 }
-                if (this.tendency < 3) {
-                    ctx.beginPath(); ctx.arc(tonicPos.x, tonicPos.y, this.currentDistance, 0, Math.PI * 2);
-                    ctx.strokeStyle = getCircleColor(currentRoot, 0.025); ctx.lineWidth = 0.5; ctx.stroke();
+
+                // 2. Soft outer ethereal aura (restrained brightness so text stays legible)
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                const outerR = r * 2.25;
+                const outerBloom = ctx.createRadialGradient(this.x, this.y, r * 0.25, this.x, this.y, outerR);
+                outerBloom.addColorStop(0, getHsla(hue, 95, 56, 0.28));
+                outerBloom.addColorStop(0.48, getHsla(hue, 92, 48, 0.12));
+                outerBloom.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, outerR, 0, Math.PI * 2);
+                ctx.fillStyle = outerBloom;
+                ctx.fill();
+                ctx.restore();
+
+                // 3. Deep-core luminous orb body (dark saturated center -> glowing hue ring -> soft fade)
+                ctx.save();
+                const bodyR = r * 1.08;
+                const bodyGrad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, bodyR);
+                bodyGrad.addColorStop(0, getHsla(hue, 75, 16, 0.92));
+                bodyGrad.addColorStop(0.52, getHsla(hue, 88, 34, 0.86));
+                bodyGrad.addColorStop(0.78, getHsla(hue, 96, 56, 0.65));
+                bodyGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, bodyR, 0, Math.PI * 2);
+                ctx.fillStyle = bodyGrad;
+                ctx.fill();
+
+                // Delicate pulsing harmonic wave ring
+                const waveR = r * (0.94 + Math.sin(this.wispPhase) * 0.12);
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, waveR, 0, Math.PI * 2);
+                ctx.strokeStyle = this.isEnemy
+                    ? 'rgba(251, 113, 133, 0.65)'
+                    : getHsla(hue, 98, 72, 0.42);
+                ctx.lineWidth = this.isEnemy ? 1.6 : 1.1;
+                ctx.stroke();
+
+                // Tiny orbiting light motes around the aura
+                for (let m = 0; m < 2; m++) {
+                    const ma = this.wispPhase * (m === 0 ? 1.4 : -1.1) + m * Math.PI;
+                    const mx = this.x + Math.cos(ma) * r * 0.86;
+                    const my = this.y + Math.sin(ma) * r * 0.86;
+                    ctx.beginPath();
+                    ctx.arc(mx, my, 1.5, 0, Math.PI * 2);
+                    ctx.fillStyle = getHsla(hue, 100, 82, 0.8);
+                    ctx.fill();
                 }
-                if (!isPaused) { const pulseSpeed = this.tendency <= 2 ? 0.12 : 0.05; this.pulsePhase += pulseSpeed; }
-                const currentRadius = this.radius * (1.0 + Math.sin(this.pulsePhase) * 0.06);
-                if (width > 500) {
-                    const grad = ctx.createLinearGradient(this.x, this.y, tonicPos.x, tonicPos.y);
-                    grad.addColorStop(0, 'rgba(255, 255, 255, 0.01)'); grad.addColorStop(1, getCircleColor(currentRoot, this.tendency * 0.035)); 
-                    ctx.beginPath(); ctx.moveTo(this.x, this.y); ctx.quadraticCurveTo(tonicPos.x + Math.cos(this.orbitAngle + 0.4) * this.currentDistance * 0.7, tonicPos.y + Math.sin(this.orbitAngle + 0.4) * this.currentDistance * 0.7, tonicPos.x, tonicPos.y);
-                    ctx.strokeStyle = grad; ctx.lineWidth = Math.max(0.6, this.tendency * 0.18); ctx.stroke();
-                }
-                if (this.tendency >= 6 && width > 500) { ctx.shadowBlur = this.tendency * 3.5; ctx.shadowColor = this.color; }
-                ctx.beginPath(); ctx.arc(this.x, this.y, currentRadius, 0, Math.PI * 2); ctx.fillStyle = this.color; ctx.fill(); ctx.shadowBlur = 0; 
-                
-                ctx.fillStyle = '#fff'; const displayName = noteNames[this.noteIndex];
-                const fontScale = displayName.length > 4 ? 0.35 : (displayName.length > 1 ? 0.46 : 0.7);
-                ctx.font = `bold ${currentRadius * fontScale}px sans-serif`;
-                ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(displayName, this.x, this.y);
+
+                // 4. Crisp note glyph (clean fill without black outline)
+                const label = noteNames[this.noteIndex];
+                ctx.font = `700 ${label.length > 3 ? r * 0.38 : (label.length > 1 ? r * 0.56 : r * 0.74)}px "Outfit", "JetBrains Mono", sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+                ctx.shadowBlur = 4;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(label, this.x, this.y + 0.5);
+                ctx.restore();
             }
         }
 
-        function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; tonicPos = { x: width / 2, y: height / 2 }; }
-        
-        function handleStart(clientX, clientY, isCanvasTarget) {
-            if (!isCanvasTarget) return;
-            initAudio(); 
-            
-            const actualNoteIndex = Math.floor(Math.random() * 12);
-            
-            const newNote = new FloatingNote(clientX, clientY, actualNoteIndex);
-            activeNotes.push(newNote);
-            noteInfoDisplay.textContent = "NEW NOTE: " + noteNames[actualNoteIndex];
-            noteInfoDisplay.style.color = newNote.color; noteInfoDisplay.style.textShadow = `0 0 10px ${newNote.color}`;
+        function getTonicRadius() {
+            return Math.min(width, height) * 0.036 + 16;
         }
 
-        function spawnNoteFromPalette(noteIndex) {
+        function getTimingRingRadius() {
+            return getTonicRadius() + Math.min(width, height) * 0.075 + 24;
+        }
+
+        function burstOrb(x, y, hue, count = 20) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const spd = 1.5 + Math.random() * 4.5;
+                particles.push(new ResolutionParticle(x, y, a, spd, hue));
+            }
+            resolutionWaves.push(new ResolutionWave(x, y, Math.min(width, height) * 0.2, hue));
+        }
+
+        let toastTimer = null;
+        function showToast(text, color = '#5eead4') {
+            feedbackToast.textContent = text;
+            feedbackToast.style.color = color;
+            feedbackToast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => feedbackToast.classList.remove('show'), 850);
+        }
+
+        // --- Modulation Gimmick ---
+        function triggerModulationShift() {
+            if (!modulationEnabled || isGameOver || !hasStarted) return;
+            // Shift root by +7 (Fifth), +5 (Fourth), or +2 (Whole step)
+            const shifts = [7, 5, 2, 9, 4];
+            const shift = shifts[Math.floor(Math.random() * shifts.length)];
+            currentRoot = (currentRoot + shift) % 12;
+
+            const modeKeys = Object.keys(modesData);
+            currentModeName = modeKeys[Math.floor(Math.random() * modeKeys.length)];
+
+            document.getElementById('root-select').value = String(currentRoot);
+            document.getElementById('mode-select').value = currentModeName;
+            syncCenterIndicator();
+            updateKeyBadge();
+
+            const hue = getNoteHue(currentRoot);
+            resolutionWaves.push(new ResolutionWave(tonicPos.x, tonicPos.y, Math.min(width, height) * 0.48, hue));
+            tonicPulse = 12;
+            playSuccessChord([currentRoot, (currentRoot + 4) % 12, (currentRoot + 7) % 12]);
+
+            const shortMode = currentModeName.split(' ')[0];
+            showToast(`MODULATION → ${noteNames[currentRoot]} ${shortMode}`, '#38bdf8');
+        }
+
+        function updateKeyBadge() {
+            hudKeyPill.textContent = `${noteNames[currentRoot]} — ${currentModeName}`;
+            hudKeyPill.style.borderColor = getCircleColor(currentRoot, 0.45);
+        }
+
+        // --- Game Logic per Mode ---
+
+        function pickNextTargetChord() {
+            const maxTier = puzzleChordsCleared >= 6 ? 3 : (puzzleChordsCleared >= 2 ? 2 : 1);
+            const pool = chordCatalog.filter(c => c.tier <= maxTier);
+            const chosen = pool[Math.floor(Math.random() * pool.length)];
+            const chordRoot = Math.floor(Math.random() * 12);
+            const notes = chosen.intervals.map(iv => (chordRoot + iv) % 12);
+            targetChord = {
+                root: chordRoot,
+                name: `${noteNames[chordRoot]} ${chosen.suffix}`,
+                notes
+            };
+            updateMissionUI();
+            highlightPaletteTargets();
+        }
+
+        function checkPuzzleCompletion() {
+            if (gameMode !== 'puzzle' || !targetChord || isGameOver) return;
+            const orbitingSet = new Set(activeNotes.map(o => o.noteIndex));
+            const allPresent = targetChord.notes.every(n => orbitingSet.has(n));
+            if (allPresent) {
+                puzzleChordsCleared += 1;
+                combo += 1;
+                maxCombo = Math.max(maxCombo, combo);
+                const pts = (200 + targetChord.notes.length * 50) * combo;
+                score += pts;
+                puzzleTimeLeft = Math.min(45, puzzleTimeLeft + (puzzleChordsCleared <= 5 ? 2.5 : 1));
+
+                playSuccessChord(targetChord.notes);
+                activeNotes.forEach(o => burstOrb(o.x, o.y, o.hue, 16));
+                activeNotes = [];
+
+                if (modulationEnabled && puzzleChordsCleared % 3 === 0) {
+                    triggerModulationShift();
+                } else {
+                    showToast(`RESONANCE! +${pts}`, '#5eead4');
+                }
+
+                pickNextTargetChord();
+                updateHUD();
+            }
+        }
+
+        function handleTimingHit() {
+            if (gameMode !== 'timing' || isGameOver || isPaused || !hasStarted) return;
             initAudio();
-            
-            const angle = Math.random() * Math.PI * 2;
-            const minRadius = Math.min(width, height) * 0.15;
-            const maxRadius = Math.min(width, height) * 0.42;
-            const distance = minRadius + Math.random() * (maxRadius - minRadius);
-            
-            const spawnX = tonicPos.x + Math.cos(angle) * distance;
-            const spawnY = tonicPos.y + Math.sin(angle) * distance;
-            
-            const newNote = new FloatingNote(spawnX, spawnY, noteIndex);
-            activeNotes.push(newNote);
-            
-            noteInfoDisplay.textContent = "INJECTED: " + noteNames[noteIndex];
-            noteInfoDisplay.style.color = newNote.color; 
-            noteInfoDisplay.style.textShadow = `0 0 10px ${newNote.color}`;
-        }
+            const ringR = getTimingRingRadius();
+            const toleranceGood = 36;
+            const tolerancePerfect = 16;
 
-        function injectAllTwelveNotes() {
-            activeNotes = []; particles = []; const radius = Math.min(width, height) * 0.38; const rootIndexInCircle = circleOfFifthsOrder.indexOf(currentRoot);
-            for (let i = 0; i < 12; i++) {
-                const angle = (i / 12) * Math.PI * 2 - Math.PI / 2;
-                activeNotes.push(new FloatingNote(tonicPos.x + Math.cos(angle) * radius, tonicPos.y + Math.sin(angle) * radius, circleOfFifthsOrder[(rootIndexInCircle + i) % 12]));
-            }
-            noteInfoDisplay.textContent = "CHROMATIC SCALE RELEASED"; noteInfoDisplay.style.color = "#fff"; noteInfoDisplay.style.textShadow = "0 0 10px rgba(255,255,255,0.5)";
-        }
-
-        function togglePause() {
-            isPaused = !isPaused; const pauseBtn = document.getElementById('btn-pause'); const statusDisplay = document.getElementById('status');
-            if (isPaused) { pauseBtn.textContent = "Resume"; statusDisplay.textContent = "GRAVITY SUSPENDED"; }
-            else { pauseBtn.textContent = "Suspend"; statusDisplay.textContent = "GRAVITY FIELD ACTIVE"; }
-        }
-
-        function loop() {
-            if (!isPaused) time += 1; 
-            ctx.fillStyle = 'rgba(0, 0, 2, 0.28)'; 
-            ctx.fillRect(0, 0, width, height);
-            const currentModeModel = modesData[currentModeName];
-            
-            ctx.save(); for (let star of farFieldStars.slice(0, 700)) star.draw(ctx); ctx.restore();
-            for (let nebula of farSpaceNebulas) { if (!isPaused) nebula.update(); nebula.draw(ctx); }
-            ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let star of farFieldStars.slice(700, 1000)) star.draw(ctx); ctx.restore();
-            
-            for (let ap of backgroundAmbientParticles) { if (!isPaused) ap.update(); ap.draw(ctx); }
-            for (let ripple of gravityRipples) { if (!isPaused) ripple.update(); ripple.draw(ctx); } 
-            
-            for (let i = resolutionWaves.length - 1; i >= 0; i--) { if (!isPaused) resolutionWaves[i].update(); if (resolutionWaves[i].alpha <= 0) resolutionWaves.splice(i, 1); else resolutionWaves[i].draw(ctx); }
-            
-            for (let i = activeNotes.length - 1; i >= 0; i--) { 
-                activeNotes[i].update(tonicPos, currentModeModel); 
-                if (activeNotes[i].life <= 0) activeNotes.splice(i, 1); 
-                else activeNotes[i].draw(ctx); 
-            }
-            
-            for (let i = particles.length - 1; i >= 0; i--) { if (!isPaused) particles[i].update(); if (particles[i].alpha <= 0) particles.splice(i, 1); else particles[i].draw(ctx); }
-            
-            if (width > 500) {
-                for (let i = 0; i < 12; i++) {
-                    const angle = (i / 12) * Math.PI * 2 - Math.PI / 2;
-                    ctx.beginPath(); ctx.arc(tonicPos.x, tonicPos.y, 80 + (i * 20), angle - 0.1, angle + 0.1);
-                    ctx.strokeStyle = getCircleColor(circleOfFifthsOrder[i], 0.04); ctx.lineWidth = 1; ctx.stroke();
+            let bestOrb = null;
+            let bestDiff = Infinity;
+            for (const orb of activeNotes) {
+                const diff = Math.abs(orb.currentDistance - ringR);
+                if (diff < bestDiff) {
+                    bestDiff = diff;
+                    bestOrb = orb;
                 }
             }
-            const tonicColor = getCircleColor(currentRoot); const baseRadius = Math.min(width, height) * 0.035 + 16; 
-            const animatedRadius = (baseRadius * (1.0 + Math.sin(time * 0.05) * 0.05)) + tonicPulse;
-            if (tonicPulse > 0 && !isPaused) tonicPulse *= 0.88; 
-            ctx.beginPath(); ctx.arc(tonicPos.x, tonicPos.y, animatedRadius, 0, Math.PI * 2); ctx.fillStyle = tonicColor;
-            if (width > 500) { ctx.shadowBlur = 35 + Math.sin(time * 0.05) * 15 + (tonicPulse * 3); ctx.shadowColor = tonicColor; }
-            ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; const centerName = noteNames[currentRoot];
-            const centerFontScale = centerName.length > 4 ? 0.35 : (centerName.length > 1 ? 0.46 : 0.7);
-            ctx.font = `bold ${animatedRadius * centerFontScale}px sans-serif`;
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(centerName, tonicPos.x, tonicPos.y);
-            requestAnimationFrame(loop);
+
+            if (bestOrb && bestDiff <= toleranceGood) {
+                const isPerfect = bestDiff <= tolerancePerfect;
+                combo += 1;
+                maxCombo = Math.max(maxCombo, combo);
+                timingResolved += 1;
+                if (isPerfect) timingPerfects += 1;
+
+                const pts = (isPerfect ? 300 : 120) * Math.min(8, combo);
+                score += pts;
+
+                burstOrb(bestOrb.x, bestOrb.y, bestOrb.hue, isPerfect ? 32 : 18);
+                playCollisionTone(currentRoot, bestOrb.noteIndex, 6);
+                tonicPulse = isPerfect ? 10 : 5;
+                activeNotes = activeNotes.filter(o => o !== bestOrb);
+
+                if (modulationEnabled && timingResolved % 8 === 0) {
+                    triggerModulationShift();
+                } else {
+                    showToast(isPerfect ? `PERFECT! +${pts}` : `GOOD +${pts}`, isPerfect ? '#5eead4' : '#fbbf24');
+                }
+                noteInfoDisplay.textContent = `${isPerfect ? 'PERFECT' : 'GOOD'}: ${noteNames[bestOrb.noteIndex]}`;
+            } else {
+                combo = 0;
+                playErrorBuzz();
+                showToast(currentLang === 'ja' ? 'タイミング外れ' : 'EARLY / EMPTY', '#fb7185');
+            }
+            updateHUD();
         }
 
-        function syncCircleRotation() {
-            const centerName = noteNames[currentRoot];
-            const centerIndicatorScale = centerName.length > 4 ? 0.45 : (centerName.length > 1 ? 0.58 : 0.85);
-            circleCenterIndicator.textContent = centerName; circleCenterIndicator.style.fontSize = `${24 * centerIndicatorScale}px`;
-            const tColor = getCircleColor(currentRoot); circleCenterIndicator.style.color = tColor; circleCenterIndicator.style.borderColor = getCircleColor(currentRoot, 0.4);
-            circleCenterIndicator.style.boxShadow = `inset 0 0 8px ${getCircleColor(currentRoot, 0.2)}, 0 0 10px ${getCircleColor(currentRoot, 0.1)}`;
+        function checkSurvivalHarmony() {
+            if (gameMode !== 'survival' || isGameOver) return;
+            const present = Array.from(new Set(activeNotes.map(o => o.noteIndex)));
+            if (present.length >= 3) {
+                for (let r = 0; r < 12; r++) {
+                    const hasMaj = [0, 4, 7].every(iv => present.includes((r + iv) % 12));
+                    const hasMin = [0, 3, 7].every(iv => present.includes((r + iv) % 12));
+                    if (hasMaj || hasMin) {
+                        const triadNotes = (hasMaj ? [0, 4, 7] : [0, 3, 7]).map(iv => (r + iv) % 12);
+                        survivalPurified += 1;
+                        combo += 1;
+                        maxCombo = Math.max(maxCombo, combo);
+                        const pts = 400 * combo;
+                        score += pts;
+                        tension = Math.max(0, tension - 28);
+
+                        playSuccessChord(triadNotes);
+                        showToast(`TRIAD PURIFY! -28%`, '#5eead4');
+                        activeNotes.forEach(o => burstOrb(o.x, o.y, o.hue, 18));
+                        activeNotes = [];
+                        updateHUD();
+                        return;
+                    }
+                }
+            }
+
+            const lastOrb = activeNotes[activeNotes.length - 1];
+            if (lastOrb && !lastOrb.isEnemy) {
+                const interval = (lastOrb.noteIndex - currentRoot + 12) % 12;
+                if (interval === 0 || interval === 7) {
+                    const targetEnemy = activeNotes.find(o => o.isEnemy);
+                    if (targetEnemy) {
+                        burstOrb(targetEnemy.x, targetEnemy.y, 170, 18);
+                        activeNotes = activeNotes.filter(o => o !== targetEnemy);
+                        tension = Math.max(0, tension - 12);
+                        score += 120;
+                        showToast('STABILIZED -12%', '#38bdf8');
+                        updateHUD();
+                    }
+                }
+            }
         }
 
-        function buildCircleOfFifthsPalette() {
-            const wrapper = document.getElementById('injector-pad-wrapper');
-            const oldButtons = wrapper.querySelectorAll('.palette-note-btn');
-            oldButtons.forEach(btn => btn.remove());
+        function computeSurvivalTensionDelta(dt) {
+            let dissonance = 0;
+            for (let i = 0; i < activeNotes.length; i++) {
+                for (let j = i + 1; j < activeNotes.length; j++) {
+                    const diff = Math.abs(activeNotes[i].noteIndex - activeNotes[j].noteIndex);
+                    const semi = diff > 6 ? 12 - diff : diff;
+                    if (semi === 1) dissonance += 5.5;
+                    else if (semi === 6) dissonance += 4.2;
+                    else if (semi === 2) dissonance += 1.6;
+                    else if (semi === 7 || semi === 4 || semi === 3) dissonance -= 0.7;
+                }
+            }
+            const enemyPressure = activeNotes.filter(o => o.isEnemy).length * 1.1;
+            tension = Math.max(0, Math.min(100, tension + (dissonance + enemyPressure) * dt));
+            if (tension >= 100 && !isGameOver) {
+                const msg = currentLang === 'ja'
+                    ? `生存時間: ${Math.floor(survivalTime)}秒<br>スコア: ${score.toLocaleString()} pts / 浄化回数: ${survivalPurified}`
+                    : `Survived: ${Math.floor(survivalTime)}s<br>Score: ${score.toLocaleString()} pts / Purified: ${survivalPurified}`;
+                endGame('TENSION OVERLOAD', msg);
+            }
+        }
 
-            const totalNotes = 12;
-            const isMobile = window.innerWidth <= 500;
-            const radius = isMobile ? 52 : 70; 
+        function spawnOrb(noteIndex, options = {}) {
+            if (isGameOver || isPaused || !hasStarted) return;
+            initAudio();
+            const minR = Math.min(width, height) * 0.24;
+            const maxR = Math.min(width, height) * 0.42;
+            const dist = options.fixedDistance || (minR + Math.random() * (maxR - minR));
+            const angle = options.angle !== undefined ? options.angle : Math.random() * Math.PI * 2;
+            const x = tonicPos.x + Math.cos(angle) * dist;
+            const y = tonicPos.y + Math.sin(angle) * dist;
 
-            circleOfFifthsOrder.forEach((noteIdx, i) => {
-                const btn = document.createElement('div');
-                btn.className = 'palette-note-btn';
-                
-                const fullText = noteNames[noteIdx];
-                btn.textContent = fullText.includes('♯') ? fullText.split('/')[0] : fullText; 
-                
-                const angle = (i / totalNotes) * Math.PI * 2 - Math.PI / 2;
-                const x = Math.cos(angle) * radius;
-                const y = Math.sin(angle) * radius;
-                
-                btn.style.left = `calc(50% + ${x}px - ${isMobile ? 11 : 14}px)`;
-                btn.style.top = `calc(50% + ${y}px - ${isMobile ? 11 : 14}px)`;
-                btn.style.backgroundColor = getCircleColor(noteIdx, 0.75);
-                
-                const triggerSpawn = (e) => {
-                    e.stopPropagation(); 
-                    spawnNoteFromPalette(noteIdx);
-                };
-                btn.addEventListener('mousedown', triggerSpawn);
-                btn.addEventListener('touchstart', triggerSpawn, { passive: true });
-                
-                wrapper.appendChild(btn);
+            const orb = new FloatingNote(x, y, noteIndex, options);
+            activeNotes.push(orb);
+            playTone(noteFrequencies[noteIndex] * 2, 'sine', 0.22, 0.06);
+
+            if (!options.isEnemy) {
+                noteInfoDisplay.textContent = `LAUNCHED: ${noteNames[noteIndex]}`;
+                noteInfoDisplay.style.color = orb.color;
+            }
+
+            if (gameMode === 'puzzle') {
+                if (targetChord && !targetChord.notes.includes(noteIndex)) {
+                    combo = 0;
+                    puzzleTimeLeft = Math.max(0, puzzleTimeLeft - 3);
+                    playErrorBuzz();
+                    showToast(currentLang === 'ja' ? '不正解！ -3秒' : 'WRONG NOTE! -3s', '#fb7185');
+                } else {
+                    checkPuzzleCompletion();
+                }
+                updateMissionUI();
+            } else if (gameMode === 'survival') {
+                checkSurvivalHarmony();
+                updateMissionUI();
+            }
+        }
+
+        // --- Language & UI Updates ---
+
+        function updateStartOverlayContent() {
+            const t = i18n[currentLang];
+            document.getElementById('start-heading').textContent = t.startHeading;
+            document.getElementById('btn-start-guide').textContent = t.startGuideBtn;
+            document.getElementById('lbl-start-root').textContent = t.lblStartRoot;
+            document.getElementById('lbl-start-scale').textContent = t.lblStartScale;
+            document.getElementById('lbl-start-mod').textContent = t.lblStartMod;
+
+            const startRootSelect = document.getElementById('start-root-select');
+            if (startRootSelect.options.length > 0) {
+                startRootSelect.options[0].textContent = t.randomTonic;
+            }
+
+            ['puzzle', 'timing', 'survival'].forEach(m => {
+                document.getElementById(`card-title-${m}`).textContent = t.startModes[m].title;
+                document.getElementById(`card-desc-${m}`).textContent = t.startModes[m].desc;
+                document.getElementById(`card-${m}`).classList.toggle('selected', gameMode === m);
             });
         }
 
-        function initUI() {
-            const rootSelect = document.getElementById('root-select'); const modeSelect = document.getElementById('mode-select');
-            const btnInjectAll = document.getElementById('btn-inject-all'); const btnPause = document.getElementById('btn-pause');
-            const btnTogglePanel = document.getElementById('btn-toggle-panel');
-            noteNames.forEach((name, i) => rootSelect.add(new Option(name, i)));
-            Object.keys(modesData).forEach(modeName => modeSelect.add(new Option(modeName, modeName)));
-            modeSelect.value = "Ionian (Major)";
-            rootSelect.addEventListener('change', (e) => { currentRoot = parseInt(e.target.value); syncCircleRotation(); updateSliderStyle(); });
-            modeSelect.addEventListener('change', (e) => currentModeName = e.target.value);
-            gravSlider.addEventListener('input', (e) => { globalGravityMult = parseFloat(e.target.value); updateSliderStyle(); });
-            btnInjectAll.addEventListener('click', injectAllTwelveNotes);
-            btnPause.addEventListener('click', togglePause);
-            btnTogglePanel.addEventListener('click', () => { const panel = document.getElementById('ui-panel'); panel.classList.toggle('collapsed'); });
-            
-            canvas.addEventListener('mousedown', (e) => handleStart(e.clientX, e.clientY, e.target === canvas));
-            canvas.addEventListener('touchstart', (e) => { const touch = e.touches[0]; handleStart(touch.clientX, touch.clientY, e.target === canvas); }, { passive: true });
+        function applyLanguage(lang) {
+            currentLang = lang;
+            const t = i18n[lang];
 
-            for (let i = 0; i < 1000; i++) farFieldStars.push(new FarFieldStar()); 
-            for (let i = 0; i < 330; i++) backgroundAmbientParticles.push(new AmbientStreamParticle()); 
-            for (let i = 0; i < 18; i++) farSpaceNebulas.push(new FarSpaceNebula()); 
-            for (let i = 0; i < 5; i++) gravityRipples.push(new GravityRipple()); 
+            document.getElementById('tab-puzzle').textContent = t.tabs.puzzle;
+            document.getElementById('tab-timing').textContent = t.tabs.timing;
+            document.getElementById('tab-survival').textContent = t.tabs.survival;
+            document.getElementById('help-btn-label').textContent = t.helpBtn;
+            document.getElementById('btn-lang').textContent = lang === 'ja' ? 'JP / EN' : 'EN / JP';
 
-            updateSliderStyle(); syncCircleRotation(); 
-            buildCircleOfFifthsPalette(); 
+            document.getElementById('settings-title').textContent = t.settingsTitle;
+            document.getElementById('lbl-root').textContent = t.lblRoot;
+            document.getElementById('lbl-mode').textContent = t.lblMode;
+            document.getElementById('lbl-gravity').firstElementChild.textContent = t.lblGravity;
+            document.getElementById('btn-restart-mode').textContent = t.restartBtn;
+            document.getElementById('btn-pause').textContent = isPaused ? t.resume : t.pause;
+
+            [modalLangToggle, startLangToggle].forEach(group => {
+                group.querySelectorAll('.lang-pill').forEach(p => {
+                    p.classList.toggle('active', p.dataset.lang === lang);
+                });
+            });
+
+            if (modalOverlay.classList.contains('open')) {
+                if (modalKind === 'help') renderHelpModalContent();
+                else modalPrimaryBtn.textContent = t.playAgainBtn;
+            }
+
+            updateStartOverlayContent();
+            updateMissionUI();
+            updateHUD();
         }
 
-        window.addEventListener('resize', () => {
+        function switchGameMode(mode, showStandby = true) {
+            gameMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mode === mode);
+            });
+            resetCurrentMode(showStandby);
+        }
+
+        function beginPlay() {
+            initAudio();
+            // Apply start screen Tonic & Scale choice
+            if (startRootChoice === 'random') {
+                currentRoot = Math.floor(Math.random() * 12);
+            } else {
+                currentRoot = parseInt(startRootChoice, 10);
+            }
+            currentModeName = startScaleChoice;
+            document.getElementById('root-select').value = String(currentRoot);
+            document.getElementById('mode-select').value = currentModeName;
+            syncCenterIndicator();
+            updateKeyBadge();
+
+            hasStarted = true;
+            isPaused = false;
+            startOverlay.classList.add('hidden');
+            noteInfoDisplay.textContent = `${noteNames[currentRoot]} ${currentModeName.split(' ')[0]}`;
+            noteInfoDisplay.style.color = getCircleColor(currentRoot);
+        }
+
+        function resetCurrentMode(showStandby = false) {
+            const t = i18n[currentLang];
+            isGameOver = false;
+            isPaused = false;
+            hasStarted = !showStandby;
+            document.getElementById('btn-pause').textContent = t.pause;
+            activeNotes = [];
+            particles = [];
+            resolutionWaves = [];
+            score = 0;
+            combo = 0;
+            maxCombo = 0;
+
+            padWrapper.classList.remove('disabled');
+            timingWrap.style.display = 'none';
+
+            if (gameMode === 'puzzle') {
+                puzzleTimeLeft = 45;
+                puzzleChordsCleared = 0;
+                pickNextTargetChord();
+            } else if (gameMode === 'timing') {
+                timingLives = 3;
+                timingResolved = 0;
+                timingPerfects = 0;
+                timingSpawnTimer = 0.6;
+                padWrapper.classList.add('disabled');
+                timingWrap.style.display = 'block';
+                highlightPaletteTargets(true);
+            } else if (gameMode === 'survival') {
+                tension = 15;
+                survivalTime = 0;
+                nextSurvivalModTime = 25;
+                survivalSpawnTimer = 0.8;
+                survivalPurified = 0;
+                highlightPaletteTargets(true);
+            }
+
+            if (showStandby) {
+                updateStartOverlayContent();
+                startOverlay.classList.remove('hidden');
+                noteInfoDisplay.textContent = 'STANDBY';
+                noteInfoDisplay.style.color = '#7c849b';
+            } else {
+                startOverlay.classList.add('hidden');
+            }
+
+            updateKeyBadge();
+            updateMissionUI();
+            updateHUD();
+        }
+
+        function updateHUD() {
+            hudScore.textContent = score.toLocaleString();
+            hudCombo.textContent = combo;
+            hudBanner.classList.toggle('combo-hot', combo >= 3);
+
+            if (gameMode === 'puzzle') {
+                const sec = Math.max(0, Math.ceil(puzzleTimeLeft));
+                const cls = sec <= 10 ? 'stat-val stat-danger' : 'stat-val';
+                hudThirdWrap.innerHTML = `TIME <span class="${cls}">${sec}s</span>`;
+            } else if (gameMode === 'timing') {
+                const hearts = '♥'.repeat(Math.max(0, timingLives)) + '♡'.repeat(Math.max(0, 3 - timingLives));
+                hudThirdWrap.innerHTML = `LIFE <span class="stat-val stat-danger">${hearts}</span>`;
+            } else if (gameMode === 'survival') {
+                hudThirdWrap.innerHTML = `SURVIVED <span class="stat-val">${Math.floor(survivalTime)}s</span>`;
+                const fill = document.getElementById('tension-fill');
+                if (fill) {
+                    fill.style.width = `${Math.round(tension)}%`;
+                    fill.style.background = tension >= 75 ? '#fb7185' : (tension >= 45 ? '#fbbf24' : '#5eead4');
+                }
+            }
+        }
+
+        function updateMissionUI() {
+            const t = i18n[currentLang];
+            if (gameMode === 'puzzle' && targetChord) {
+                const orbitingSet = new Set(activeNotes.map(o => o.noteIndex));
+                const slotsHtml = targetChord.notes.map(n => {
+                    const filled = orbitingSet.has(n);
+                    const c = getCircleColor(n);
+                    const style = filled ? `background:${c}; color:#04070d;` : '';
+                    return `<div class="note-slot ${filled ? 'filled' : ''}" style="${style}">${filled ? noteNames[n] : '?'}</div>`;
+                }).join('');
+
+                missionArea.innerHTML = `
+                    <div class="mission-title">${t.puzzleMission}</div>
+                    <div class="target-chord-name">${targetChord.name}</div>
+                    <div class="note-slots">${slotsHtml}</div>
+                `;
+            } else if (gameMode === 'timing') {
+                missionArea.innerHTML = `
+                    <div class="mission-title">${t.timingMission}</div>
+                    <div class="mission-hint">${t.timingHint}</div>
+                `;
+            } else if (gameMode === 'survival') {
+                const orbitingNames = activeNotes.length
+                    ? activeNotes.slice(-4).map(o => noteNames[o.noteIndex]).join(' ・ ')
+                    : t.survivalNone;
+                missionArea.innerHTML = `
+                    <div class="tension-wrap">
+                        <div class="hud-stats-row">
+                            <span class="mission-title">${t.survivalTitle}</span>
+                            <span class="stat-val">${Math.round(tension)}%</span>
+                        </div>
+                        <div class="tension-bar-bg"><div id="tension-fill" style="width:${Math.round(tension)}%"></div></div>
+                    </div>
+                    <div class="mission-hint">${t.survivalHintPrefix}: <strong>${orbitingNames}</strong> — ${t.survivalHintSuffix}</div>
+                `;
+            }
+        }
+
+        function highlightPaletteTargets(clearOnly = false) {
+            const btns = document.querySelectorAll('.palette-note-btn');
+            btns.forEach(btn => {
+                const idx = parseInt(btn.dataset.note, 10);
+                const isTarget = false;
+                btn.classList.toggle('target-glow', isTarget);
+            });
+        }
+
+        function endGame(title, htmlSummary) {
+            isGameOver = true;
+            modalKind = 'gameover';
+            modalLangToggle.style.display = 'none';
+            modalTitle.textContent = title;
+            modalBody.innerHTML = `<p>${htmlSummary}</p>`;
+            modalPrimaryBtn.textContent = i18n[currentLang].playAgainBtn;
+            modalOverlay.classList.add('open');
+        }
+
+        function renderHelpModalContent() {
+            const t = i18n[currentLang];
+            modalTitle.textContent = t.helpModalTitle;
+            modalBody.innerHTML = t.helpHtml;
+            modalPrimaryBtn.textContent = t.closeBtn;
+        }
+
+        function showHelpModal() {
+            isPaused = true;
+            modalKind = 'help';
+            modalLangToggle.style.display = 'inline-flex';
+            renderHelpModalContent();
+            modalOverlay.classList.add('open');
+        }
+
+        function drawOrbitalGuides(ctx) {
+            const baseR = getTonicRadius();
+            ctx.save();
+            for (let i = 1; i <= 4; i++) {
+                const r = baseR + i * Math.min(width, height) * 0.085;
+                ctx.beginPath();
+                ctx.arc(tonicPos.x, tonicPos.y, r, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawTonicStar(ctx) {
+            const hue = getNoteHue(currentRoot);
+            const baseR = getTonicRadius();
+            const animR = baseR * (1 + Math.sin(time * 0.05) * 0.04) + tonicPulse;
+            if (tonicPulse > 0 && !isPaused) tonicPulse *= 0.88;
+
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+
+            // Wide stellar corona
+            const corona = ctx.createRadialGradient(tonicPos.x, tonicPos.y, animR * 0.2, tonicPos.x, tonicPos.y, animR * 3.0);
+            corona.addColorStop(0, getHsla(hue, 95, 72, 0.56));
+            corona.addColorStop(0.45, getHsla(hue, 92, 52, 0.18));
+            corona.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.beginPath();
+            ctx.arc(tonicPos.x, tonicPos.y, animR * 3.0, 0, Math.PI * 2);
+            ctx.fillStyle = corona;
+            ctx.fill();
+
+            // Deep-center luminous star core (keeps Tonic letter crisp)
+            const starCore = ctx.createRadialGradient(tonicPos.x, tonicPos.y, 0, tonicPos.x, tonicPos.y, animR * 1.12);
+            starCore.addColorStop(0, getHsla(hue, 80, 18, 0.92));
+            starCore.addColorStop(0.48, getHsla(hue, 92, 42, 0.85));
+            starCore.addColorStop(0.8, getHsla(hue, 96, 62, 0.55));
+            starCore.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.beginPath();
+            ctx.arc(tonicPos.x, tonicPos.y, animR * 1.12, 0, Math.PI * 2);
+            ctx.fillStyle = starCore;
+            ctx.fill();
+
+            // Rotating astrolabe rings
+            ctx.translate(tonicPos.x, tonicPos.y);
+            ctx.rotate(time * 0.008);
+            ctx.beginPath();
+            ctx.arc(0, 0, animR * 1.42, 0, Math.PI * 1.35);
+            ctx.strokeStyle = getHsla(hue, 90, 78, 0.35);
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            ctx.rotate(-time * 0.015);
+            ctx.beginPath();
+            ctx.arc(0, 0, animR * 1.65, Math.PI * 0.2, Math.PI * 1.2);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.restore();
+
+            // Center label
+            ctx.save();
+            ctx.fillStyle = '#fff';
+            const rootName = noteNames[currentRoot];
+            ctx.font = `700 ${rootName.length > 3 ? animR * 0.38 : (rootName.length > 1 ? animR * 0.58 : animR * 0.76)}px "Outfit", "JetBrains Mono", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.shadowColor = 'rgba(0,0,0,0.85)';
+            ctx.shadowBlur = 8;
+            ctx.fillText(rootName, tonicPos.x, tonicPos.y + 1);
+            ctx.restore();
+        }
+
+        // --- Main Loop ---
+        function loop(now) {
+            animFrameId = requestAnimationFrame(loop);
+            const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+            lastFrameTime = now;
+            const dtScale = dt * 60;
+
+            if (!isPaused) time += dtScale;
+
+            if (hasStarted && !isPaused && !isGameOver) {
+                if (gameMode === 'puzzle') {
+                    puzzleTimeLeft -= dt;
+                    if (puzzleTimeLeft <= 0) {
+                        puzzleTimeLeft = 0;
+                        const msg = currentLang === 'ja'
+                            ? `クリアしたコード数: ${puzzleChordsCleared}<br>最終スコア: ${score.toLocaleString()} pts (最大コンボ: ${maxCombo})`
+                            : `Chords Cleared: ${puzzleChordsCleared}<br>Final Score: ${score.toLocaleString()} pts (Max Combo: ${maxCombo})`;
+                        endGame('TIME UP!', msg);
+                    }
+                } else if (gameMode === 'timing') {
+                    timingSpawnTimer -= dt;
+                    if (timingSpawnTimer <= 0) {
+                        const interval = Math.max(0.75, 1.75 - timingResolved * 0.025);
+                        timingSpawnTimer = interval;
+                        const randNote = Math.floor(Math.random() * 12);
+                        spawnOrb(randNote, { fixedDistance: Math.min(width, height) * 0.44 });
+                    }
+                } else if (gameMode === 'survival') {
+                    survivalTime += dt;
+                    if (modulationEnabled && survivalTime >= nextSurvivalModTime) {
+                        nextSurvivalModTime += 25;
+                        triggerModulationShift();
+                    }
+                    survivalSpawnTimer -= dt;
+                    if (survivalSpawnTimer <= 0) {
+                        survivalSpawnTimer = Math.max(1.1, 2.5 - survivalTime * 0.015);
+                        const dissonantChoices = [1, 6, 2, 10, 11, 3, 8];
+                        const offset = dissonantChoices[Math.floor(Math.random() * dissonantChoices.length)];
+                        const noteIdx = (currentRoot + offset) % 12;
+                        spawnOrb(noteIdx, { fixedDistance: Math.min(width, height) * 0.44, isEnemy: true });
+                        updateMissionUI();
+                    }
+                    computeSurvivalTensionDelta(dt);
+                }
+                updateHUD();
+            }
+
+            ctx.fillStyle = 'rgba(2, 3, 8, 0.36)';
+            ctx.fillRect(0, 0, width, height);
+
+            for (const s of farFieldStars) s.draw(ctx);
+            for (const n of farSpaceNebulas) {
+                if (!isPaused) n.update();
+                n.draw(ctx);
+            }
+            drawOrbitalGuides(ctx);
+            for (const rip of gravityRipples) {
+                if (!isPaused) rip.update(dt);
+                rip.draw(ctx);
+            }
+
+            if (gameMode === 'timing') {
+                const ringR = getTimingRingRadius();
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(tonicPos.x, tonicPos.y, ringR, 0, Math.PI * 2);
+                ctx.setLineDash([7, 7]);
+                ctx.strokeStyle = 'rgba(94, 234, 212, 0.55)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            if (gameMode === 'survival' && activeNotes.length >= 2) {
+                ctx.save();
+                for (let i = 0; i < activeNotes.length; i++) {
+                    for (let j = i + 1; j < activeNotes.length; j++) {
+                        const o1 = activeNotes[i], o2 = activeNotes[j];
+                        const diff = Math.abs(o1.noteIndex - o2.noteIndex);
+                        const semi = diff > 6 ? 12 - diff : diff;
+                        if (semi === 1 || semi === 6) {
+                            ctx.beginPath();
+                            ctx.moveTo(o1.x, o1.y);
+                            ctx.lineTo(o2.x, o2.y);
+                            ctx.strokeStyle = 'rgba(251, 113, 133, 0.42)';
+                            ctx.lineWidth = 1.4;
+                            ctx.stroke();
+                        }
+                    }
+                }
+                ctx.restore();
+            }
+
+            for (let i = resolutionWaves.length - 1; i >= 0; i--) {
+                if (!isPaused) resolutionWaves[i].update();
+                if (resolutionWaves[i].alpha <= 0) resolutionWaves.splice(i, 1);
+                else resolutionWaves[i].draw(ctx);
+            }
+
+            for (let i = activeNotes.length - 1; i >= 0; i--) {
+                if (hasStarted && !isPaused && !isGameOver) activeNotes[i].update(dtScale);
+                if (activeNotes[i].life <= 0) activeNotes.splice(i, 1);
+                else activeNotes[i].draw(ctx);
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                if (!isPaused) particles[i].update();
+                if (particles[i].alpha <= 0) particles.splice(i, 1);
+                else particles[i].draw(ctx);
+            }
+
+            drawTonicStar(ctx);
+        }
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            tonicPos = { x: width / 2, y: height / 2 + 28 };
+            buildCirclePalette();
+        }
+
+        function buildCirclePalette() {
+            const oldBtns = padWrapper.querySelectorAll('.palette-note-btn');
+            oldBtns.forEach(b => b.remove());
+
+            const isMobile = window.innerWidth <= 640;
+            const radius = isMobile ? 52 : 69;
+            const halfBtn = isMobile ? 11 : 14;
+
+            circleOfFifthsOrder.forEach((noteIdx, i) => {
+                const hue = getNoteHue(noteIdx);
+                const btn = document.createElement('button');
+                btn.className = 'palette-note-btn';
+                btn.dataset.note = String(noteIdx);
+                if (noteNames[noteIdx].includes('/')) {
+                    const [sharp, flat] = noteNames[noteIdx].split('/');
+                    btn.innerHTML = `<span>${sharp}<br>${flat}</span>`;
+                    btn.style.fontSize = window.innerWidth <= 640 ? '0.42rem' : '0.48rem';
+                } else {
+                    btn.textContent = noteNames[noteIdx];
+                }
+                const angle = (i / 12) * Math.PI * 2 - Math.PI / 2;
+                const x = Math.cos(angle) * radius;
+                const y = Math.sin(angle) * radius;
+                btn.style.left = `calc(50% + ${x}px - ${halfBtn}px)`;
+                btn.style.top = `calc(50% + ${y}px - ${halfBtn}px)`;
+                btn.style.background = `radial-gradient(circle at center, hsla(${hue}, 95%, 64%, 0.9), hsla(${hue}, 90%, 38%, 0.85))`;
+
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (gameMode !== 'timing') spawnOrb(noteIdx);
+                });
+                padWrapper.appendChild(btn);
+            });
+            highlightPaletteTargets(gameMode !== 'puzzle');
+        }
+
+        function syncCenterIndicator() {
+            const el = document.getElementById('circle-center-indicator');
+            el.textContent = noteNames[currentRoot];
+            el.style.fontSize = noteNames[currentRoot].length > 3 ? '0.62rem' : '0.85rem';
+            const c = getCircleColor(currentRoot);
+            el.style.color = c;
+            el.style.borderColor = getCircleColor(currentRoot, 0.5);
+        }
+
+        function initApp() {
+            const rootSelect = document.getElementById('root-select');
+            const modeSelect = document.getElementById('mode-select');
+            const startRootSelect = document.getElementById('start-root-select');
+            const startScaleSelect = document.getElementById('start-scale-select');
+
+            startRootSelect.add(new Option(i18n[currentLang].randomTonic, 'random'));
+            noteNames.forEach((n, i) => {
+                rootSelect.add(new Option(n, i));
+                startRootSelect.add(new Option(n, i));
+            });
+            Object.keys(modesData).forEach(m => {
+                modeSelect.add(new Option(m, m));
+                startScaleSelect.add(new Option(m, m));
+            });
+            modeSelect.value = currentModeName;
+            startRootSelect.value = startRootChoice;
+            startScaleSelect.value = startScaleChoice;
+
+            startRootSelect.addEventListener('change', (e) => {
+                startRootChoice = e.target.value;
+            });
+            startScaleSelect.addEventListener('change', (e) => {
+                startScaleChoice = e.target.value;
+            });
+            document.getElementById('btn-modulation-toggle').addEventListener('click', (e) => {
+                modulationEnabled = !modulationEnabled;
+                e.currentTarget.classList.toggle('on', modulationEnabled);
+                e.currentTarget.textContent = modulationEnabled ? 'ON' : 'OFF';
+            });
+
+            rootSelect.addEventListener('change', (e) => {
+                currentRoot = parseInt(e.target.value, 10);
+                syncCenterIndicator();
+                updateKeyBadge();
+                updateMissionUI();
+            });
+            modeSelect.addEventListener('change', (e) => {
+                currentModeName = e.target.value;
+                updateKeyBadge();
+            });
+            document.getElementById('gravity-slider').addEventListener('input', (e) => {
+                globalGravityMult = parseFloat(e.target.value);
+                document.getElementById('grav-val-text').textContent = globalGravityMult.toFixed(2);
+            });
+
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchGameMode(btn.dataset.mode, true));
+            });
+
+            document.querySelectorAll('.start-mode-card').forEach(card => {
+                card.addEventListener('click', () => switchGameMode(card.dataset.mode, true));
+            });
+
+            document.getElementById('btn-toggle-panel').addEventListener('click', () => {
+                document.getElementById('ui-panel').classList.toggle('hidden');
+            });
+            document.getElementById('btn-close-panel').addEventListener('click', () => {
+                document.getElementById('ui-panel').classList.add('hidden');
+            });
+
+            document.getElementById('btn-lang').addEventListener('click', () => {
+                applyLanguage(currentLang === 'ja' ? 'en' : 'ja');
+            });
+
+            [modalLangToggle, startLangToggle].forEach(group => {
+                group.querySelectorAll('.lang-pill').forEach(pill => {
+                    pill.addEventListener('click', () => applyLanguage(pill.dataset.lang));
+                });
+            });
+
+            document.getElementById('btn-mute').addEventListener('click', (e) => {
+                initAudio();
+                isMuted = !isMuted;
+                e.currentTarget.classList.toggle('muted', isMuted);
+                document.getElementById('icon-sound-on').style.display = isMuted ? 'none' : 'block';
+                document.getElementById('icon-sound-off').style.display = isMuted ? 'block' : 'none';
+            });
+
+            document.getElementById('btn-pause').addEventListener('click', (e) => {
+                if (isGameOver || !hasStarted) return;
+                isPaused = !isPaused;
+                e.target.textContent = isPaused ? i18n[currentLang].resume : i18n[currentLang].pause;
+            });
+
+            document.getElementById('btn-restart-mode').addEventListener('click', () => {
+                document.getElementById('ui-panel').classList.add('hidden');
+                resetCurrentMode(true);
+            });
+
+            document.getElementById('btn-game-start').addEventListener('click', beginPlay);
+            document.getElementById('btn-start-guide').addEventListener('click', showHelpModal);
+            document.getElementById('btn-help').addEventListener('click', showHelpModal);
+
+            modalPrimaryBtn.addEventListener('click', () => {
+                modalOverlay.classList.remove('open');
+                if (isGameOver) {
+                    resetCurrentMode(true);
+                } else {
+                    isPaused = false;
+                }
+            });
+
+            document.getElementById('btn-resolve-hit').addEventListener('click', (e) => {
+                e.stopPropagation();
+                handleTimingHit();
+            });
+
+            canvas.addEventListener('mousedown', () => {
+                if (gameMode === 'timing') handleTimingHit();
+            });
+            canvas.addEventListener('touchstart', (e) => {
+                if (gameMode === 'timing') {
+                    e.preventDefault();
+                    handleTimingHit();
+                }
+            }, { passive: false });
+
+            window.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' && gameMode === 'timing') {
+                    e.preventDefault();
+                    handleTimingHit();
+                }
+            });
+
+            for (let i = 0; i < 220; i++) farFieldStars.push(new FarFieldStar());
+            for (let i = 0; i < 10; i++) farSpaceNebulas.push(new FarSpaceNebula());
+            for (let i = 0; i < 4; i++) gravityRipples.push(new GravityRipple(i / 4));
+
             resize();
-            buildCircleOfFifthsPalette();
-        });
-        
-        resize(); initUI(); loop();
+            syncCenterIndicator();
+            resetCurrentMode(true);
+            applyLanguage('ja');
+            window.addEventListener('resize', resize);
+
+            if (animFrameId) cancelAnimationFrame(animFrameId);
+            lastFrameTime = performance.now();
+            animFrameId = requestAnimationFrame(loop);
+        }
+
+        window.onload = initApp;
     </script>
 </body>
 </html>
