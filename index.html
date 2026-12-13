@@ -438,6 +438,43 @@
         #btn-resolve-hit span.sub { font-size: 0.56rem; font-weight: 600; color: var(--accent); letter-spacing: 0.8px; }
         #btn-resolve-hit:active { transform: scale(0.92); box-shadow: 0 0 44px rgba(94, 234, 212, 0.5); }
 
+        /* 3-Second Countdown Animation */
+        #countdown-overlay {
+            position: absolute;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 30;
+        }
+        #countdown-overlay.active { display: flex; }
+        .countdown-num {
+            font-family: "Outfit", sans-serif;
+            font-size: clamp(3.6rem, 11vw, 6.2rem);
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #fff;
+            text-shadow: 0 0 36px rgba(94, 234, 212, 0.75), 0 4px 20px rgba(0, 0, 0, 0.85);
+            animation: countPop 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .countdown-num.go {
+            font-size: clamp(2.8rem, 9vw, 4.8rem);
+            color: var(--accent);
+            animation: countGo 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes countPop {
+            0%   { opacity: 0; transform: scale(1.7); filter: blur(6px); }
+            20%  { opacity: 1; transform: scale(1.0); filter: blur(0px); }
+            80%  { opacity: 1; transform: scale(0.95); }
+            100% { opacity: 0; transform: scale(0.75); filter: blur(4px); }
+        }
+        @keyframes countGo {
+            0%   { opacity: 0; transform: scale(0.6); }
+            30%  { opacity: 1; transform: scale(1.12); }
+            100% { opacity: 0; transform: scale(1.35); filter: blur(4px); }
+        }
+
         /* Floating Judgment Toast */
         #feedback-toast {
             position: absolute;
@@ -801,6 +838,9 @@
         </button>
     </div>
 
+    <!-- 3-Second Countdown Overlay -->
+    <div id="countdown-overlay"><div id="countdown-text" class="countdown-num">3</div></div>
+
     <!-- Floating Judgment Toast -->
     <div id="feedback-toast"></div>
 
@@ -1044,6 +1084,8 @@
         const padWrapper = document.getElementById('injector-pad-wrapper');
         const timingWrap = document.getElementById('timing-action-wrap');
         const feedbackToast = document.getElementById('feedback-toast');
+        const countdownOverlay = document.getElementById('countdown-overlay');
+        const countdownText = document.getElementById('countdown-text');
         const startOverlay = document.getElementById('start-overlay');
         const modalOverlay = document.getElementById('modal-overlay');
         const modalTitle = document.getElementById('modal-title');
@@ -1056,6 +1098,8 @@
         let currentLang = 'ja';
         let modalKind = 'help';
         let hasStarted = false;
+        let isCountingDown = false;
+        let countdownTimerIds = [];
 
         let width = 0, height = 0, tonicPos = { x: 0, y: 0 };
         let currentRoot = 0;
@@ -1745,8 +1789,30 @@
             resetCurrentMode(showStandby);
         }
 
+        function clearCountdown() {
+            countdownTimerIds.forEach(id => clearTimeout(id));
+            countdownTimerIds = [];
+            isCountingDown = false;
+            countdownOverlay.classList.remove('active');
+        }
+
+        function triggerCountStep(label, isGo, freqMult) {
+            countdownText.className = '';
+            countdownText.style.animation = 'none';
+            void countdownText.offsetWidth;
+            countdownText.textContent = label;
+            countdownText.style.animation = '';
+            countdownText.className = isGo ? 'countdown-num go' : 'countdown-num';
+            const hue = getNoteHue(currentRoot);
+            resolutionWaves.push(new ResolutionWave(tonicPos.x, tonicPos.y, Math.min(width, height) * (isGo ? 0.45 : 0.28), hue));
+            tonicPulse = isGo ? 12 : 6;
+            playTone(noteFrequencies[currentRoot] * freqMult, 'sine', isGo ? 0.9 : 0.45, isGo ? 0.16 : 0.11);
+        }
+
         function beginPlay() {
             initAudio();
+            clearCountdown();
+
             // Apply start screen Tonic & Scale choice
             if (startRootChoice === 'random') {
                 currentRoot = Math.floor(Math.random() * 12);
@@ -1759,14 +1825,31 @@
             syncCenterIndicator();
             updateKeyBadge();
 
-            hasStarted = true;
+            hasStarted = false;
             isPaused = false;
+            isCountingDown = true;
             startOverlay.classList.add('hidden');
-            noteInfoDisplay.textContent = `${noteNames[currentRoot]} ${currentModeName.split(' ')[0]}`;
+            noteInfoDisplay.textContent = 'GET READY...';
             noteInfoDisplay.style.color = getCircleColor(currentRoot);
+
+            countdownOverlay.classList.add('active');
+            triggerCountStep('3', false, 1.0);
+
+            countdownTimerIds.push(setTimeout(() => triggerCountStep('2', false, 1.25), 950));
+            countdownTimerIds.push(setTimeout(() => triggerCountStep('1', false, 1.5), 1900));
+            countdownTimerIds.push(setTimeout(() => {
+                triggerCountStep('START!', true, 2.0);
+                hasStarted = true;
+                isCountingDown = false;
+                noteInfoDisplay.textContent = `${noteNames[currentRoot]} ${currentModeName.split(' ')[0]}`;
+            }, 2850));
+            countdownTimerIds.push(setTimeout(() => {
+                countdownOverlay.classList.remove('active');
+            }, 3400));
         }
 
         function resetCurrentMode(showStandby = false) {
+            clearCountdown();
             const t = i18n[currentLang];
             isGameOver = false;
             isPaused = false;
