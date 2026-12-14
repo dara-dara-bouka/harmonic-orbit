@@ -6,12 +6,12 @@
     <title>HARMONIC ORBIT — Tonal Gravity Arcade</title>
     <meta property="og:type" content="website">
     <meta property="og:title" content="HARMONIC ORBIT — Tonal Gravity Arcade">
-    <meta property="og:description" content="音階と重力をテーマにした音楽理論アーケードゲーム">
+    <meta property="og:description" content="音階と重力をテーマにした3モードの音楽理論アーケードゲーム">
     <meta property="og:url" content="https://dara-dara-bouka.github.io/harmonic-orbit/">
     <meta property="og:image" content="https://dara-dara-bouka.github.io/harmonic-orbit/og-image-v3.png">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="HARMONIC ORBIT — Tonal Gravity Arcade">
-    <meta name="twitter:description" content="音階と重力をテーマにした音楽理論アーケードゲーム">
+    <meta name="twitter:description" content="音階と重力をテーマにした3モードの音楽理論アーケードゲーム">
     <meta name="twitter:image" content="https://dara-dara-bouka.github.io/harmonic-orbit/og-image-v3.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -127,6 +127,86 @@
         .icon-btn.paused { color: var(--accent); border-color: rgba(94, 234, 212, 0.45); background: rgba(94, 234, 212, 0.14); }
         .icon-btn:disabled { opacity: 0.38; cursor: not-allowed; }
         .icon-btn:disabled:hover { background: var(--surface); border-color: var(--hairline); }
+
+        /* Mode 7 Separate Progression Evidence Window */
+        #detective-window {
+            position: fixed;
+            top: 110px;
+            left: 22px;
+            width: 268px;
+            background: linear-gradient(180deg, rgba(14, 18, 34, 0.86) 0%, rgba(8, 10, 20, 0.88) 100%);
+            border: 1px solid var(--hairline-strong);
+            border-radius: 16px;
+            padding: 12px 14px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+            z-index: 16;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+        }
+        #detective-window.open { display: flex; }
+        .det-win-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+        .det-win-case {
+            color: var(--muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .det-chord-track {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+        .det-chord-chip {
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            font-family: 'Outfit', 'JetBrains Mono', sans-serif;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #fff;
+        }
+        .det-chord-chip.playing {
+            border-color: #fbbf24;
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.55);
+            transform: translateY(-2px) scale(1.06);
+        }
+        .det-chord-chip.latest {
+            border-color: rgba(94, 234, 212, 0.65);
+            background: rgba(94, 234, 212, 0.16);
+            color: #5eead4;
+        }
+        .det-chord-chip.hidden-slot {
+            background: rgba(255, 255, 255, 0.025);
+            border-style: dashed;
+            border-color: rgba(255, 255, 255, 0.14);
+            color: var(--muted);
+        }
+        .det-chord-arrow {
+            color: var(--muted);
+            font-size: 0.72rem;
+        }
+        @media (max-width: 900px) {
+            #detective-window {
+                top: auto;
+                bottom: 66px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: min(380px, calc(100vw - 24px));
+                padding: 9px 12px;
+            }
+        }
 
         #pause-overlay {
             position: fixed;
@@ -669,8 +749,8 @@
             letter-spacing: 3px;
             line-height: 1.05;
             background: linear-gradient(135deg, #ffffff 10%, #5eead4 55%, #38bdf8 95%);
-            background-clip: text;
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
             filter: drop-shadow(0 0 24px rgba(94, 234, 212, 0.35));
         }
@@ -876,6 +956,56 @@
         }
         .btn-start-guide:hover { color: #fff; border-color: var(--hairline-strong); }
 
+        /* Smooth Game Over Transition Overlay */
+        #gameover-overlay {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(15, 23, 42, 0.72), rgba(2, 3, 8, 0.92));
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            z-index: 44;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
+        }
+        #gameover-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        .gameover-banner-title {
+            font-size: clamp(2.1rem, 6.5vw, 3.6rem);
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            color: #fff;
+            text-shadow: 0 0 28px rgba(251, 113, 133, 0.75), 0 4px 18px rgba(0, 0, 0, 0.85);
+            transform: translateY(14px) scale(0.9);
+            opacity: 0;
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+            text-align: center;
+            padding: 0 20px;
+        }
+        #gameover-overlay.active .gameover-banner-title {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+        .gameover-banner-line {
+            width: 0;
+            height: 2px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, transparent, #fb7185, #5eead4, transparent);
+            transition: width 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+        }
+        #gameover-overlay.active .gameover-banner-line {
+            width: min(280px, 65vw);
+        }
+
         /* Modal Overlay (How to Play / Game Over) */
         #modal-overlay {
             position: absolute;
@@ -883,13 +1013,28 @@
             background: rgba(2, 3, 8, 0.82);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            display: none;
+            display: flex;
             align-items: center;
             justify-content: center;
             z-index: 45;
             padding: 16px;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.38s ease, visibility 0.38s ease;
         }
-        #modal-overlay.open { display: flex; }
+        #modal-overlay.open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        #modal-overlay .modal-card {
+            transform: translateY(12px) scale(0.97);
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #modal-overlay.open .modal-card {
+            transform: translateY(0) scale(1);
+        }
         .modal-card {
             width: min(500px, 100%);
             max-height: 88vh;
@@ -1089,6 +1234,15 @@
         </button>
     </div>
 
+    <!-- Mode 7 Evidence Window -->
+    <div id="detective-window" aria-live="polite">
+        <div class="det-win-header">
+            <span id="det-win-title">証拠コード進行</span>
+            <span class="det-win-case" id="det-win-case">CASE #1</span>
+        </div>
+        <div class="det-chord-track" id="det-chord-track"></div>
+    </div>
+
     <!-- Expansion Bottom Bar (Modes 4 & 7) -->
     <div id="exp-bottom-bar">
         <button class="exp-pill-btn" id="btn-rt-ccw" style="display:none;">◀ -1 (+4度 / A)</button>
@@ -1226,6 +1380,12 @@
     </div>
 
     <!-- Modal Overlay (How to Play / Game Over) -->
+    <!-- Smooth Game Over Banner -->
+    <div id="gameover-overlay" aria-live="assertive">
+        <div class="gameover-banner-title" id="gameover-banner-title">GAME OVER</div>
+        <div class="gameover-banner-line"></div>
+    </div>
+
     <div id="modal-overlay">
         <div class="modal-card">
             <div class="modal-header">
@@ -1294,7 +1454,7 @@
                     route: { title: '4. 五度圏迷路', desc: '-1(+4度)・+1(+5度)・回数制限付き+3ワープだけでブラックホールを避けて目標コード進行を踏破。' },
                     mod: { title: '5. 転調サバイバル', desc: '次々と転調する恒星（調）に合わせ、現在の調に含まれないノンダイアトニック和音だけをタッチで除外。' },
                     hunter: { title: '6. 調号迎撃', desc: 'C(0♯/♭)を基準に♯は時計回り・♭は反時計回りに数えて、飛来する指令彗星を回転惑星から迎撃。' },
-                    detective: { title: '7. 和声推理', desc: '1コードずつ明かされる進行の響きと除外メモを頼りに、少ないヒント数で真の主星を推理。' }
+                    detective: { title: '7. 和声推理', desc: '4つの和音進行の響きを聴き分け、必要に応じてコード表示ヒントと除外メモを使いながら真の主星を推理。' }
                 },
                 settingsTitle: '設定 / SETTINGS',
                 lblRoot: 'Tonic Center (主音)',
@@ -1309,7 +1469,7 @@
                 survivalTitle: 'Harmonic Tension (100%で終了)',
                 survivalNone: 'なし',
                 survivalHintPrefix: '軌道上の音',
-                survivalHintSuffix: '敵を含む三和音か主音/5度で浄化（1発+3%）',
+                survivalHintSuffix: '三和音(メジャー/マイナー)か主音/5度で浄化',
                 helpModalTitle: '遊び方ガイド (How to Play)',
                 closeBtn: '戻る',
                 playAgainBtn: 'ゲーム選択へ (もう一度遊ぶ)',
@@ -1328,7 +1488,7 @@
                     </div>
                     <div class="guide-section">
                         <div class="guide-section-title">3. テンション防衛 <span class="guide-tag">SURVIVAL</span></div>
-                        <div><strong>敵の音を1つ以上含む</strong>メジャー/マイナー三和音で、使った3音が消えます（-18%）。<strong>主音・5度</strong>は撃った音と敵1個を相殺（再使用2.5秒）。1発ごとにテンション+3%。25秒ごとに転調。</div>
+                        <div>撃った音を含むメジャー/マイナー三和音で全浄化。<strong>主音・5度</strong>は撃った音と敵1個を相殺します（再使用2.5秒）。25秒ごとに転調。</div>
                     </div>
                     <div class="guide-section">
                         <div class="guide-section-title">4. 五度圏迷路 <span class="guide-tag">ROUTE</span></div>
@@ -1344,7 +1504,7 @@
                     </div>
                     <div class="guide-section">
                         <div class="guide-section-title">7. 和声推理 <span class="guide-tag">DETECTIVE</span></div>
-                        <div>1コードずつ公開される進行を耳で聴き直し、除外メモを活用しながら五度圏上の真の主星を特定します。</div>
+                        <div>「進行を聴く」で4つの和音進行をすべて聴き直し、耳と除外メモを頼りに真の主星を特定します。ヒントボタンでウィンドウ内のコード名表示を増やせます。</div>
                     </div>
                 `
             },
@@ -1372,7 +1532,7 @@
                     route: { title: '4. Harmonic Route', desc: 'Navigate using -1, +1, and limited +3 Warps around Black Holes to hit the chord sequence.' },
                     mod: { title: '5. Modulation', desc: 'As the central key modulates, tap ONLY non-diatonic asteroid chords to purge them.' },
                     hunter: { title: '6. Key Hunter', desc: 'Count from C(0♯/♭)—♯ clockwise, ♭ counter-clockwise—to intercept incoming signal comets.' },
-                    detective: { title: '7. Harmonic Detective', desc: 'Deduce the hidden Major Key from revealed chords using ear replay and elimination memos.' }
+                    detective: { title: '7. Harmonic Detective', desc: 'Hear all 4 chords from the start, use elimination memos and optional chord-name hints to deduce the true Major Key.' }
                 },
                 settingsTitle: 'SETTINGS',
                 lblRoot: 'Tonic Center (Key)',
@@ -1406,7 +1566,7 @@
                     </div>
                     <div class="guide-section">
                         <div class="guide-section-title">3. Tension Survival <span class="guide-tag">SURVIVAL</span></div>
-                        <div>A major/minor triad using <strong>at least one enemy note</strong> removes those 3 orbs (-18%). <strong>Tonic or 5th</strong> cancels one enemy (2.5s cooldown). Each shot adds +3% tension.</div>
+                        <div>A major/minor triad that includes your shot purges everything. <strong>Tonic or 5th</strong> cancels itself and one enemy (2.5s cooldown).</div>
                     </div>
                     <div class="guide-section">
                         <div class="guide-section-title">4. Harmonic Route <span class="guide-tag">ROUTE</span></div>
@@ -1523,6 +1683,7 @@
         let survivalSpawnTimer = 0;
         let survivalPurified = 0;
         let nextSurvivalModTime = 25;
+        let survivalModWarnSec = 0;
 
         // Web Audio API
         let audioCtx = null;
@@ -1696,7 +1857,7 @@
                 this.noteIndex = noteIndex;
                 this.hue = getNoteHue(noteIndex);
                 this.color = getCircleColor(noteIndex);
-                this.baseRadius = Math.min(width, height) * 0.025 + 13;
+                this.baseRadius = getUnifiedOrbRadius();
                 this.radius = this.baseRadius;
                 this.life = 1.0;
                 this.tendency = 3;
@@ -1775,7 +1936,7 @@
                         tension = Math.min(100, tension + 12);
                         showToast('+12% TENSION', '#fb7185');
                     } else {
-                        // 自分の音が中心に落ちても回復しない
+                        tension = Math.max(0, tension - 6);
                     }
                     updateHUD();
                 } else if (gameMode === 'puzzle' && !isGameOver) {
@@ -1867,6 +2028,10 @@
             }
         }
 
+        function getUnifiedOrbRadius() {
+            return Math.min(width, height) * 0.025 + 13;
+        }
+
         function getTonicRadius() {
             return Math.min(width, height) * 0.036 + 16;
         }
@@ -1875,13 +2040,14 @@
             return getTonicRadius() + Math.min(width, height) * 0.075 + 24;
         }
 
-        function burstOrb(x, y, hue, count = 20) {
+        function burstOrb(x, y, hue, count = 24) {
+            const h = hue === 'silver' ? 210 : hue;
             for (let i = 0; i < count; i++) {
-                const a = Math.random() * Math.PI * 2;
-                const spd = 1.5 + Math.random() * 4.5;
-                particles.push(new ResolutionParticle(x, y, a, spd, hue));
+                const a = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+                const spd = 2.0 + Math.random() * 5.2;
+                particles.push(new ResolutionParticle(x, y, a, spd, h));
             }
-            resolutionWaves.push(new ResolutionWave(x, y, Math.min(width, height) * 0.2, hue));
+            resolutionWaves.push(new ResolutionWave(x, y, Math.min(width, height) * 0.22, h));
         }
 
         let toastTimer = null;
@@ -2015,29 +2181,27 @@
             for (let r = 0; r < 12; r++) {
                 for (const shape of [[0, 4, 7], [0, 3, 7]]) {
                     const triad = shape.map(iv => (r + iv) % 12);
-                    if (!triad.includes(shot.noteIndex) || !triad.every(n => present.has(n))) continue;
-                    // 各音1個ずつ使う（敵を優先）。敵を1つ以上含まない三和音は無効
-                    const used = triad.map(n => n === shot.noteIndex ? shot
-                        : (activeNotes.find(o => o.noteIndex === n && o.isEnemy) || activeNotes.find(o => o.noteIndex === n)));
-                    if (!used.some(o => o.isEnemy)) continue;
-                    survivalPurified += 1;
-                    combo += 1;
-                    maxCombo = Math.max(maxCombo, combo);
-                    score += 400 * combo;
-                    tension = Math.max(0, tension - 18);
-                    playSuccessChord(triad);
-                    showToast('TRIAD PURIFY! -18%', '#5eead4');
-                    used.forEach(o => burstOrb(o.x, o.y, o.hue, 18));
-                    activeNotes = activeNotes.filter(o => !used.includes(o));
-                    updateHUD();
-                    return;
+                    if (triad.includes(shot.noteIndex) && triad.every(n => present.has(n))) {
+                        survivalPurified += 1;
+                        combo += 1;
+                        maxCombo = Math.max(maxCombo, combo);
+                        score += 400 * combo;
+                        tension = Math.max(0, tension - 28);
+                        playSuccessChord(triad);
+                        showToast('TRIAD PURIFY! -28%', '#5eead4');
+                        activeNotes.forEach(o => burstOrb(o.x, o.y, o.hue, 18));
+                        activeNotes = [];
+                        updateHUD();
+                        return;
+                    }
                 }
             }
             const interval = (shot.noteIndex - currentRoot + 12) % 12;
             const enemy = activeNotes.find(o => o.isEnemy);
             if ((interval === 0 || interval === 7) && enemy && performance.now() >= purgeReadyAt) {
                 purgeReadyAt = performance.now() + 2500;
-                burstOrb(enemy.x, enemy.y, 170, 18);
+                burstOrb(enemy.x, enemy.y, 350, 22);
+                burstOrb(shot.x, shot.y, shot.hue, 16);
                 activeNotes = activeNotes.filter(o => o !== enemy && o !== shot);
                 tension = Math.max(0, tension - 12);
                 score += 120;
@@ -2048,18 +2212,16 @@
 
         function computeSurvivalTensionDelta(dt) {
             let dissonance = 0;
-            const pcs = [...new Set(activeNotes.map(o => o.noteIndex))];
-            for (let i = 0; i < pcs.length; i++) {
-                for (let j = i + 1; j < pcs.length; j++) {
-                    const diff = Math.abs(pcs[i] - pcs[j]);
+            for (let i = 0; i < activeNotes.length; i++) {
+                for (let j = i + 1; j < activeNotes.length; j++) {
+                    const diff = Math.abs(activeNotes[i].noteIndex - activeNotes[j].noteIndex);
                     const semi = diff > 6 ? 12 - diff : diff;
                     if (semi === 1) dissonance += 5.5;
                     else if (semi === 6) dissonance += 4.2;
                     else if (semi === 2) dissonance += 1.6;
-                    else if (semi >= 3) dissonance -= 0.7;
+                    else if (semi === 5 || semi === 4 || semi === 3) dissonance -= 0.7;
                 }
             }
-            dissonance = Math.max(0, dissonance); // 協和音を溜めても回復しない
             const enemyPressure = activeNotes.filter(o => o.isEnemy).length * 1.1;
             tension = Math.max(0, Math.min(100, tension + (dissonance + enemyPressure) * dt));
             if (tension >= 100 && !isGameOver) {
@@ -2109,7 +2271,7 @@
         const expBottomBar = document.getElementById('exp-bottom-bar');
         const keySigs = ["0♯/♭", "1♯", "2♯", "3♯", "4♯", "5♯", "6♯/6♭", "5♭", "4♭", "3♭", "2♭", "1♭"];
         const expRoute = { stage: 1, pos: 0, startPos: 0, targets: [], targetIdx: 0, movesLeft: 7, maxMoves: 7, warpsLeft: 2, maxWarps: 2, blocked: [], trail: [] };
-        const expMod = { lives: 5, keyFifthIdx: 0, modTimer: 11, modInterval: 11, asteroids: [], spawnTimer: 0.8 };
+        const expMod = { lives: 5, keyFifthIdx: 0, nextKeyFifthIdx: 1, modTimer: 11, modInterval: 11, asteroids: [], spawnTimer: 0.8, lastWarnSec: 0 };
         const expHunter = { lives: 5, rot: 0, comets: [], lasers: [], spawnTimer: 0.6 };
         const expDet = { lives: 3, caseNum: 1, secretKey: 0, prog: [], revealed: 1, memoMode: false, ruledOut: Array(12).fill(false) };
 
@@ -2118,8 +2280,9 @@
         }
         function expRingGeom() {
             const cx = tonicPos.x, cy = tonicPos.y + 18;
-            const ringR = Math.max(88, Math.min(width * 0.34, height * 0.24, 195));
-            return { cx, cy, ringR };
+            const orbR = getUnifiedOrbRadius();
+            const ringR = Math.max(orbR * 4.35, Math.min(width * 0.36, height * 0.27, 215));
+            return { cx, cy, ringR, orbR };
         }
         function getDiatonicFifths(kFifthIdx) {
             return [
@@ -2140,37 +2303,77 @@
             ivs.forEach((iv, i) => playTone(noteFrequencies[(noteIdx + iv) % 12], 'sine', 0.45, i === 0 ? 0.12 : 0.08, delay));
         }
 
-        function drawExpOrb(x, y, r, hue, label, alpha = 1, badge = "") {
+        function drawExpOrb(x, y, r, hue, label, alpha = 1, badge = "", isActivePlayer = false) {
+            const isSilver = hue === 'silver';
+            const sat = isSilver ? 14 : 95;
+            const hVal = isSilver ? 215 : hue;
+            const phase = time * 0.05 + x * 0.013 + y * 0.009;
+            const pulseR = r * (1.0 + Math.sin(phase) * 0.04);
+
+            // 1. Soft outer ethereal aura (matches Modes 1-3 NoteOrb)
             ctx.save();
             ctx.globalAlpha = alpha;
-            const outer = ctx.createRadialGradient(x, y, r * 0.2, x, y, r * 2.1);
-            outer.addColorStop(0, getHsla(hue, 95, 56, 0.34));
-            outer.addColorStop(1, 'rgba(0,0,0,0)');
-            ctx.fillStyle = outer;
-            ctx.beginPath(); ctx.arc(x, y, r * 2.1, 0, Math.PI * 2); ctx.fill();
+            ctx.globalCompositeOperation = 'lighter';
+            const outerR = pulseR * 2.25;
+            const outerBloom = ctx.createRadialGradient(x, y, pulseR * 0.25, x, y, outerR);
+            outerBloom.addColorStop(0, getHsla(hVal, sat, isSilver ? 82 : 56, isActivePlayer ? 0.42 : 0.28));
+            outerBloom.addColorStop(0.48, getHsla(hVal, sat, isSilver ? 70 : 48, 0.14));
+            outerBloom.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.beginPath();
+            ctx.arc(x, y, outerR, 0, Math.PI * 2);
+            ctx.fillStyle = outerBloom;
+            ctx.fill();
+            ctx.restore();
 
-            const core = ctx.createRadialGradient(x, y, 0, x, y, r);
-            core.addColorStop(0, getHsla(hue, 75, 16, 0.92));
-            core.addColorStop(0.65, getHsla(hue, 88, 34, 0.86));
-            core.addColorStop(1, getHsla(hue, 96, 56, 0.72));
-            ctx.fillStyle = core;
-            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+            // 2. Deep-core luminous orb body (matches Modes 1-3 NoteOrb)
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            const bodyR = pulseR * 1.08;
+            const bodyGrad = ctx.createRadialGradient(x, y, 0, x, y, bodyR);
+            bodyGrad.addColorStop(0, getHsla(hVal, isSilver ? 18 : 75, isSilver ? 24 : 16, 0.94));
+            bodyGrad.addColorStop(0.52, getHsla(hVal, isSilver ? 16 : 88, isSilver ? 52 : 34, 0.88));
+            bodyGrad.addColorStop(0.78, getHsla(hVal, isSilver ? 22 : 96, isSilver ? 84 : 56, 0.72));
+            bodyGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.beginPath();
+            ctx.arc(x, y, bodyR, 0, Math.PI * 2);
+            ctx.fillStyle = bodyGrad;
+            ctx.fill();
 
-            ctx.strokeStyle = getHsla(hue, 95, 68, 0.9);
-            ctx.lineWidth = 1.5;
-            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+            // Delicate pulsing harmonic wave ring
+            const waveR = pulseR * (0.94 + Math.sin(phase * 1.3) * 0.08);
+            ctx.beginPath();
+            ctx.arc(x, y, waveR, 0, Math.PI * 2);
+            ctx.strokeStyle = isSilver ? 'rgba(248, 250, 252, 0.92)' : (isActivePlayer ? 'rgba(94, 234, 212, 0.88)' : getHsla(hVal, 98, 72, 0.42));
+            ctx.lineWidth = isActivePlayer ? 2.0 : 1.1;
+            ctx.stroke();
 
+            // Tiny orbiting light motes around the aura
+            for (let m = 0; m < 2; m++) {
+                const ma = phase * (m === 0 ? 1.4 : -1.1) + m * Math.PI;
+                const mx = x + Math.cos(ma) * pulseR * 0.86;
+                const my = y + Math.sin(ma) * pulseR * 0.86;
+                ctx.beginPath();
+                ctx.arc(mx, my, 1.5, 0, Math.PI * 2);
+                ctx.fillStyle = getHsla(hVal, isSilver ? 20 : 100, isSilver ? 94 : 82, 0.85);
+                ctx.fill();
+            }
+
+            // 3. Crisp note glyph (clean fill without black outline)
             if (label) {
                 ctx.fillStyle = '#ffffff';
-                ctx.font = `700 ${label.length > 4 ? r * 0.36 : (label.length > 2 ? r * 0.48 : r * 0.68)}px "Outfit", "JetBrains Mono", sans-serif`;
-                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.font = `700 ${label.length > 4 ? pulseR * 0.36 : (label.length > 3 ? pulseR * 0.40 : (label.length > 1 ? pulseR * 0.56 : pulseR * 0.74))}px "Outfit", "JetBrains Mono", sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+                ctx.shadowBlur = 4;
                 ctx.fillText(label, x, y + (badge ? -3 : 0.5));
             }
             if (badge) {
                 ctx.fillStyle = '#fbbf24';
-                ctx.font = '700 8.5px "JetBrains Mono", monospace';
-                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText(badge, x, y + r * 0.48);
+                ctx.font = `700 ${Math.max(8, pulseR * 0.28)}px "JetBrains Mono", monospace`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(badge, x, y + pulseR * 0.48);
             }
             ctx.restore();
         }
@@ -2207,25 +2410,6 @@
             expRoute.maxMoves = simMoves + 2;
             expRoute.movesLeft = expRoute.maxMoves;
             expRoute.targetIdx = 0;
-            if (!routeSolvable()) initExpRoute(false);
-        }
-        function routeSolvable() {
-            const R = expRoute, seen = new Set();
-            let frontier = [[R.startPos, 0, R.maxWarps]];
-            for (let m = 0; m < R.maxMoves; m++) {
-                const next = [];
-                for (const [p, i, w] of frontier) {
-                    for (const d of [1, 11, 3]) {
-                        const n = (p + d) % 12;
-                        if ((d === 3 && !w) || R.blocked.includes(n)) continue;
-                        const j = n === R.targets[i] ? i + 1 : i, v = w - (d === 3 ? 1 : 0);
-                        if (j === R.targets.length) return true;
-                        if (!seen.has(`${n},${j},${v}`)) { seen.add(`${n},${j},${v}`); next.push([n, j, v]); }
-                    }
-                }
-                frontier = next;
-            }
-            return false;
         }
         function resetExpRoute() {
             expRoute.pos = expRoute.startPos; expRoute.trail = [expRoute.pos];
@@ -2252,7 +2436,6 @@
                 if (expRoute.targetIdx >= expRoute.targets.length) {
                     const bonus = 150 + expRoute.movesLeft * 40 + expRoute.warpsLeft * 25;
                     score += bonus; combo++; maxCombo = Math.max(maxCombo, combo);
-                    try { if (score > getBest('route')) localStorage.setItem('ho_best_route', score); } catch (e) {}
                     expRoute.stage++;
                     showToast(`ROUTE CLEAR! +${bonus}`, '#fbbf24');
                     initExpRoute(false);
@@ -2266,7 +2449,7 @@
         }
 
         function initExpMod() {
-            expMod.lives = 5; expMod.keyFifthIdx = 0; expMod.modInterval = 11; expMod.modTimer = 11;
+            expMod.lives = 5; expMod.keyFifthIdx = 0; expMod.nextKeyFifthIdx = (Math.random() < 0.5 ? 1 : 11); expMod.modInterval = 11; expMod.modTimer = 11; expMod.lastWarnSec = 0;
             expMod.asteroids = []; expMod.spawnTimer = 0.8;
             spawnExpModAsteroid();
         }
@@ -2284,7 +2467,7 @@
                 name: c.name, noteIdx: c.noteIdx, isMinor: c.isMinor,
                 ang: (-0.18 + Math.random() * 1.36) * Math.PI,
                 dist: Math.min(width * 0.45, height * 0.39),
-                speed: (Math.min(width * 0.45, height * 0.39) - 44) / Math.max(4.5, 7.5 - score * 0.002)
+                speed: 34 + Math.min(score * 0.02, 38)
             });
         }
 
@@ -2304,7 +2487,7 @@
                 label, ansFifthIdx,
                 ang: (-0.18 + Math.random() * 1.36) * Math.PI,
                 dist: Math.min(width * 0.45, height * 0.39),
-                speed: (Math.min(width * 0.45, height * 0.39) - expRingGeom().ringR) / Math.max(3, 5 - score * 0.001)
+                speed: 26 + Math.min(score * 0.02, 32)
             });
         }
 
@@ -2312,22 +2495,38 @@
             expDet.lives = 3; expDet.caseNum = 1; expDet.memoMode = false;
             nextExpDetCase();
         }
+        let detPlayTimers = [];
+        function clearDetPlayTimers() {
+            detPlayTimers.forEach(id => clearTimeout(id));
+            detPlayTimers = [];
+            document.querySelectorAll('#det-chord-track .det-chord-chip').forEach(el => el.classList.remove('playing'));
+        }
         function nextExpDetCase() {
+            clearDetPlayTimers();
             expDet.secretKey = Math.floor(Math.random() * 12);
             const d = getDiatonicFifths(expDet.secretKey);
-            const pats = [[d[1], d[4], d[5], d[3]], [d[3], d[1], d[4], d[5]], [d[2], d[5], d[3], d[4]]]; // 主和音は出さない
+            const pats = [[d[1], d[4], d[5], d[0]], [d[3], d[1], d[4], d[0]], [d[2], d[3], d[4], d[0]]];
             expDet.prog = pats[Math.floor(Math.random() * pats.length)];
             expDet.revealed = 1;
             expDet.ruledOut = Array(12).fill(false);
-            if (hasStarted) playExpTriad(expDet.prog[0].noteIdx, expDet.prog[0].isMinor);
+            if (hasStarted) replayExpDetClues();
         }
         function replayExpDetClues() {
             if (gameMode !== 'detective' || isGameOver || isPaused || !hasStarted) return;
             initAudio();
-            for (let i = 0; i < expDet.revealed; i++) {
+            clearDetPlayTimers();
+            const stepSec = 0.46;
+            for (let i = 0; i < expDet.prog.length; i++) {
                 const c = expDet.prog[i];
-                playExpTriad(c.noteIdx, c.isMinor, i * 0.42);
+                playExpTriad(c.noteIdx, c.isMinor, i * stepSec);
+                detPlayTimers.push(setTimeout(() => {
+                    const chips = document.querySelectorAll('#det-chord-track .det-chord-chip');
+                    chips.forEach((el, idx) => el.classList.toggle('playing', idx === i));
+                }, i * stepSec * 1000));
             }
+            detPlayTimers.push(setTimeout(() => {
+                document.querySelectorAll('#det-chord-track .det-chord-chip').forEach(el => el.classList.remove('playing'));
+            }, expDet.prog.length * stepSec * 1000 + 280));
         }
 
         function syncExpBottomBar() {
@@ -2341,6 +2540,23 @@
             document.getElementById('btn-route-reset').style.display = isRt ? 'inline-flex' : 'none';
 
             const isDt = show && gameMode === 'detective';
+            const detWin = document.getElementById('detective-window');
+            if (detWin) {
+                detWin.classList.toggle('open', isDt);
+                if (isDt) {
+                    document.getElementById('det-win-title').textContent = currentLang === 'ja' ? '証拠コード進行' : 'EVIDENCE CHORDS';
+                    document.getElementById('det-win-case').textContent = `CASE #${expDet.caseNum}`;
+                    const track = document.getElementById('det-chord-track');
+                    track.innerHTML = expDet.prog.map((c, idx) => {
+                        const arrow = idx < expDet.prog.length - 1 ? '<span class="det-chord-arrow">→</span>' : '';
+                        if (idx < expDet.revealed) {
+                            const isLatest = idx === expDet.revealed - 1;
+                            return `<span class="det-chord-chip ${isLatest ? 'latest' : ''}">${c.name}</span>${arrow}`;
+                        }
+                        return `<span class="det-chord-chip hidden-slot">?</span>${arrow}`;
+                    }).join('');
+                }
+            }
             document.getElementById('btn-det-play').style.display = isDt ? 'inline-flex' : 'none';
             const hBtn = document.getElementById('btn-det-hint');
             hBtn.style.display = isDt ? 'inline-flex' : 'none';
@@ -2464,10 +2680,6 @@
 
         function setPaused(paused) {
             if (paused && (!hasStarted || isGameOver || isCountingDown)) return;
-            if (isPaused && !paused && hasStarted && gameMode === 'timing') {
-                timingClock -= BEAT * 4; // 4拍ぶん巻き戻して助走をつける
-                for (let i = 0; i < 4; i++) playTone(98, 'sine', 0.12, 0.12, i * BEAT);
-            }
             isPaused = !!paused;
             syncPauseUI();
         }
@@ -2539,9 +2751,8 @@
 
         function resetCurrentMode(showStandby = false) {
             clearCountdown();
-            clearTimeout(expDet.timer); expDet.busy = false;
-            document.querySelector('.start-setup-box').style.display = isExpMode() ? 'none' : '';
-            document.querySelector('.hud-key-strip').style.display = isExpMode() ? 'none' : '';
+            clearGameOverBanner();
+            clearDetPlayTimers();
             const t = i18n[currentLang];
             isGameOver = false;
             isPaused = false;
@@ -2575,6 +2786,7 @@
                 tension = 15;
                 survivalTime = 0;
                 nextSurvivalModTime = 25;
+                survivalModWarnSec = 0;
                 survivalSpawnTimer = 0.8;
                 survivalPurified = 0;
                 highlightPaletteTargets(true);
@@ -2651,11 +2863,12 @@
                     <div class="mission-title">${t.puzzleMission}</div>
                     <div class="target-chord-name">${targetChord.name}</div>
                     <div class="note-slots">${slotsHtml}</div>
+                    ${modulationEnabled ? `<div class="mission-hint" style="${puzzleChordsCleared % 3 === 2 ? 'color:#fbbf24;font-weight:700;' : ''}">${puzzleChordsCleared % 3 === 2 ? (currentLang === 'ja' ? '⚡ 次のコードクリアで転調！' : '⚡ Modulation on next clear!') : (currentLang === 'ja' ? `転調まであと ${3 - (puzzleChordsCleared % 3)} コード` : `Modulation in ${3 - (puzzleChordsCleared % 3)} chords`)}</div>` : ''}
                 `;
             } else if (gameMode === 'timing') {
                 missionArea.innerHTML = `
                     <div class="mission-title">${t.timingMission}</div>
-                    <div class="mission-hint">${t.timingHint}</div>
+                    <div class="mission-hint" style="${(modulationEnabled && timingResolved % 8 === 7) ? 'color:#fbbf24;font-weight:700;' : ''}">${(modulationEnabled && timingResolved % 8 === 7) ? (currentLang === 'ja' ? '⚡ 次の解決で転調します！' : '⚡ Modulation on next resolve!') : t.timingHint}</div>
                 `;
             } else if (gameMode === 'survival') {
                 const orbitingNames = activeNotes.length
@@ -2669,7 +2882,7 @@
                         </div>
                         <div class="tension-bar-bg"><div id="tension-fill" style="width:${Math.round(tension)}%"></div></div>
                     </div>
-                    <div class="mission-hint">${t.survivalHintPrefix}: <strong>${orbitingNames}</strong> — ${t.survivalHintSuffix}</div>
+                    <div class="mission-hint" style="${(modulationEnabled && (nextSurvivalModTime - survivalTime) <= 3.2) ? 'color:#fbbf24;font-weight:700;' : ''}">${(modulationEnabled && (nextSurvivalModTime - survivalTime) <= 3.2) ? (currentLang === 'ja' ? `⚡ まもなく転調！ ${Math.max(1, Math.ceil(nextSurvivalModTime - survivalTime))}...` : `⚡ MODULATING IN ${Math.max(1, Math.ceil(nextSurvivalModTime - survivalTime))}...`) : `${t.survivalHintPrefix}: <strong>${orbitingNames}</strong> — ${t.survivalHintSuffix}`}</div>
                 `;
             } else if (gameMode === 'route') {
                 const progStr = expRoute.targets.map((tIdx, i) => i < expRoute.targetIdx ? `[${noteNames[circleOfFifthsOrder[tIdx]]}]` : noteNames[circleOfFifthsOrder[tIdx]]).join(' → ');
@@ -2679,9 +2892,12 @@
                 `;
             } else if (gameMode === 'mod') {
                 const kName = noteNames[circleOfFifthsOrder[expMod.keyFifthIdx]];
+                const nextName = noteNames[circleOfFifthsOrder[expMod.nextKeyFifthIdx]];
+                const warn = expMod.modTimer <= 3.0;
+                const secLeft = Math.max(1, Math.ceil(expMod.modTimer));
                 missionArea.innerHTML = `
-                    <div class="target-chord-name" style="font-size:1.1rem;">ACTIVE KEY: ${kName} Major (${Math.ceil(expMod.modTimer)}s)</div>
-                    <div class="mission-hint">${currentLang === 'ja' ? '現在の調にない不協和コードだけをタップで除外！（調内の音は通す）' : 'Tap NON-DIATONIC chords to purge! Let diatonic chords pass'}</div>
+                    <div class="target-chord-name" style="font-size:1.1rem;${warn ? 'color:#fbbf24;' : ''}">${warn ? `⚡ ${kName} → ${nextName} (${secLeft}...)` : `ACTIVE KEY: ${kName} Major (${secLeft}s)`}</div>
+                    <div class="mission-hint">${warn ? (currentLang === 'ja' ? `まもなく ${nextName} Major に転調します！` : `Modulating to ${nextName} Major!`) : (currentLang === 'ja' ? '現在の調にない不協和コードだけをタップで除外！（調内の音は通す）' : 'Tap NON-DIATONIC chords to purge! Let diatonic chords pass')}</div>
                 `;
             } else if (gameMode === 'hunter') {
                 missionArea.innerHTML = `
@@ -2689,11 +2905,11 @@
                     <div class="mission-hint">${currentLang === 'ja' ? 'C(0♯/♭)を基準に、♯は時計回り・♭は反時計回りに数えて迎撃' : 'Count from C(0♯/♭): ♯ clockwise, ♭ counter-clockwise'}</div>
                 `;
             } else if (gameMode === 'detective') {
-                const shown = expDet.prog.slice(0, expDet.revealed).map(c => c.name).join(' → ');
                 missionArea.innerHTML = `
-                    <div class="target-chord-name" style="font-size:1.08rem;">CASE #${expDet.caseNum}: ${shown}</div>
-                    <div class="mission-hint">${expDet.memoMode ? (currentLang === 'ja' ? 'メモモードON: タップで候補を除外/復帰' : 'Memo ON: Tap planets to cross out') : (currentLang === 'ja' ? '真の主星をタップ！（音声再生や除外メモも活用）' : 'Tap the true Major Key planet!')}</div>
+                    <div class="target-chord-name" style="font-size:1.05rem;">CASE #${expDet.caseNum} (${expDet.revealed}/${expDet.prog.length})</div>
+                    <div class="mission-hint">${expDet.memoMode ? (currentLang === 'ja' ? 'メモモードON: タップで候補を除外/復帰' : 'Memo ON: Tap planets to cross out') : (currentLang === 'ja' ? '別ウィンドウの進行を頼りに真の主星をタップ！' : 'Use the Evidence window to tap the true Major Key!')}</div>
                 `;
+                syncExpBottomBar();
             }
         }
 
@@ -2710,10 +2926,23 @@
             try { return Number(localStorage.getItem(`ho_best_${mode}`)) || 0; } catch (e) { return 0; }
         }
 
+        let gameOverTimerId = null;
+        function clearGameOverBanner() {
+            if (gameOverTimerId) {
+                clearTimeout(gameOverTimerId);
+                gameOverTimerId = null;
+            }
+            const go = document.getElementById('gameover-overlay');
+            if (go) go.classList.remove('active');
+        }
+
         function endGame(title, htmlSummary) {
+            if (isGameOver) return;
             isGameOver = true;
             isPaused = false;
+            clearDetPlayTimers();
             syncPauseUI();
+            syncExpBottomBar();
             modalKind = 'gameover';
             modalLangToggle.style.display = 'none';
             modalTitle.textContent = title;
@@ -2722,7 +2951,23 @@
             const note = score > prev ? 'NEW RECORD!' : `BEST: ${prev.toLocaleString()} pts`;
             modalBody.innerHTML = `<p>${htmlSummary}<br><strong>${note}</strong></p>`;
             modalPrimaryBtn.textContent = i18n[currentLang].playAgainBtn;
-            modalOverlay.classList.add('open');
+
+            clearGameOverBanner();
+            const go = document.getElementById('gameover-overlay');
+            const goTitle = document.getElementById('gameover-banner-title');
+            if (goTitle) goTitle.textContent = title || 'GAME OVER';
+            if (go) {
+                // Force reflow so transition always plays cleanly
+                void go.offsetWidth;
+                go.classList.add('active');
+                gameOverTimerId = setTimeout(() => {
+                    go.classList.remove('active');
+                    modalOverlay.classList.add('open');
+                    gameOverTimerId = null;
+                }, 1350);
+            } else {
+                modalOverlay.classList.add('open');
+            }
         }
 
         function renderHelpModalContent() {
@@ -2850,9 +3095,22 @@
                     }
                 } else if (gameMode === 'survival') {
                     survivalTime += dt;
-                    if (modulationEnabled && survivalTime >= nextSurvivalModTime) {
-                        nextSurvivalModTime += 25;
-                        triggerModulationShift();
+                    if (modulationEnabled) {
+                        const remMod = nextSurvivalModTime - survivalTime;
+                        if (remMod <= 3.0 && remMod > 0) {
+                            const sec = Math.ceil(remMod);
+                            if (sec !== survivalModWarnSec) {
+                                survivalModWarnSec = sec;
+                                playTone(660, 'sine', 0.09, 0.06);
+                                updateMissionUI();
+                            }
+                        }
+                        if (survivalTime >= nextSurvivalModTime) {
+                            nextSurvivalModTime += 25;
+                            survivalModWarnSec = 0;
+                            triggerModulationShift();
+                            updateMissionUI();
+                        }
                     }
                     survivalSpawnTimer -= dt;
                     if (survivalSpawnTimer <= 0) {
@@ -2866,20 +3124,35 @@
                     computeSurvivalTensionDelta(dt);
                 } else if (gameMode === 'mod') {
                     expMod.modTimer -= dt;
+                    if (expMod.modTimer <= 3.0 && expMod.modTimer > 0) {
+                        const wSec = Math.ceil(expMod.modTimer);
+                        if (wSec !== expMod.lastWarnSec) {
+                            expMod.lastWarnSec = wSec;
+                            playTone(587.33, 'sine', 0.08, 0.06);
+                        }
+                    }
                     if (expMod.modTimer <= 0) {
+                        expMod.keyFifthIdx = expMod.nextKeyFifthIdx;
                         const delta = score > 600 ? (Math.random() < 0.5 ? 1 : 3) : (Math.random() < 0.5 ? 1 : 11);
-                        expMod.keyFifthIdx = (expMod.keyFifthIdx + delta) % 12;
+                        expMod.nextKeyFifthIdx = (expMod.keyFifthIdx + delta) % 12;
                         expMod.modInterval = Math.max(6.5, expMod.modInterval - 0.35);
                         expMod.modTimer = expMod.modInterval;
-                        playExpTriad(circleOfFifthsOrder[expMod.keyFifthIdx]);
-                        showToast(`MODULATE → ${noteNames[circleOfFifthsOrder[expMod.keyFifthIdx]]}`, '#fbbf24');
+                        expMod.lastWarnSec = 0;
+                        const { cx, cy } = expRingGeom();
+                        const newNote = circleOfFifthsOrder[expMod.keyFifthIdx];
+                        resolutionWaves.push(new ResolutionWave(cx, cy, Math.min(width, height) * 0.44, getNoteHue(newNote)));
+                        playExpTriad(newNote);
+                        showToast(`MODULATE → ${noteNames[newNote]}`, '#fbbf24');
                     }
                     expMod.spawnTimer -= dt;
                     if (expMod.spawnTimer <= 0) { spawnExpModAsteroid(); expMod.spawnTimer = 1.6; }
+                    const modCoreHitR = getTonicRadius() + getUnifiedOrbRadius() * 0.85;
                     for (let i = expMod.asteroids.length - 1; i >= 0; i--) {
                         const a = expMod.asteroids[i];
                         a.dist -= a.speed * dt;
-                        if (a.dist <= 44) {
+                        if (a.dist <= modCoreHitR) {
+                            const { cx, cy } = expRingGeom();
+                            burstOrb(cx + Math.cos(a.ang) * a.dist, cy + Math.sin(a.ang) * a.dist, getNoteHue(a.noteIdx), 22);
                             expMod.asteroids.splice(i, 1);
                             if (!chordMatchesFifthKey(a.name, expMod.keyFifthIdx)) {
                                 combo = 0; expMod.lives--;
@@ -2899,11 +3172,14 @@
                         if (expHunter.comets.length < 3) spawnExpHunterComet();
                         expHunter.spawnTimer = Math.max(1.5, 2.7 - score * 0.0004);
                     }
-                    const { ringR } = expRingGeom();
+                    const { orbR } = expRingGeom();
+                    const hunterCoreHitR = getTonicRadius() + orbR * 0.85;
                     for (let i = expHunter.comets.length - 1; i >= 0; i--) {
                         const c = expHunter.comets[i];
                         c.dist -= c.speed * dt;
-                        if (c.dist <= ringR) {
+                        if (c.dist <= hunterCoreHitR) {
+                            const { cx, cy } = expRingGeom();
+                            burstOrb(cx + Math.cos(c.ang) * c.dist, cy + Math.sin(c.ang) * c.dist, 42, 24);
                             expHunter.comets.splice(i, 1);
                             combo = 0; expHunter.lives--;
                             playErrorBuzz(); showToast('BREACH!', '#fb7185');
@@ -2980,7 +3256,7 @@
             }
 
             if (isExpMode()) {
-                const { cx, cy, ringR } = expRingGeom();
+                const { cx, cy, ringR, orbR } = expRingGeom();
                 ctx.save();
                 ctx.beginPath(); ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
                 ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)'; ctx.lineWidth = 1.5; ctx.stroke();
@@ -3005,15 +3281,31 @@
                         const nIdx = circleOfFifthsOrder[i];
                         const isBlk = expRoute.blocked.includes(i);
                         const isCur = i === expRoute.pos;
-                        drawExpOrb(nx, ny, isCur ? 24 : 18, isBlk ? 220 : (isCur ? 170 : getNoteHue(nIdx)), isBlk ? '×' : noteNames[nIdx], isBlk ? 0.4 : 0.92);
+                        drawExpOrb(nx, ny, orbR, isBlk ? 220 : (isCur ? 170 : getNoteHue(nIdx)), isBlk ? '×' : noteNames[nIdx], isBlk ? 0.35 : 0.96, '', isCur);
                     }
                 } else if (gameMode === 'mod') {
                     const kNote = circleOfFifthsOrder[expMod.keyFifthIdx];
-                    drawExpOrb(cx, cy, 34, getNoteHue(kNote), noteNames[kNote]);
+                    const coreR = getTonicRadius();
+                    if (expMod.modTimer <= 3.0 && expMod.modTimer > 0) {
+                        const frac = expMod.modTimer / 3.0;
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, coreR + 12, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+                        ctx.strokeStyle = '#fbbf24';
+                        ctx.lineWidth = 3.5;
+                        ctx.stroke();
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.font = '800 13px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`NEXT: ${noteNames[circleOfFifthsOrder[expMod.nextKeyFifthIdx]]} (${Math.ceil(expMod.modTimer)})`, cx, cy - coreR - 20);
+                        ctx.restore();
+                    }
+                    drawExpOrb(cx, cy, coreR, getNoteHue(kNote), noteNames[kNote], 1, '', true);
                     for (const a of expMod.asteroids) {
-                        drawExpOrb(cx + Math.cos(a.ang) * a.dist, cy + Math.sin(a.ang) * a.dist, 21, getNoteHue(a.noteIdx), a.name);
+                        drawExpOrb(cx + Math.cos(a.ang) * a.dist, cy + Math.sin(a.ang) * a.dist, orbR, getNoteHue(a.noteIdx), a.name);
                     }
                 } else if (gameMode === 'hunter') {
+                    drawExpOrb(cx, cy, getTonicRadius(), 'silver', 'CORE', 1, `${expHunter.lives}♥`, true);
                     ctx.save();
                     ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
                     ctx.font = '700 11px "JetBrains Mono", monospace';
@@ -3023,10 +3315,10 @@
                     for (let i = 0; i < 12; i++) {
                         const ang = (i / 12) * Math.PI * 2 - Math.PI / 2 + expHunter.rot;
                         const nIdx = circleOfFifthsOrder[i];
-                        drawExpOrb(cx + Math.cos(ang) * ringR, cy + Math.sin(ang) * ringR, 19, getNoteHue(nIdx), noteNames[nIdx], 1, i === 0 ? '0♯/♭' : '');
+                        drawExpOrb(cx + Math.cos(ang) * ringR, cy + Math.sin(ang) * ringR, orbR, getNoteHue(nIdx), noteNames[nIdx], 1, i === 0 ? '0♯/♭' : '');
                     }
                     for (const c of expHunter.comets) {
-                        drawExpOrb(cx + Math.cos(c.ang) * c.dist, cy + Math.sin(c.ang) * c.dist, 27, 42, c.label);
+                        drawExpOrb(cx + Math.cos(c.ang) * c.dist, cy + Math.sin(c.ang) * c.dist, orbR, 42, c.label);
                     }
                     for (const l of expHunter.lasers) {
                         ctx.save(); ctx.globalAlpha = l.life; ctx.strokeStyle = l.color; ctx.lineWidth = 3;
@@ -3037,11 +3329,28 @@
                         const ang = (i / 12) * Math.PI * 2 - Math.PI / 2;
                         const nIdx = circleOfFifthsOrder[i];
                         const out = expDet.ruledOut[i];
-                        drawExpOrb(cx + Math.cos(ang) * ringR, cy + Math.sin(ang) * ringR, 19, out ? 220 : getNoteHue(nIdx), noteNames[nIdx], out ? 0.28 : 1);
+                        drawExpOrb(cx + Math.cos(ang) * ringR, cy + Math.sin(ang) * ringR, orbR, out ? 220 : getNoteHue(nIdx), noteNames[nIdx], out ? 0.28 : 1);
                     }
                 }
             } else {
                 drawTonicStar(ctx);
+                if (gameMode === 'survival' && modulationEnabled && hasStarted && !isGameOver) {
+                    const rem = nextSurvivalModTime - survivalTime;
+                    if (rem <= 3.0 && rem > 0) {
+                        const coreR = getTonicRadius();
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.arc(tonicPos.x, tonicPos.y, coreR + 14, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (rem / 3.0));
+                        ctx.strokeStyle = '#fbbf24';
+                        ctx.lineWidth = 3.5;
+                        ctx.stroke();
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.font = '800 13px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`MODULATION IN ${Math.ceil(rem)}`, tonicPos.x, tonicPos.y - coreR - 22);
+                        ctx.restore();
+                    }
+                }
             }
         }
 
@@ -3084,7 +3393,6 @@
                     if (gameMode === 'survival') {
                         if (performance.now() < nextShotAt) return;
                         nextShotAt = performance.now() + 350;
-                        if (hasStarted && !isPaused && !isGameOver) tension = Math.min(100, tension + 3);
                     }
                     if (gameMode !== 'timing') spawnOrb(noteIdx);
                 });
@@ -3195,12 +3503,12 @@
                 setPaused(false);
             });
             document.getElementById('btn-pause-restart').addEventListener('click', () => {
-                isPaused = false;
+                setPaused(false);
                 resetCurrentMode(false);
                 beginPlay();
             });
             document.getElementById('btn-pause-menu').addEventListener('click', () => {
-                isPaused = false;
+                setPaused(false);
                 resetCurrentMode(true);
             });
 
@@ -3255,10 +3563,8 @@
             document.getElementById('btn-route-reset').addEventListener('click', resetExpRoute);
             document.getElementById('btn-det-play').addEventListener('click', replayExpDetClues);
             document.getElementById('btn-det-hint').addEventListener('click', () => {
-                if (!expDet.busy && expDet.revealed < expDet.prog.length) {
-                    const c = expDet.prog[expDet.revealed];
+                if (expDet.revealed < expDet.prog.length) {
                     expDet.revealed++;
-                    playExpTriad(c.noteIdx, c.isMinor);
                     syncExpBottomBar(); updateMissionUI();
                 }
             });
@@ -3271,12 +3577,14 @@
                 if (!hasStarted || isPaused || isGameOver || !isExpMode()) return;
                 const rect = canvas.getBoundingClientRect();
                 const px = e.clientX - rect.left, py = e.clientY - rect.top;
-                const { cx, cy, ringR } = expRingGeom();
+                const { cx, cy, ringR, orbR } = expRingGeom();
+                const hitR = Math.max(30, orbR * 1.15);
 
                 if (gameMode === 'mod') {
                     for (let i = expMod.asteroids.length - 1; i >= 0; i--) {
                         const a = expMod.asteroids[i];
-                        if (Math.hypot(px - (cx + Math.cos(a.ang) * a.dist), py - (cy + Math.sin(a.ang) * a.dist)) <= 28) {
+                        if (Math.hypot(px - (cx + Math.cos(a.ang) * a.dist), py - (cy + Math.sin(a.ang) * a.dist)) <= hitR) {
+                            burstOrb(cx + Math.cos(a.ang) * a.dist, cy + Math.sin(a.ang) * a.dist, getNoteHue(a.noteIdx), 24);
                             expMod.asteroids.splice(i, 1);
                             if (!chordMatchesFifthKey(a.name, expMod.keyFifthIdx)) {
                                 combo++; maxCombo = Math.max(maxCombo, combo);
@@ -3298,12 +3606,14 @@
                 for (let i = 0; i < 12; i++) {
                     const ang = (i / 12) * Math.PI * 2 - Math.PI / 2 + rotOff;
                     const nx = cx + Math.cos(ang) * ringR, ny = cy + Math.sin(ang) * ringR;
-                    if (Math.hypot(px - nx, py - ny) <= 28) {
+                    if (Math.hypot(px - nx, py - ny) <= hitR) {
                         if (gameMode === 'hunter') {
                             const matchIdx = expHunter.comets.findIndex(c => c.ansFifthIdx === i);
                             if (matchIdx !== -1) {
                                 const c = expHunter.comets[matchIdx];
-                                expHunter.lasers.push({ x1: nx, y1: ny, x2: cx + Math.cos(c.ang) * c.dist, y2: cy + Math.sin(c.ang) * c.dist, life: 1, color: '#5eead4' });
+                                const tx = cx + Math.cos(c.ang) * c.dist, ty = cy + Math.sin(c.ang) * c.dist;
+                                expHunter.lasers.push({ x1: nx, y1: ny, x2: tx, y2: ty, life: 1, color: '#5eead4' });
+                                burstOrb(tx, ty, 42, 26);
                                 expHunter.comets.splice(matchIdx, 1);
                                 combo++; maxCombo = Math.max(maxCombo, combo);
                                 const pts = 120 + Math.min(combo * 15, 180);
@@ -3317,16 +3627,12 @@
                             updateHUD();
                         } else if (gameMode === 'detective') {
                             if (expDet.memoMode) { expDet.ruledOut[i] = !expDet.ruledOut[i]; return; }
-                            if (expDet.busy || expDet.ruledOut[i]) return;
                             if (i === expDet.secretKey) {
                                 const pts = Math.max(100, 500 - (expDet.revealed - 1) * 100);
                                 score += pts; expDet.caseNum++;
                                 playExpTriad(circleOfFifthsOrder[i]);
                                 showToast(`CASE SOLVED! +${pts}`, '#5eead4');
-                                expDet.busy = true; updateHUD();
-                                expDet.timer = setTimeout(() => {
-                                    expDet.busy = false; nextExpDetCase(); syncExpBottomBar(); updateMissionUI();
-                                }, 1300);
+                                nextExpDetCase(); syncExpBottomBar(); updateMissionUI(); updateHUD();
                             } else {
                                 expDet.lives--; expDet.ruledOut[i] = true;
                                 playErrorBuzz(); showToast('WRONG KEY!', '#fb7185');
@@ -3353,7 +3659,6 @@
                         modalPrimaryBtn.click();
                         return;
                     }
-                    if (modalOverlay.classList.contains('open')) return;
                     const uiPanel = document.getElementById('ui-panel');
                     if (!uiPanel.classList.contains('hidden') && e.key === 'Escape') {
                         uiPanel.classList.add('hidden');
