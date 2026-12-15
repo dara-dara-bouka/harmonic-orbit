@@ -850,17 +850,17 @@
         }
         #start-overlay.hidden { opacity: 0; pointer-events: none; }
         .start-card {
-            width: min(490px, 100%);
+            width: min(1080px, calc(100vw - 24px));
             max-height: 92vh;
             overflow-y: auto;
-            background: rgba(11, 14, 25, 0.93);
+            background: rgba(11, 14, 25, 0.94);
             border: 1px solid var(--hairline-strong);
             border-radius: 20px;
-            padding: 20px 22px;
+            padding: 18px 20px;
             box-shadow: 0 28px 70px rgba(0, 0, 0, 0.88);
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 11px;
         }
         .start-top-row {
             display: flex;
@@ -882,18 +882,24 @@
             color: #fff;
             letter-spacing: 0.3px;
         }
-        .start-mode-list { display: flex; flex-direction: column; gap: 7px; }
+        .start-mode-list {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 8px;
+        }
         .start-mode-card {
             text-align: left;
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid var(--hairline);
             border-radius: 12px;
-            padding: 10px 13px;
+            padding: 9px 10px;
             cursor: pointer;
             transition: all 0.18s ease;
             display: flex;
             flex-direction: column;
-            gap: 3px;
+            gap: 5px;
+            height: 100%;
+            justify-content: flex-start;
         }
         .start-mode-card:hover { background: rgba(255, 255, 255, 0.07); border-color: var(--hairline-strong); }
         .start-mode-card.selected {
@@ -903,26 +909,30 @@
         }
         .start-mode-card-head {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
-            font-size: 0.86rem;
+            gap: 5px;
+            font-size: 0.79rem;
+            line-height: 1.25;
             font-weight: 700;
             color: #fff;
         }
         .start-mode-card-tag {
-            font-size: 0.58rem;
+            font-size: 0.54rem;
             font-weight: 700;
-            letter-spacing: 1px;
-            padding: 2px 8px;
+            letter-spacing: 0.8px;
+            padding: 2px 6px;
             border-radius: 999px;
             background: rgba(255,255,255,0.08);
             color: var(--muted);
+            white-space: nowrap;
+            flex-shrink: 0;
         }
         .start-mode-card.selected .start-mode-card-tag {
             background: rgba(94, 234, 212, 0.2);
             color: var(--accent);
         }
-        .start-mode-card-desc { font-size: 0.72rem; line-height: 1.42; color: #9fa8c0; }
+        .start-mode-card-desc { font-size: 0.69rem; line-height: 1.38; color: #9fa8c0; }
 
         /* Start Screen Scale & Key Setup */
         .start-setup-box {
@@ -931,12 +941,45 @@
             border-radius: 12px;
             padding: 10px 12px;
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 8px 12px;
+            align-items: end;
         }
         .setup-field { display: flex; flex-direction: column; gap: 4px; }
-        .setup-field.full { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; padding-top: 2px; }
+        .setup-field.inline-toggle { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; }
         .setup-label { font-size: 0.62rem; color: var(--muted); letter-spacing: 0.5px; text-transform: uppercase; font-weight: 600; }
+        .chord-seg-group {
+            display: inline-flex;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--hairline);
+            border-radius: 999px;
+            padding: 2px;
+            gap: 2px;
+        }
+        .chord-seg-btn {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 4px 11px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+        .chord-seg-btn.active {
+            background: rgba(94, 234, 212, 0.2);
+            color: var(--accent);
+            box-shadow: 0 0 10px rgba(94, 234, 212, 0.14);
+        }
+        @media (max-width: 980px) {
+            .start-mode-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 560px) {
+            .start-mode-list { grid-template-columns: 1fr; }
+            .start-setup-box { grid-template-columns: 1fr; }
+        }
         .toggle-chip {
             background: rgba(255,255,255,0.06);
             color: var(--muted);
@@ -955,6 +998,11 @@
         }
 
         .start-actions { display: flex; flex-direction: column; gap: 7px; margin-top: 2px; }
+        @media (min-width: 640px) {
+            .start-actions { flex-direction: row; align-items: stretch; gap: 10px; }
+            .btn-game-start { flex: 1; }
+            .btn-start-guide { white-space: nowrap; padding: 8px 18px; }
+        }
         .btn-game-start {
             width: 100%;
             background: linear-gradient(135deg, #5eead4 0%, #38bdf8 100%);
@@ -1186,7 +1234,7 @@
             <button class="mode-btn" data-mode="mod" id="tab-mod">5. 転調サバイバル</button>
             <button class="mode-btn" data-mode="hunter" id="tab-hunter">6. 調号迎撃</button>
             <button class="mode-btn" data-mode="detective" id="tab-detective">7. 和声推理</button>
-            <button class="mode-btn" data-mode="window" id="tab-window">8. スケール・シールド</button>
+            <button class="mode-btn" data-mode="window" id="tab-window">8. スケール・キャッチャー</button>
             <button class="mode-btn" data-mode="domino" id="tab-domino">9. ドミナント・ドミノ</button>
             <button class="mode-btn" data-mode="reflector" id="tab-reflector">10. 裏コード・リフレクター</button>
         </div>
@@ -1243,6 +1291,13 @@
             <div class="control-group">
                 <label for="gravity-slider" id="lbl-gravity"><span>Gravity Speed</span><span id="grav-val-text">0.14</span></label>
                 <input type="range" id="gravity-slider" min="0.06" max="0.35" step="0.01" value="0.14">
+            </div>
+            <div class="control-group">
+                <label id="lbl-panel-chord">和音モード (Chord Type)</label>
+                <div class="chord-seg-group" id="panel-chord-seg" style="width:100%;justify-content:space-between;">
+                    <button type="button" class="chord-seg-btn active" data-chord-size="3" style="flex:1;">3和音 (Triad)</button>
+                    <button type="button" class="chord-seg-btn" data-chord-size="4" style="flex:1;">4和音 (7th)</button>
+                </div>
             </div>
             <button class="action-btn" id="btn-restart-mode">ゲーム選択に戻る</button>
             <button class="action-btn" id="btn-pause">一時停止 (Pause)</button>
@@ -1385,10 +1440,10 @@
                 </button>
                 <button class="start-mode-card" data-mode="window" id="card-window">
                     <div class="start-mode-card-head">
-                        <span id="card-title-window">8. スケール・シールド</span>
-                        <span class="start-mode-card-tag">SHIELD</span>
+                        <span id="card-title-window">8. スケール・キャッチャー</span>
+                        <span class="start-mode-card-tag">CATCHER</span>
                     </div>
-                    <div class="start-mode-card-desc" id="card-desc-window">隠れた調の7音を覆う扇形シールドを回し、飛来する音を受け止めて防衛しよう。</div>
+                    <div class="start-mode-card-desc" id="card-desc-window">隠れた調の7音を覆うキャッチャーを回し、飛来する音をすべて吸収しよう。</div>
                 </button>
                 <button class="start-mode-card" data-mode="domino" id="card-domino">
                     <div class="start-mode-card-head">
@@ -1406,19 +1461,26 @@
                 </button>
             </div>
 
-            <!-- Tonic & Scale & Modulation Setup -->
+            <!-- Tonic, Scale, Modulation & Chord Type Setup -->
             <div class="start-setup-box">
-                <div class="setup-field">
+                <div class="setup-field setup-classic-only">
                     <label class="setup-label" for="start-root-select" id="lbl-start-root">主音 (TONIC)</label>
                     <select id="start-root-select"></select>
                 </div>
-                <div class="setup-field">
+                <div class="setup-field setup-classic-only">
                     <label class="setup-label" for="start-scale-select" id="lbl-start-scale">スケール (SCALE)</label>
                     <select id="start-scale-select"></select>
                 </div>
-                <div class="setup-field full">
-                    <span class="setup-label" id="lbl-start-mod">転調ギミック (進行中に主音・スケール変化)</span>
+                <div class="setup-field inline-toggle setup-classic-only">
+                    <span class="setup-label" id="lbl-start-mod">転調ギミック</span>
                     <button type="button" class="toggle-chip on" id="btn-modulation-toggle">ON</button>
+                </div>
+                <div class="setup-field inline-toggle">
+                    <span class="setup-label" id="lbl-start-chord">和音モード</span>
+                    <div class="chord-seg-group" id="start-chord-seg">
+                        <button type="button" class="chord-seg-btn active" data-chord-size="3">3和音</button>
+                        <button type="button" class="chord-seg-btn" data-chord-size="4">4和音 (7th)</button>
+                    </div>
                 </div>
             </div>
 
@@ -1489,7 +1551,7 @@
                     mod: '5. 転調サバイバル',
                     hunter: '6. 調号迎撃',
                     detective: '7. 和声推理',
-                    window: '8. スケール・シールド',
+                    window: '8. スケール・キャッチャー',
                     domino: '9. ドミナント・ドミノ',
                     reflector: '10. 裏コード・リフレクター'
                 },
@@ -1498,7 +1560,9 @@
                 startGuideBtn: '詳しい遊び方を見る (JP / EN)',
                 lblStartRoot: '主音 (TONIC)',
                 lblStartScale: 'スケール (SCALE)',
-                lblStartMod: '転調ギミック (プレイ中に主音・スケールが変化)',
+                lblStartMod: '転調ギミック',
+                lblStartChord: '和音モード (3/4和音)',
+                lblPanelChord: '和音モード (Chord Type)',
                 randomTonic: 'ランダム (Random)',
                 startModes: {
                     puzzle: { title: '1. コードパズル', desc: '左下の五度圏パレットから音を発射し、目標コードの構成音をすべて同時に軌道へ揃えよう。' },
@@ -1508,7 +1572,7 @@
                     mod: { title: '5. 転調サバイバル', desc: '次々と転調する恒星（調）に合わせ、現在の調に含まれないノンダイアトニック和音だけをタッチで除外。' },
                     hunter: { title: '6. 調号迎撃', desc: 'C(0♯/♭)を基準に♯は時計回り・♭は反時計回りに数えて、飛来する指令彗星を回転惑星から迎撃。' },
                     detective: { title: '7. 和声推理', desc: '4つの和音進行の響きを聴き分け、必要に応じてコード表示ヒントと除外メモを使いながら真の主星を推理。' },
-                    window: { title: '8. スケール・シールド', desc: '隠れた調の7音を覆う扇形シールドを回し、飛来する音を受け止めて防衛しよう。' },
+                    window: { title: '8. スケール・キャッチャー', desc: '隠れた調の7音を覆うキャッチャーを回し、飛来する音をすべて吸収しよう。' },
                     domino: { title: '9. ドミナント・ドミノ', desc: '5×5盤面で強進行（反時計回り）をつなぎ、主和音でフィニッシュして連鎖消去。' },
                     reflector: { title: '10. 裏コード・リフレクター', desc: '飛来するX7を通常解決と裏解決（真向かい）で打ち返し、交互コンボで倍率を上げよう。' }
                 },
@@ -1563,12 +1627,12 @@
                         <div>「進行を聴く」で4つの和音進行をすべて聴き直し、耳と除外メモを頼りに真の主星を特定します。ヒントボタンでウィンドウ内のコード名表示を増やせます。</div>
                     </div>
                     <div class="guide-section">
-                        <div class="guide-section-title">8. スケール・シールド <span class="guide-tag">SHIELD</span></div>
-                        <div>隠れた調の連続7音を覆う扇形シールドを <code>← / →</code>（または画面の左右タップ）で回します（回転するとコンボ-1）。5音ごとに調が変化し、捕獲時はその調のダイアトニック和音が鳴ります。</div>
+                        <div class="guide-section-title">8. スケール・キャッチャー <span class="guide-tag">CATCHER</span></div>
+                        <div>隠れた調の連続7音を覆うキャッチャーを <code>← / →</code>（または画面の左右タップ）で回して音を吸収します（回転するとコンボ-1）。5音ごとに調が変化し、吸収時はその調のダイアトニック和音が鳴ります。</div>
                     </div>
                     <div class="guide-section">
                         <div class="guide-section-title">9. ドミナント・ドミノ <span class="guide-tag">DOMINO</span></div>
-                        <div>5×5盤面で隣接マスをなぞり、五度圏の反時計回り（例: E7→A7→D7→G7→C）につないで主和音で終えると消去。制限時間80秒。</div>
+                        <div>5×5盤面で隣接マスをなぞり、五度圏の反時計回り（例: E7→A7→D7→G7→C）につないで主和音で終えるか、同じ音（ルート）を3つ以上つなぐと消去。制限時間65秒。</div>
                     </div>
                     <div class="guide-section">
                         <div class="guide-section-title">10. 裏コード・リフレクター <span class="guide-tag">TRITONE</span></div>
@@ -1585,7 +1649,7 @@
                     mod: '5. Modulation',
                     hunter: '6. Key Hunter',
                     detective: '7. Harmonic Detective',
-                    window: '8. Scale Shield',
+                    window: '8. Scale Catcher',
                     domino: '9. Dominant Domino',
                     reflector: '10. Tritone Reflector'
                 },
@@ -1594,7 +1658,9 @@
                 startGuideBtn: 'How to Play (JP / EN)',
                 lblStartRoot: 'Tonic Center',
                 lblStartScale: 'Scale / Mode',
-                lblStartMod: 'Modulation Gimmick (Dynamic Key/Scale Shifts)',
+                lblStartMod: 'Modulation Gimmick',
+                lblStartChord: 'Chord Voicing (3/4-Note)',
+                lblPanelChord: 'Chord Voicing',
                 randomTonic: 'Random Key',
                 startModes: {
                     puzzle: { title: '1. Chord Puzzle', desc: 'Launch notes from the Circle of Fifths pad so all target chord tones orbit simultaneously.' },
@@ -1604,7 +1670,7 @@
                     mod: { title: '5. Modulation', desc: 'As the central key modulates, tap ONLY non-diatonic asteroid chords to purge them.' },
                     hunter: { title: '6. Key Hunter', desc: 'Count from C(0♯/♭)—♯ clockwise, ♭ counter-clockwise—to intercept incoming signal comets.' },
                     detective: { title: '7. Harmonic Detective', desc: 'Hear all 4 chords from the start, use elimination memos and optional chord-name hints to deduce the true Major Key.' },
-                    window: { title: '8. Scale Shield', desc: 'Rotate the 7-note sector shield to catch notes from the hidden key before they breach.' },
+                    window: { title: '8. Scale Catcher', desc: 'Rotate the 7-note harmonic catcher to absorb incoming notes from the hidden key.' },
                     domino: { title: '9. Dominant Domino', desc: 'Trace counter-clockwise dominant chains on a 5×5 board and finish on the Tonic.' },
                     reflector: { title: '10. Tritone Reflector', desc: 'Deflect X7 chords via normal (-1) or tritone (+5) resolution; alternate for up to ×5.0!' }
                 },
@@ -1659,12 +1725,12 @@
                         <div>Replay clues by ear, mark off ruled-out keys in Memo mode, and tap the true Major Key planet.</div>
                     </div>
                     <div class="guide-section">
-                        <div class="guide-section-title">8. Scale Shield <span class="guide-tag">SHIELD</span></div>
-                        <div>Rotate the 7-note sector shield with <code>← / →</code> or left/right taps (-1 combo per move). Hidden key shifts every 5 catches; caught notes play diatonic triads.</div>
+                        <div class="guide-section-title">8. Scale Catcher <span class="guide-tag">CATCHER</span></div>
+                        <div>Rotate the 7-note catcher with <code>← / →</code> or left/right taps (-1 combo per move) to absorb incoming notes. Hidden key shifts every 5 catches and plays diatonic triads.</div>
                     </div>
                     <div class="guide-section">
                         <div class="guide-section-title">9. Dominant Domino <span class="guide-tag">DOMINO</span></div>
-                        <div>Trace adjacent 5×5 tiles counter-clockwise around the Circle of Fifths (e.g. E7→A7→D7→G7→C) and end on the Tonic within 80s.</div>
+                        <div>Trace adjacent 5×5 tiles counter-clockwise around the Circle of Fifths (e.g. E7→A7→D7→G7→C) ending on the Tonic, or link 3+ same-root tiles within 65s.</div>
                     </div>
                     <div class="guide-section">
                         <div class="guide-section-title">10. Tritone Reflector <span class="guide-tag">TRITONE</span></div>
@@ -1725,6 +1791,7 @@
         let startRootChoice = 'random'; // 'random' | '0'..'11'
         let startScaleChoice = 'Ionian (Major)';
         let modulationEnabled = true;
+        let chordSize = 3; // 3 = 3和音 (Triad), 4 = 4和音 (7th)
 
         let globalGravityMult = 0.14;
         let isPaused = false;
@@ -2181,7 +2248,13 @@
             const maxTier = puzzleChordsCleared >= 6 ? 3 : (puzzleChordsCleared >= 2 ? 2 : 1);
             const borrow = puzzleChordsCleared >= 6 && Math.random() < 0.25;
             const pool = [];
-            for (const c of chordCatalog.filter(c => c.tier <= maxTier)) {
+            const catalogMatches = chordCatalog.filter(c => {
+                if (chordSize === 4) {
+                    return c.intervals.length === 4 && (puzzleChordsCleared >= 4 ? c.tier <= 3 : c.tier <= 2);
+                }
+                return c.intervals.length === 3 && c.tier <= maxTier;
+            });
+            for (const c of catalogMatches) {
                 for (let r = 0; r < 12; r++) {
                     const notes = c.intervals.map(iv => (r + iv) % 12);
                     const diatonic = notes.every(n => inScale(n));
@@ -2264,17 +2337,22 @@
             const shot = activeNotes[activeNotes.length - 1];
             if (!shot || shot.isEnemy) return; // 敵だけでは浄化しない
             const present = new Set(activeNotes.map(o => o.noteIndex));
+            const shapes = chordSize === 4
+                ? [[0, 4, 7, 11], [0, 3, 7, 10], [0, 4, 7, 10], [0, 3, 6, 10]]
+                : [[0, 4, 7], [0, 3, 7]];
             for (let r = 0; r < 12; r++) {
-                for (const shape of [[0, 4, 7], [0, 3, 7]]) {
-                    const triad = shape.map(iv => (r + iv) % 12);
-                    if (triad.includes(shot.noteIndex) && triad.every(n => present.has(n))) {
+                for (const shape of shapes) {
+                    const chordNotes = shape.map(iv => (r + iv) % 12);
+                    if (chordNotes.includes(shot.noteIndex) && chordNotes.every(n => present.has(n))) {
                         survivalPurified += 1;
                         combo += 1;
                         maxCombo = Math.max(maxCombo, combo);
-                        score += 400 * combo;
-                        tension = Math.max(0, tension - 28);
-                        playSuccessChord(triad);
-                        showToast('TRIAD PURIFY! -28%', '#5eead4');
+                        const pts = (chordSize === 4 ? 550 : 400) * combo;
+                        const drop = chordSize === 4 ? 34 : 28;
+                        score += pts;
+                        tension = Math.max(0, tension - drop);
+                        playSuccessChord(chordNotes);
+                        showToast(`${chordSize === 4 ? '7TH' : 'TRIAD'} PURIFY! -${drop}%`, '#5eead4');
                         activeNotes.forEach(o => burstOrb(o.x, o.y, o.hue, 18));
                         activeNotes = [];
                         updateHUD();
@@ -2372,28 +2450,56 @@
             const ringR = Math.max(orbR * 4.1, Math.min(maxRingW, height * 0.25, 215));
             return { cx, cy, ringR, orbR };
         }
+        const chordIntervalsMap = {
+            maj: [0, 4, 7],
+            min: [0, 3, 7],
+            dim: [0, 3, 6],
+            sus4: [0, 5, 7],
+            '7': [0, 4, 7, 10],
+            maj7: [0, 4, 7, 11],
+            m7: [0, 3, 7, 10],
+            m7b5: [0, 3, 6, 10],
+            dim7: [0, 3, 6, 9]
+        };
         function playTriad(noteIdx, quality = 'maj', delay = 0) {
             if (isMuted || !audioCtx) return;
-            const ivs = quality === 'min' ? [0, 3, 7] : (quality === 'dim' ? [0, 3, 6] : (quality === '7' ? [0, 4, 7, 10] : [0, 4, 7]));
-            ivs.forEach((iv, i) => playTone(noteFrequencies[(noteIdx + iv) % 12], 'sine', 0.45, i === 0 ? 0.11 : 0.075, delay));
+            const ivs = chordIntervalsMap[quality] || [0, 4, 7];
+            ivs.forEach((iv, i) => playTone(noteFrequencies[(noteIdx + iv) % 12], 'sine', 0.45, i === 0 ? 0.11 : 0.072, delay));
         }
         function getDiatonicFifths(kFifthIdx) {
+            const iIdx = circleOfFifthsOrder[kFifthIdx];
+            const iiIdx = circleOfFifthsOrder[(kFifthIdx + 2) % 12];
+            const iiiIdx = circleOfFifthsOrder[(kFifthIdx + 4) % 12];
+            const ivIdx = circleOfFifthsOrder[(kFifthIdx + 11) % 12];
+            const vIdx = circleOfFifthsOrder[(kFifthIdx + 1) % 12];
+            const viIdx = circleOfFifthsOrder[(kFifthIdx + 3) % 12];
+            if (chordSize === 4) {
+                return [
+                    { name: noteNames[iIdx] + "maj7", noteIdx: iIdx, isMinor: false, quality: 'maj7' },
+                    { name: noteNames[iiIdx] + "m7", noteIdx: iiIdx, isMinor: true, quality: 'm7' },
+                    { name: noteNames[iiiIdx] + "m7", noteIdx: iiiIdx, isMinor: true, quality: 'm7' },
+                    { name: noteNames[ivIdx] + "maj7", noteIdx: ivIdx, isMinor: false, quality: 'maj7' },
+                    { name: noteNames[vIdx] + "7", noteIdx: vIdx, isMinor: false, quality: '7' },
+                    { name: noteNames[viIdx] + "m7", noteIdx: viIdx, isMinor: true, quality: 'm7' }
+                ];
+            }
             return [
-                { name: noteNames[circleOfFifthsOrder[kFifthIdx]], noteIdx: circleOfFifthsOrder[kFifthIdx], isMinor: false },
-                { name: noteNames[circleOfFifthsOrder[(kFifthIdx + 2) % 12]] + "m", noteIdx: circleOfFifthsOrder[(kFifthIdx + 2) % 12], isMinor: true },
-                { name: noteNames[circleOfFifthsOrder[(kFifthIdx + 4) % 12]] + "m", noteIdx: circleOfFifthsOrder[(kFifthIdx + 4) % 12], isMinor: true },
-                { name: noteNames[circleOfFifthsOrder[(kFifthIdx + 11) % 12]], noteIdx: circleOfFifthsOrder[(kFifthIdx + 11) % 12], isMinor: false },
-                { name: noteNames[circleOfFifthsOrder[(kFifthIdx + 1) % 12]], noteIdx: circleOfFifthsOrder[(kFifthIdx + 1) % 12], isMinor: false },
-                { name: noteNames[circleOfFifthsOrder[(kFifthIdx + 3) % 12]] + "m", noteIdx: circleOfFifthsOrder[(kFifthIdx + 3) % 12], isMinor: true }
+                { name: noteNames[iIdx], noteIdx: iIdx, isMinor: false, quality: 'maj' },
+                { name: noteNames[iiIdx] + "m", noteIdx: iiIdx, isMinor: true, quality: 'min' },
+                { name: noteNames[iiiIdx] + "m", noteIdx: iiiIdx, isMinor: true, quality: 'min' },
+                { name: noteNames[ivIdx], noteIdx: ivIdx, isMinor: false, quality: 'maj' },
+                { name: noteNames[vIdx], noteIdx: vIdx, isMinor: false, quality: 'maj' },
+                { name: noteNames[viIdx] + "m", noteIdx: viIdx, isMinor: true, quality: 'min' }
             ];
         }
         function chordMatchesFifthKey(chordName, kFifthIdx) {
             return getDiatonicFifths(kFifthIdx).some(c => c.name === chordName);
         }
-        function playExpTriad(noteIdx, isMinor = false, delay = 0) {
-            if (isMuted || !audioCtx) return;
-            const ivs = isMinor ? [0, 3, 7] : [0, 4, 7];
-            ivs.forEach((iv, i) => playTone(noteFrequencies[(noteIdx + iv) % 12], 'sine', 0.45, i === 0 ? 0.12 : 0.08, delay));
+        function playExpTriad(noteIdx, isMinorOrQuality = false, delay = 0) {
+            const quality = typeof isMinorOrQuality === 'string'
+                ? isMinorOrQuality
+                : (isMinorOrQuality ? 'min' : 'maj');
+            playTriad(noteIdx, quality, delay);
         }
 
         function drawExpOrb(x, y, r, hue, label, alpha = 1, badge = "", isActivePlayer = false) {
@@ -2613,19 +2719,108 @@
         function makeRandomDominoCell(r, c) {
             return {
                 r, c,
-                fifthIdx: (dominoClusterBase + Math.floor(Math.random() * 6)) % 12,
-                isTonic: Math.random() < 0.28
+                fifthIdx: (dominoClusterBase + Math.floor(Math.random() * 9)) % 12,
+                isTonic: Math.random() < 0.22
             };
+        }
+        function countDominoClearPoints(board) {
+            let count = 0;
+            const visited = Array.from({ length: 5 }, () => Array(5).fill(false));
+            // Count disjoint dominant-chain starting cells (len >= 2)
+            function canReachTonic(r, c, len, seen) {
+                if (board[r][c].isTonic) return len >= 2;
+                if (len >= 5) return false;
+                const want = (board[r][c].fifthIdx + 11) % 12;
+                for (const [nr, nc] of dominoNeighbors(r, c)) {
+                    if (!seen[nr][nc] && board[nr][nc].fifthIdx === want) {
+                        seen[nr][nc] = true;
+                        if (canReachTonic(nr, nc, len + 1, seen)) { seen[nr][nc] = false; return true; }
+                        seen[nr][nc] = false;
+                    }
+                }
+                return false;
+            }
+            for (let r = 0; r < 5; r++) {
+                for (let c = 0; c < 5; c++) {
+                    if (!board[r][c].isTonic) {
+                        visited[r][c] = true;
+                        if (canReachTonic(r, c, 1, visited)) count++;
+                        visited[r][c] = false;
+                    }
+                }
+            }
+            // Also count 3+ same-root connected components
+            const compSeen = Array.from({ length: 5 }, () => Array(5).fill(false));
+            for (let r = 0; r < 5; r++) {
+                for (let c = 0; c < 5; c++) {
+                    if (compSeen[r][c]) continue;
+                    const f = board[r][c].fifthIdx;
+                    const q = [[r, c]];
+                    compSeen[r][c] = true;
+                    let size = 0;
+                    while (q.length) {
+                        const [cr, cc] = q.pop();
+                        size++;
+                        for (const [nr, nc] of dominoNeighbors(cr, cc)) {
+                            if (!compSeen[nr][nc] && board[nr][nc].fifthIdx === f) {
+                                compSeen[nr][nc] = true;
+                                q.push([nr, nc]);
+                            }
+                        }
+                    }
+                    if (size >= 3) count++;
+                }
+            }
+            return count;
+        }
+        function seedDisjointDominoChains(board, targetCount = 4) {
+            const reserved = Array.from({ length: 5 }, () => Array(5).fill(false));
+            let carved = 0;
+            for (let attempt = 0; attempt < 120 && carved < targetCount; attempt++) {
+                const sr = Math.floor(Math.random() * 5), sc = Math.floor(Math.random() * 5);
+                if (reserved[sr][sc]) continue;
+                const makeUnison = carved === 2; // include 1 unison 3-cluster + 3 dominant chains
+                const targetLen = makeUnison ? 3 : (3 + (carved % 2));
+                const path = [[sr, sc]];
+                const localUsed = new Set([`${sr},${sc}`]);
+                while (path.length < targetLen) {
+                    const [cr, cc] = path[path.length - 1];
+                    const nbs = dominoNeighbors(cr, cc).filter(([nr, nc]) => !reserved[nr][nc] && !localUsed.has(`${nr},${nc}`));
+                    if (!nbs.length) break;
+                    const pick = nbs[Math.floor(Math.random() * nbs.length)];
+                    path.push(pick);
+                    localUsed.add(`${pick[0]},${pick[1]}`);
+                }
+                if (path.length >= 3) {
+                    const baseFifth = (dominoClusterBase + Math.floor(Math.random() * 7)) % 12;
+                    for (let i = 0; i < path.length; i++) {
+                        const [pr, pc] = path[i];
+                        reserved[pr][pc] = true;
+                        if (makeUnison) {
+                            board[pr][pc] = { r: pr, c: pc, fifthIdx: baseFifth, isTonic: false };
+                        } else {
+                            const stepsBack = path.length - 1 - i;
+                            board[pr][pc] = {
+                                r: pr, c: pc,
+                                fifthIdx: (baseFifth + stepsBack) % 12,
+                                isTonic: i === path.length - 1
+                            };
+                        }
+                    }
+                    carved++;
+                }
+            }
         }
         function initDominoGame() {
             dominoClusterBase = Math.floor(Math.random() * 12);
-            stDomino.timeLeft = 80;
+            stDomino.timeLeft = 65;
             stDomino.chain = [];
             stDomino.dragging = false;
             stDomino.clearedChains = 0;
             stDomino.board = Array.from({ length: 5 }, (_, r) =>
                 Array.from({ length: 5 }, (_, c) => makeRandomDominoCell(r, c))
             );
+            seedDisjointDominoChains(stDomino.board, 4);
             if (!hasValidDominoChain(stDomino.board)) injectValidDominoChain(stDomino.board);
         }
         function dominoGridGeom() {
@@ -2693,14 +2888,14 @@
                     }
                 }
             }
-            if (!hasValidDominoChain(stDomino.board)) {
-                if (!injectChainInNewCells(stDomino.board, newMask) || !hasValidDominoChain(stDomino.board)) {
-                    // Explicit full-board shuffle when no solvable chain exists
+            if (!hasValidDominoChain(stDomino.board) || countDominoClearPoints(stDomino.board) < 2) {
+                if (!injectChainInNewCells(stDomino.board, newMask) || countDominoClearPoints(stDomino.board) < 2) {
                     stDomino.board = Array.from({ length: 5 }, (_, r) =>
                         Array.from({ length: 5 }, (_, c) => makeRandomDominoCell(r, c))
                     );
+                    seedDisjointDominoChains(stDomino.board, 4);
                     if (!hasValidDominoChain(stDomino.board)) injectValidDominoChain(stDomino.board);
-                    showToast(currentLang === 'ja' ? '手詰まり！盤面シャッフル' : 'NO MOVES — SHUFFLE!', '#fbbf24');
+                    showToast(currentLang === 'ja' ? '盤面シャッフル！' : 'BOARD SHUFFLED!', '#fbbf24');
                 }
             }
         }
@@ -2758,14 +2953,7 @@
             bridgesCleared: 0
         };
         function getMajorKeyTriads(kFifth) {
-            return [
-                { name: noteNames[circleOfFifthsOrder[kFifth]], noteIdx: circleOfFifthsOrder[kFifth], quality: 'maj' },
-                { name: noteNames[circleOfFifthsOrder[(kFifth + 2) % 12]] + 'm', noteIdx: circleOfFifthsOrder[(kFifth + 2) % 12], quality: 'min' },
-                { name: noteNames[circleOfFifthsOrder[(kFifth + 4) % 12]] + 'm', noteIdx: circleOfFifthsOrder[(kFifth + 4) % 12], quality: 'min' },
-                { name: noteNames[circleOfFifthsOrder[(kFifth + 11) % 12]], noteIdx: circleOfFifthsOrder[(kFifth + 11) % 12], quality: 'maj' },
-                { name: noteNames[circleOfFifthsOrder[(kFifth + 1) % 12]], noteIdx: circleOfFifthsOrder[(kFifth + 1) % 12], quality: 'maj' },
-                { name: noteNames[circleOfFifthsOrder[(kFifth + 3) % 12]] + 'm', noteIdx: circleOfFifthsOrder[(kFifth + 3) % 12], quality: 'min' }
-            ];
+            return getDiatonicFifths(kFifth);
         }
         function circleDist(a, b) {
             const d = (b - a + 12) % 12;
@@ -2796,11 +2984,13 @@
             const sharedNames = new Set(shared.map(c => c.name));
             const d = circleDist(fromKey, toKey);
 
-            // Distance 1: 1 valid + 3 distractors (4 choices)
-            // Distance 2: both 2 valid + 3 distractors (5 choices)
-            const validPicks = d === 2
+            // 3-note: dist 1 = 1 valid + 3 distractors (4), dist 2 = 2 valid + 3 distractors (5)
+            // 4-note: dist 1 = 1 of 3 valid + 3 distractors (4), dist 2 = exact 1 valid + 4 distractors (5)
+            const required = (d === 2 && shared.length >= 2) ? 2 : 1;
+            const validPicks = required === 2
                 ? shared.map(c => ({ ...c, isValid: true }))
                 : [{ ...shared[Math.floor(Math.random() * shared.length)], isValid: true }];
+            const targetDistractors = (d === 2 && required === 1) ? 4 : 3;
 
             const pool = [];
             for (let k = 0; k < 12; k++) {
@@ -2816,9 +3006,9 @@
                     distractors.push({ ...c, isValid: false });
                     usedNames.add(c.name);
                 }
-                if (distractors.length >= 3) break;
+                if (distractors.length >= targetDistractors) break;
             }
-            while (distractors.length < 3 && pool.length) {
+            while (distractors.length < targetDistractors && pool.length) {
                 const c = pool[Math.floor(Math.random() * pool.length)];
                 if (!usedNames.has(c.name)) {
                     distractors.push({ ...c, isValid: false });
@@ -2826,7 +3016,7 @@
                 }
             }
             const choices = [...validPicks, ...distractors].sort(() => Math.random() - 0.5);
-            stBridge.choiceCache[key] = { choices, foundNames: new Set(), required: d === 2 ? 2 : 1 };
+            stBridge.choiceCache[key] = { choices, foundNames: new Set(), required, sharedCount: shared.length };
             return stBridge.choiceCache[key];
         }
         function buildPivotChoices(fromKey, toKey) {
@@ -2946,12 +3136,28 @@
             let c;
             if (isDiat) c = diat[Math.floor(Math.random() * diat.length)];
             else {
-                const rNote = circleOfFifthsOrder[(expMod.keyFifthIdx + 5 + Math.floor(Math.random() * 5)) % 12];
-                const isM = Math.random() < 0.4;
-                c = { name: noteNames[rNote] + (isM ? "m" : ""), noteIdx: rNote, isMinor: isM };
+                for (let tries = 0; tries < 20; tries++) {
+                    const rNote = circleOfFifthsOrder[(expMod.keyFifthIdx + 4 + Math.floor(Math.random() * 7)) % 12];
+                    if (chordSize === 4) {
+                        const qList = ['maj7', 'm7', '7'];
+                        const q = qList[Math.floor(Math.random() * qList.length)];
+                        const cand = { name: noteNames[rNote] + q, noteIdx: rNote, isMinor: q === 'm7', quality: q };
+                        if (!chordMatchesFifthKey(cand.name, expMod.keyFifthIdx)) { c = cand; break; }
+                    } else {
+                        const isM = Math.random() < 0.45;
+                        const cand = { name: noteNames[rNote] + (isM ? "m" : ""), noteIdx: rNote, isMinor: isM, quality: isM ? 'min' : 'maj' };
+                        if (!chordMatchesFifthKey(cand.name, expMod.keyFifthIdx)) { c = cand; break; }
+                    }
+                }
+                if (!c) {
+                    const rNote = circleOfFifthsOrder[(expMod.keyFifthIdx + 6) % 12];
+                    c = chordSize === 4
+                        ? { name: noteNames[rNote] + "7", noteIdx: rNote, isMinor: false, quality: '7' }
+                        : { name: noteNames[rNote], noteIdx: rNote, isMinor: false, quality: 'maj' };
+                }
             }
             expMod.asteroids.push({
-                name: c.name, noteIdx: c.noteIdx, isMinor: c.isMinor,
+                name: c.name, noteIdx: c.noteIdx, isMinor: c.isMinor, quality: c.quality || (c.isMinor ? 'min' : 'maj'),
                 ang: (-0.18 + Math.random() * 1.36) * Math.PI,
                 dist: Math.min(width * 0.45, height * 0.39),
                 speed: 34 + Math.min(score * 0.02, 38)
@@ -3005,7 +3211,7 @@
             const stepSec = 0.46;
             for (let i = 0; i < expDet.prog.length; i++) {
                 const c = expDet.prog[i];
-                playExpTriad(c.noteIdx, c.isMinor, i * stepSec);
+                playExpTriad(c.noteIdx, c.quality || c.isMinor, i * stepSec);
                 detPlayTimers.push(setTimeout(() => {
                     const chips = document.querySelectorAll('#det-chord-track .det-chord-chip');
                     chips.forEach((el, idx) => el.classList.toggle('playing', idx === i));
@@ -3059,8 +3265,8 @@
 
             if (gameMode === 'window') {
                 expBarLabel.textContent = currentLang === 'ja'
-                    ? '← / → キー または 左右ボタン・画面左右タップでシールドを1目盛り回転（コンボ -1）'
-                    : '← / → keys, buttons, or tap left/right side to rotate shield (-1 combo)';
+                    ? '← / → キー または 左右ボタン・画面左右タップでキャッチャーを1目盛り回転（コンボ -1）'
+                    : '← / → keys, buttons, or tap left/right side to rotate catcher (-1 combo)';
                 const bL = document.createElement('button');
                 bL.className = 'exp-pill-btn';
                 bL.textContent = currentLang === 'ja' ? '◀ 反時計回り (-1)' : '◀ Rotate CCW (-1)';
@@ -3081,13 +3287,23 @@
                     const toName = noteNames[circleOfFifthsOrder[stBridge.selectedIsland]];
                     const d = circleDist(stBridge.currentKey, stBridge.selectedIsland);
                     const entry = getOrBuildPivotEntry(stBridge.currentKey, stBridge.selectedIsland);
-                    expBarLabel.textContent = currentLang === 'ja'
-                        ? (d === 2
-                            ? `${fromName} ⇄ ${toName}（距離2・共通和音2つを両方選択 ${entry.foundNames.size}/2）`
-                            : `${fromName} ⇄ ${toName}（距離1・共通和音4個中1つを選択）`)
-                        : (d === 2
-                            ? `${fromName} ⇄ ${toName} (Dist 2: find BOTH shared triads ${entry.foundNames.size}/2)`
-                            : `${fromName} ⇄ ${toName} (Dist 1: pick 1 of 4 shared triads)`);
+                    if (chordSize === 4) {
+                        expBarLabel.textContent = currentLang === 'ja'
+                            ? (d === 2
+                                ? `${fromName} ⇄ ${toName}（距離2・唯一の共通4和音1つを選択）`
+                                : `${fromName} ⇄ ${toName}（距離1・共通4和音${entry.sharedCount}個中1つを選択）`)
+                            : (d === 2
+                                ? `${fromName} ⇄ ${toName} (Dist 2: find the 1 shared 7th chord)`
+                                : `${fromName} ⇄ ${toName} (Dist 1: pick 1 of ${entry.sharedCount} shared 7th chords)`);
+                    } else {
+                        expBarLabel.textContent = currentLang === 'ja'
+                            ? (d === 2
+                                ? `${fromName} ⇄ ${toName}（距離2・共通和音2つを両方選択 ${entry.foundNames.size}/2）`
+                                : `${fromName} ⇄ ${toName}（距離1・共通和音4個中1つを選択）`)
+                            : (d === 2
+                                ? `${fromName} ⇄ ${toName} (Dist 2: find BOTH shared triads ${entry.foundNames.size}/2)`
+                                : `${fromName} ⇄ ${toName} (Dist 1: pick 1 of 4 shared triads)`);
+                    }
                     stBridge.choices.forEach(c => {
                         const found = entry.foundNames.has(c.name);
                         const btn = document.createElement('button');
@@ -3108,6 +3324,7 @@
             document.getElementById('lbl-start-root').textContent = t.lblStartRoot;
             document.getElementById('lbl-start-scale').textContent = t.lblStartScale;
             document.getElementById('lbl-start-mod').textContent = t.lblStartMod;
+            document.getElementById('lbl-start-chord').textContent = t.lblStartChord;
 
             const startRootSelect = document.getElementById('start-root-select');
             if (startRootSelect.options.length > 0) {
@@ -3122,8 +3339,10 @@
                 if (descEl && t.startModes[m]) descEl.textContent = t.startModes[m].desc + (getBest(m) ? `（BEST ${getBest(m).toLocaleString()}）` : '');
                 if (cardEl) cardEl.classList.toggle('selected', gameMode === m);
             });
-            const setupBox = document.querySelector('.start-setup-box');
-            if (setupBox) setupBox.style.display = isExpMode() ? 'none' : 'grid';
+            document.querySelectorAll('.setup-classic-only').forEach(el => {
+                el.style.display = isExpMode() ? 'none' : 'flex';
+            });
+            syncChordSizeUI();
         }
 
         function applyLanguage(lang) {
@@ -3149,6 +3368,8 @@
             document.getElementById('lbl-root').textContent = t.lblRoot;
             document.getElementById('lbl-mode').textContent = t.lblMode;
             document.getElementById('lbl-gravity').firstElementChild.textContent = t.lblGravity;
+            document.getElementById('lbl-panel-chord').textContent = t.lblPanelChord;
+            syncChordSizeUI();
             document.getElementById('btn-restart-mode').textContent = t.restartBtn;
             document.getElementById('btn-pause').textContent = isPaused ? t.resume : t.pause;
             document.getElementById('top-pause-label').textContent = isPaused ? (lang === 'ja' ? '再開' : 'Resume') : (lang === 'ja' ? '一時停止' : 'Pause');
@@ -3181,6 +3402,40 @@
             updateHUD();
         }
 
+        function syncChordSizeUI() {
+            document.querySelectorAll('.chord-seg-btn').forEach(btn => {
+                const sz = parseInt(btn.dataset.chordSize, 10);
+                btn.classList.toggle('active', sz === chordSize);
+                if (btn.closest('#start-chord-seg')) {
+                    btn.textContent = sz === 3
+                        ? (currentLang === 'ja' ? '3和音' : 'Triad (3)')
+                        : (currentLang === 'ja' ? '4和音 (7th)' : '7th (4)');
+                } else {
+                    btn.textContent = sz === 3
+                        ? (currentLang === 'ja' ? '3和音 (Triad)' : 'Triad (3-Note)')
+                        : (currentLang === 'ja' ? '4和音 (7th)' : '7th (4-Note)');
+                }
+            });
+        }
+        function setChordSize(nextSize) {
+            const normalized = nextSize === 4 ? 4 : 3;
+            if (chordSize === normalized) { syncChordSizeUI(); return; }
+            chordSize = normalized;
+            syncChordSizeUI();
+            if (!hasStarted) {
+                resetCurrentMode(true);
+            } else {
+                if (gameMode === 'puzzle') { activeNotes = []; pickNextTargetChord(); }
+                else if (gameMode === 'bridge') { initBridgeStage(false); syncExpBottomBar(); }
+                else if (gameMode === 'detective') { nextExpDetCase(); syncExpBottomBar(); }
+                else if (gameMode === 'mod') { expMod.asteroids = []; spawnExpModAsteroid(); }
+                updateMissionUI();
+                updateHUD();
+                showToast(chordSize === 4
+                    ? (currentLang === 'ja' ? '4和音 (7th) モード' : '7TH CHORD MODE')
+                    : (currentLang === 'ja' ? '3和音 (Triad) モード' : 'TRIAD MODE'), '#5eead4');
+            }
+        }
         function switchGameMode(mode, showStandby = true) {
             gameMode = mode;
             document.querySelectorAll('.mode-btn').forEach(btn => {
@@ -3431,7 +3686,7 @@
                         </div>
                         <div class="tension-bar-bg"><div id="tension-fill" style="width:${Math.round(tension)}%"></div></div>
                     </div>
-                    <div class="mission-hint" style="${(modulationEnabled && (nextSurvivalModTime - survivalTime) <= 3.2) ? 'color:#fbbf24;font-weight:700;' : ''}">${(modulationEnabled && (nextSurvivalModTime - survivalTime) <= 3.2) ? (currentLang === 'ja' ? `⚡ まもなく転調！ ${Math.max(1, Math.ceil(nextSurvivalModTime - survivalTime))}...` : `⚡ MODULATING IN ${Math.max(1, Math.ceil(nextSurvivalModTime - survivalTime))}...`) : `${t.survivalHintPrefix}: <strong>${orbitingNames}</strong> — ${t.survivalHintSuffix}`}</div>
+                    <div class="mission-hint" style="${(modulationEnabled && (nextSurvivalModTime - survivalTime) <= 3.2) ? 'color:#fbbf24;font-weight:700;' : ''}">${(modulationEnabled && (nextSurvivalModTime - survivalTime) <= 3.2) ? (currentLang === 'ja' ? `⚡ まもなく転調！ ${Math.max(1, Math.ceil(nextSurvivalModTime - survivalTime))}...` : `⚡ MODULATING IN ${Math.max(1, Math.ceil(nextSurvivalModTime - survivalTime))}...`) : `${t.survivalHintPrefix}: <strong>${orbitingNames}</strong> — ${chordSize === 4 ? (currentLang === 'ja' ? '4和音(maj7/m7/7/m7♭5)か主音/5度で浄化' : 'Form a 7th chord or shoot Tonic/5th to purify') : t.survivalHintSuffix}`}</div>
                 `;
             } else if (gameMode === 'bridge') {
                 const cur = noteNames[circleOfFifthsOrder[stBridge.currentKey]];
@@ -3439,12 +3694,14 @@
                 const dist = circleDist(stBridge.currentKey, stBridge.targetKey);
                 missionArea.innerHTML = `
                     <div class="target-chord-name" style="font-size:1.05rem;">STAGE ${stBridge.stage}: ${cur} → <span style="color:#fbbf24">${tgt}</span></div>
-                    <div class="mission-hint">${currentLang === 'ja' ? `目標までの最短距離: ${dist} ｜ 距離1=共通4個中1つ / 距離2=共通2つ両方` : `Distance to goal: ${dist} | Dist 1=1 of 4 / Dist 2=BOTH 2`}</div>
+                    <div class="mission-hint">${chordSize === 4
+                        ? (currentLang === 'ja' ? `目標までの最短距離: ${dist} ｜ 距離1=共通3個中1つ / 距離2=唯一の共通4和音` : `Distance to goal: ${dist} | Dist 1=1 of 3 / Dist 2=exact 1 shared 7th`)
+                        : (currentLang === 'ja' ? `目標までの最短距離: ${dist} ｜ 距離1=共通4個中1つ / 距離2=共通2つ両方` : `Distance to goal: ${dist} | Dist 1=1 of 4 / Dist 2=BOTH 2`)}</div>
                 `;
             } else if (gameMode === 'window') {
                 const kName = noteNames[circleOfFifthsOrder[stWindow.winK]];
                 missionArea.innerHTML = `
-                    <div class="target-chord-name" style="font-size:1.05rem;">${currentLang === 'ja' ? `シールド中心: ${kName} (7音カバー)` : `SHIELD CENTER: ${kName} (7 notes)`}</div>
+                    <div class="target-chord-name" style="font-size:1.05rem;">${currentLang === 'ja' ? `キャッチャー中心: ${kName} (7音カバー)` : `CATCHER CENTER: ${kName} (7 notes)`}</div>
                     <div class="mission-hint">${currentLang === 'ja' ? `解決数: ${stWindow.resolved}（5音ごとに隠れた調が大きく転調！）` : `Caught: ${stWindow.resolved} (hidden key shifts every 5 notes!)`}</div>
                 `;
             } else if (gameMode === 'domino') {
@@ -3453,7 +3710,7 @@
                     : (currentLang === 'ja' ? '隣り合うマスを反時計回りになぞり、主和音でフィニッシュ！' : 'Trace adjacent tiles counter-clockwise and end on Tonic!');
                 missionArea.innerHTML = `
                     <div class="target-chord-name" style="font-size:1.0rem;color:${stDomino.chain.length >= 2 && stDomino.chain[stDomino.chain.length - 1].isTonic ? '#5eead4' : '#fff'};">${chainStr}</div>
-                    <div class="mission-hint">${currentLang === 'ja' ? '例: E7 → A7 → D7 → G7 → C（主和音で指を離すと消去）' : 'Ex: E7 → A7 → D7 → G7 → C (release on Tonic to clear)'}</div>
+                    <div class="mission-hint">${currentLang === 'ja' ? '例: E7→A7→D7→G7→C（主和音フィニッシュ） / 同音3つ以上でも消去！' : 'Ex: E7→A7→D7→G7→C (end on Tonic) or link 3+ same-root tiles!'}</div>
                 `;
             } else if (gameMode === 'reflector') {
                 const multText = `×${stReflector.altMult.toFixed(1)}`;
@@ -3786,7 +4043,12 @@
                                 score += pts;
                                 stWindow.resolved++;
                                 const degOff = (n.fifthIdx - stWindow.hiddenK + 12) % 12;
-                                const q = (degOff === 0 || degOff === 1 || degOff === 11) ? 'maj' : (degOff === 5 ? 'dim' : 'min');
+                                let q;
+                                if (chordSize === 4) {
+                                    q = (degOff === 0 || degOff === 1) ? 'maj7' : (degOff === 11 ? '7' : (degOff === 5 ? 'm7b5' : 'm7'));
+                                } else {
+                                    q = (degOff === 0 || degOff === 1 || degOff === 11) ? 'maj' : (degOff === 5 ? 'dim' : 'min');
+                                }
                                 playTriad(n.noteIdx, q);
                                 showToast(`CATCH! +${pts}`, '#5eead4');
                                 if (stWindow.resolved % 5 === 0) {
@@ -3936,22 +4198,68 @@
 
                 if (gameMode === 'window') {
                 const { cx, cy, ringR, orbR } = expRingGeom();
-                // Sector arc covering k-1 .. k+5
+                // Sector arc covering k-1 .. k+5 — open-mouthed harmonic receiver cradle (absorbs incoming notes)
                 const startAng = ((stWindow.winK - 1 - 0.45) / 12) * Math.PI * 2 - Math.PI / 2;
                 const endAng = ((stWindow.winK + 5 + 0.45) / 12) * Math.PI * 2 - Math.PI / 2;
+                const cradleR = Math.max(24, ringR - orbR * 1.18);
+                const zoneOuterR = ringR + orbR * 1.15;
+                const pulse = 0.88 + 0.12 * Math.sin(time * 0.08);
                 ctx.save();
+
+                // Soft welcoming absorption aura open to the outside
+                const recvGrad = ctx.createRadialGradient(cx, cy, cradleR, cx, cy, zoneOuterR);
+                recvGrad.addColorStop(0, `rgba(94, 234, 212, ${0.24 * pulse})`);
+                recvGrad.addColorStop(0.55, `rgba(56, 189, 248, ${0.12 * pulse})`);
+                recvGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
                 ctx.beginPath();
-                ctx.moveTo(cx, cy);
-                ctx.arc(cx, cy, ringR + orbR * 1.45, startAng, endAng);
+                ctx.arc(cx, cy, zoneOuterR, startAng, endAng);
+                ctx.arc(cx, cy, cradleR, endAng, startAng, true);
                 ctx.closePath();
-                ctx.fillStyle = 'rgba(94, 234, 212, 0.11)';
+                ctx.fillStyle = recvGrad;
                 ctx.fill();
+
+                // Inner glowing receiver cradle arc (catches notes from behind the planets)
+                ctx.globalCompositeOperation = 'lighter';
+                const segs = 48;
                 ctx.beginPath();
-                ctx.arc(cx, cy, ringR + orbR * 1.45, startAng, endAng);
-                ctx.strokeStyle = 'rgba(94, 234, 212, 0.65)';
-                ctx.lineWidth = 3;
+                for (let sIdx = 0; sIdx <= segs; sIdx++) {
+                    const u = sIdx / segs;
+                    const a = startAng + (endAng - startAng) * u;
+                    const rC = cradleR - Math.sin(u * Math.PI) * (orbR * 0.25);
+                    const x = cx + Math.cos(a) * rC, y = cy + Math.sin(a) * rC;
+                    if (sIdx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.strokeStyle = `rgba(94, 234, 212, ${0.32 * pulse})`;
+                ctx.lineWidth = 8;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+                ctx.strokeStyle = `rgba(186, 230, 253, ${0.9 * pulse})`;
+                ctx.lineWidth = 2.2;
                 ctx.stroke();
 
+                // Subtle inward-flowing ripple arc showing absorption direction
+                const flowPhase = (time * 0.028) % 1;
+                const flowR = zoneOuterR - flowPhase * (zoneOuterR - cradleR);
+                ctx.beginPath();
+                ctx.arc(cx, cy, flowR, startAng + 0.06, endAng - 0.06);
+                ctx.strokeStyle = `rgba(94, 234, 212, ${(1 - flowPhase) * 0.28})`;
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
+
+                // Glowing receiver tips at startAng & endAng
+                for (const tipAng of [startAng, endAng]) {
+                    const tx = cx + Math.cos(tipAng) * cradleR, ty = cy + Math.sin(tipAng) * cradleR;
+                    const tipGrad = ctx.createRadialGradient(tx, ty, 0, tx, ty, 8);
+                    tipGrad.addColorStop(0, '#ffffff');
+                    tipGrad.addColorStop(0.45, 'rgba(94, 234, 212, 0.85)');
+                    tipGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    ctx.beginPath();
+                    ctx.arc(tx, ty, 8, 0, Math.PI * 2);
+                    ctx.fillStyle = tipGrad;
+                    ctx.fill();
+                }
+
+                ctx.globalCompositeOperation = 'source-over';
                 ctx.beginPath(); ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
                 ctx.strokeStyle = 'rgba(255,255,255,0.09)'; ctx.lineWidth = 1.2; ctx.stroke();
                 ctx.restore();
@@ -4012,19 +4320,7 @@
                         const nIdx = circleOfFifthsOrder[cell.fifthIdx];
                         const label = noteNames[nIdx] + (cell.isTonic ? '' : '7');
                         const inChain = stDomino.chain.some(s => s.r === r && s.c === c);
-                        const lastCell = stDomino.dragging && stDomino.chain.length ? stDomino.chain[stDomino.chain.length - 1] : null;
-                        const isValidNext = !!(lastCell && !lastCell.isTonic && !inChain &&
-                            Math.abs(r - lastCell.r) <= 1 && Math.abs(c - lastCell.c) <= 1 &&
-                            (lastCell.fifthIdx + 11) % 12 === cell.fifthIdx);
-                        if (isValidNext) {
-                            ctx.save();
-                            ctx.beginPath();
-                            ctx.arc(x, y, orbR * 1.24, 0, Math.PI * 2);
-                            ctx.strokeStyle = 'rgba(94, 234, 212, 0.92)';
-                            ctx.lineWidth = 2.6;
-                            ctx.stroke();
-                            ctx.restore();
-                        } else if (cell.isTonic) {
+                        if (cell.isTonic) {
                             ctx.save();
                             ctx.beginPath();
                             ctx.arc(x, y, orbR * 1.18, 0, Math.PI * 2);
@@ -4034,8 +4330,7 @@
                             ctx.stroke();
                             ctx.restore();
                         }
-                        const cellAlpha = (lastCell && !inChain && !isValidNext) ? 0.42 : 1;
-                        drawExpOrb(x, y, orbR, getNoteHue(nIdx), label, cellAlpha, cell.isTonic ? 'TONIC' : '', inChain || isValidNext);
+                        drawExpOrb(x, y, orbR, getNoteHue(nIdx), label, 1, cell.isTonic ? 'TONIC' : '', inChain);
                     }
                 }
             } else if (gameMode === 'reflector') {
@@ -4057,39 +4352,74 @@
                 }
                 for (const l of stReflector.lasers) {
                     const t = 1 - l.life;
+                    const dx = l.x2 - l.x1, dy = l.y2 - l.y1;
+                    const len = Math.hypot(dx, dy) || 1;
+                    const ux = dx / len, uy = dy / len;
+                    const nxVec = -uy, nyVec = ux;
+
                     ctx.save();
                     ctx.globalCompositeOperation = 'lighter';
-                    // Outer luminous curved plasma arc
-                    ctx.globalAlpha = l.life * 0.45;
+
+                    // Outer soft plasma bloom
+                    ctx.globalAlpha = l.life * 0.38;
                     ctx.strokeStyle = getHsla(l.hue, 98, 62, 1);
                     ctx.lineWidth = 10 * l.life;
                     ctx.lineCap = 'round';
                     ctx.beginPath();
                     ctx.moveTo(l.x1, l.y1);
-                    ctx.quadraticCurveTo(l.cx, l.cy, l.x2, l.y2);
+                    ctx.lineTo(l.x2, l.y2);
                     ctx.stroke();
 
-                    // Inner crisp energy filament
+                    // Crisp white-hot core beam
                     ctx.globalAlpha = l.life * 0.95;
-                    ctx.strokeStyle = getHsla(l.hue, 100, 88, 1);
+                    ctx.strokeStyle = '#ffffff';
                     ctx.lineWidth = 2.2 * l.life;
                     ctx.beginPath();
                     ctx.moveTo(l.x1, l.y1);
-                    ctx.quadraticCurveTo(l.cx, l.cy, l.x2, l.y2);
+                    ctx.lineTo(l.x2, l.y2);
                     ctx.stroke();
 
-                    // Traveling energy pulse along the quadratic curve
-                    const omt = 1 - t;
-                    const px = omt * omt * l.x1 + 2 * omt * t * l.cx + t * t * l.x2;
-                    const py = omt * omt * l.y1 + 2 * omt * t * l.cy + t * t * l.y2;
-                    const pGrad = ctx.createRadialGradient(px, py, 0, px, py, 14 * l.life);
-                    pGrad.addColorStop(0, '#ffffff');
-                    pGrad.addColorStop(0.4, getHsla(l.hue, 100, 72, 0.9));
-                    pGrad.addColorStop(1, 'rgba(0,0,0,0)');
+                    // Harmonic resonance ribbon(s): single wave for normal, dual helix for tritone
+                    const strands = l.isTritone ? [1, -1] : [1];
+                    const waves = l.isTritone ? 5 : 3;
+                    const amp = (l.isTritone ? 11 : 7) * l.life;
+                    for (const sign of strands) {
+                        ctx.globalAlpha = l.life * 0.78;
+                        ctx.strokeStyle = getHsla(l.isTritone ? (l.hue + 40) % 360 : l.hue, 100, 76, 1);
+                        ctx.lineWidth = 1.6 * l.life;
+                        ctx.beginPath();
+                        const steps = 28;
+                        for (let sIdx = 0; sIdx <= steps; sIdx++) {
+                            const u = sIdx / steps;
+                            const env = Math.sin(u * Math.PI);
+                            const off = sign * env * Math.sin(u * Math.PI * waves - t * 14) * amp;
+                            const sx = l.x1 + dx * u + nxVec * off;
+                            const sy = l.y1 + dy * u + nyVec * off;
+                            if (sIdx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+                        }
+                        ctx.stroke();
+                    }
+
+                    // Traveling photon bolt + impact shockwave ring
+                    const bx = l.x1 + dx * Math.min(1, t * 1.45);
+                    const by = l.y1 + dy * Math.min(1, t * 1.45);
+                    const bGrad = ctx.createRadialGradient(bx, by, 0, bx, by, 13 * l.life);
+                    bGrad.addColorStop(0, '#ffffff');
+                    bGrad.addColorStop(0.45, getHsla(l.hue, 100, 74, 0.9));
+                    bGrad.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.globalAlpha = 1;
                     ctx.beginPath();
-                    ctx.arc(px, py, 14 * l.life, 0, Math.PI * 2);
-                    ctx.fillStyle = pGrad;
+                    ctx.arc(bx, by, 13 * l.life, 0, Math.PI * 2);
+                    ctx.fillStyle = bGrad;
                     ctx.fill();
+
+                    ctx.globalAlpha = l.life * 0.7;
+                    ctx.strokeStyle = getHsla(l.hue, 98, 72, 1);
+                    ctx.lineWidth = 2.2 * l.life;
+                    ctx.beginPath();
+                    ctx.arc(l.x2, l.y2, 10 + t * 34, 0, Math.PI * 2);
+                    ctx.stroke();
+
                     ctx.restore();
                 }
             } else if (gameMode === 'bridge') {
@@ -4283,6 +4613,12 @@
                 e.currentTarget.classList.toggle('on', modulationEnabled);
                 e.currentTarget.textContent = modulationEnabled ? 'ON' : 'OFF';
             });
+            document.querySelectorAll('.chord-seg-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const nextSize = parseInt(btn.dataset.chordSize, 10) === 4 ? 4 : 3;
+                    setChordSize(nextSize);
+                });
+            });
 
             rootSelect.addEventListener('change', (e) => {
                 currentRoot = parseInt(e.target.value, 10);
@@ -4436,7 +4772,7 @@ function getDominoCellAt(px, py) {
                             if (!chordMatchesFifthKey(a.name, expMod.keyFifthIdx)) {
                                 combo++; maxCombo = Math.max(maxCombo, combo);
                                 const pts = 100 + Math.min(combo * 15, 150);
-                                score += pts; playExpTriad(a.noteIdx, a.isMinor);
+                                score += pts; playExpTriad(a.noteIdx, a.quality || a.isMinor);
                                 showToast(`PURGED! +${pts}`, '#5eead4');
                             } else {
                                 combo = 0; expMod.lives--;
@@ -4523,16 +4859,11 @@ function getDominoCellAt(px, py) {
                                 const pts = Math.round((150 + Math.min(combo * 15, 150)) * stReflector.altMult);
                                 score += pts;
                                 const tx = cx + Math.cos(o.ang) * o.dist, ty = cy + Math.sin(o.ang) * o.dist;
-                                const midX = (nx + tx) / 2, midY = (ny + ty) / 2;
-                                const dx = tx - nx, dy = ty - ny;
-                                const segLen = Math.hypot(dx, dy) || 1;
-                                const bend = (resType === 'tritone' ? 1 : -1) * Math.min(70, segLen * 0.24);
                                 stReflector.lasers.push({
                                     x1: nx, y1: ny, x2: tx, y2: ty,
-                                    cx: midX - (dy / segLen) * bend,
-                                    cy: midY + (dx / segLen) * bend,
                                     life: 1,
-                                    hue: getNoteHue(circleOfFifthsOrder[i])
+                                    hue: getNoteHue(circleOfFifthsOrder[i]),
+                                    isTritone: resType === 'tritone'
                                 });
                                 burstOrb(tx, ty, getNoteHue(circleOfFifthsOrder[i]), 26);
                                 stReflector.orbs.splice(matchIdx, 1);
@@ -4582,8 +4913,11 @@ function getDominoCellAt(px, py) {
                     }
                 }
                 if (chain.some(s => s.r === cell.r && s.c === cell.c)) return;
-                if (Math.abs(cell.r - last.r) <= 1 && Math.abs(cell.c - last.c) <= 1 && !last.isTonic) {
-                    if ((last.fifthIdx + 11) % 12 === cell.fifthIdx) {
+                if (Math.abs(cell.r - last.r) <= 1 && Math.abs(cell.c - last.c) <= 1) {
+                    const isUnisonMode = chain.length >= 2 && chain[0].fifthIdx === chain[1].fifthIdx;
+                    const canUnison = (chain.length === 1 || isUnisonMode) && cell.fifthIdx === last.fifthIdx;
+                    const canDominant = (chain.length === 1 || !isUnisonMode) && !last.isTonic && ((last.fifthIdx + 11) % 12 === cell.fifthIdx);
+                    if (canUnison || canDominant) {
                         chain.push(cell);
                         playTriad(circleOfFifthsOrder[cell.fifthIdx], cell.isTonic ? 'maj' : '7');
                         updateMissionUI();
@@ -4596,9 +4930,11 @@ function getDominoCellAt(px, py) {
                 stDomino.dragging = false;
                 if (!hasStarted || isPaused || isGameOver) { stDomino.chain = []; return; }
                 const chain = stDomino.chain;
-                if (chain.length >= 2 && chain[chain.length - 1].isTonic) {
+                const isUnisonClear = chain.length >= 3 && chain.every(c => c.fifthIdx === chain[0].fifthIdx);
+                const isDominantClear = !isUnisonClear && chain.length >= 2 && chain[chain.length - 1].isTonic;
+                if (isUnisonClear || isDominantClear) {
                     const len = chain.length;
-                    const pts = len * len * 50;
+                    const pts = isUnisonClear ? len * len * 35 : len * len * 50;
                     score += pts;
                     combo += len - 1;
                     maxCombo = Math.max(maxCombo, combo);
@@ -4608,9 +4944,9 @@ function getDominoCellAt(px, py) {
                         burstOrb(left + cell.c * cellSize + cellSize / 2, top + cell.r * cellSize + cellSize / 2, getNoteHue(circleOfFifthsOrder[cell.fifthIdx]), 18);
                         stDomino.board[cell.r][cell.c] = null;
                     });
-                    const tonicCell = chain[chain.length - 1];
-                    playTriad(circleOfFifthsOrder[tonicCell.fifthIdx], 'maj', 0.08);
-                    showToast(`CHAIN ×${len}! +${pts}`, '#5eead4');
+                    const endCell = chain[chain.length - 1];
+                    playTriad(circleOfFifthsOrder[endCell.fifthIdx], 'maj', 0.08);
+                    showToast(isUnisonClear ? `UNISON ×${len}! +${pts}` : `CHAIN ×${len}! +${pts}`, isUnisonClear ? '#38bdf8' : '#5eead4');
                     applyDominoGravityAndRefill();
                     updateHUD();
                 }
