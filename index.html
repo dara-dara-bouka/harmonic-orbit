@@ -818,6 +818,20 @@
             color: rgba(255, 255, 255, 0.45);
             text-transform: uppercase;
         }
+        .mobile-rec-banner {
+            display: none;
+            font-size: 0.72rem;
+            line-height: 1.45;
+            color: #fde68a;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-radius: 10px;
+            padding: 8px 12px;
+            text-align: center;
+        }
+        @media (max-width: 768px) {
+            .mobile-rec-banner { display: block; }
+        }
         @keyframes arcadePulse {
             0%, 100% { box-shadow: 0 0 24px rgba(94, 234, 212, 0.35), 0 10px 26px rgba(0, 0, 0, 0.45); }
             50% { box-shadow: 0 0 42px rgba(94, 234, 212, 0.65), 0 10px 30px rgba(56, 189, 248, 0.35); }
@@ -1371,6 +1385,7 @@
             <p class="title-sub" id="title-sub">宇宙と五度圏を舞台に、直感と音感で挑む10の音楽理論ゲーム。</p>
             <button class="arcade-start-btn" id="btn-arcade-start">START</button>
             <div class="title-hint" id="title-hint">タップ または ENTER キーでモード選択へ</div>
+            <div class="mobile-rec-banner" id="title-mobile-notice">※ PC・大画面（または横画面）でのプレイを推奨しています。スマホ縦画面では一部モードが操作しづらくなります。</div>
         </div>
     </div>
 
@@ -1388,6 +1403,7 @@
                 </div>
             </div>
             <h1 class="start-heading" id="start-heading">ゲームモードを選択</h1>
+            <div class="mobile-rec-banner" id="start-mobile-notice">※ PC・大画面推奨（スマホでは「2. ジャスト解決」「7. 和声推理」「8. スケール・キャッチャー」「9. ドミナント・ドミノ」などが遊びやすいです）</div>
             <div class="start-mode-list" id="start-mode-list">
                 <button class="start-mode-card selected" data-mode="puzzle" id="card-puzzle">
                     <div class="start-mode-card-head">
@@ -3386,6 +3402,12 @@
                 ? 'タップ または ENTER キーでモード選択へ'
                 : 'TAP OR PRESS ENTER TO SELECT MODE';
             document.getElementById('btn-back-title').textContent = lang === 'ja' ? '◀ タイトル' : '◀ Title';
+            document.getElementById('title-mobile-notice').textContent = lang === 'ja'
+                ? '※ PC・大画面（または横画面）でのプレイを推奨しています。スマホ縦画面では一部モードが操作しづらくなります。'
+                : 'Best played on PC / large screen (or landscape). Some modes may feel cramped on mobile portrait.';
+            document.getElementById('start-mobile-notice').textContent = lang === 'ja'
+                ? '※ PC・大画面推奨（スマホでは「2. ジャスト解決」「7. 和声推理」「8. スケール・キャッチャー」「9. ドミナント・ドミノ」などが遊びやすいです）'
+                : 'PC / large screen recommended. On mobile, modes 2, 7, 8, and 9 are the easiest to play.';
             [modalLangToggle, startLangToggle, document.getElementById('title-lang-toggle')].forEach(group => {
                 group.querySelectorAll('.lang-pill').forEach(p => {
                     p.classList.toggle('active', p.dataset.lang === lang);
@@ -4491,7 +4513,7 @@
                         drawExpOrb(cx + Math.cos(ang) * ringR, cy + Math.sin(ang) * ringR, orbR, getNoteHue(nIdx), noteNames[nIdx], 1, i === 0 ? '0♯/♭' : '');
                     }
                     for (const c of expHunter.comets) {
-                        drawExpOrb(cx + Math.cos(c.ang) * c.dist, cy + Math.sin(c.ang) * c.dist, orbR, 42, c.label);
+                        drawExpOrb(cx + Math.cos(c.ang) * c.dist, cy + Math.sin(c.ang) * c.dist, orbR, 'silver', c.label);
                     }
                     for (const l of expHunter.lasers) {
                         ctx.save(); ctx.globalAlpha = l.life; ctx.strokeStyle = l.color; ctx.lineWidth = 3;
@@ -4812,7 +4834,7 @@ function getDominoCellAt(px, py) {
                                 const c = expHunter.comets[matchIdx];
                                 const tx = cx + Math.cos(c.ang) * c.dist, ty = cy + Math.sin(c.ang) * c.dist;
                                 expHunter.lasers.push({ x1: nx, y1: ny, x2: tx, y2: ty, life: 1, color: '#5eead4' });
-                                burstOrb(tx, ty, 42, 26);
+                                burstOrb(tx, ty, 'silver', 26);
                                 expHunter.comets.splice(matchIdx, 1);
                                 combo++; maxCombo = Math.max(maxCombo, combo);
                                 const pts = 120 + Math.min(combo * 15, 180);
