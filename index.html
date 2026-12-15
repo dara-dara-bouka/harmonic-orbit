@@ -1785,8 +1785,8 @@
         // 無料オンラインランキング設定 (Supabase)
         // 空欄のままでもローカルランキングとしてエラーなく動作します。
         // ============================================================
-        const SUPABASE_URL = '';
-        const SUPABASE_ANON_KEY = '';
+        const SUPABASE_URL = 'https://eavuxvqdlxuzvraytmcx.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_a-cqy4kz2m9matiO1XbT5g_gzNozxuj';
 
         // ============================================================
         // GLSL (WebGL2) 宇宙背景・重力波シェーダー
@@ -4276,12 +4276,9 @@
             if (hasSupabaseConfig()) {
                 try {
                     const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/scores?mode=eq.${encodeURIComponent(mode)}&chord_size=eq.${cSize}&order=score.desc&limit=10`;
-                    const res = await fetch(url, {
-                        headers: {
-                            apikey: SUPABASE_ANON_KEY,
-                            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-                        }
-                    });
+                    const hdrs = { apikey: SUPABASE_ANON_KEY };
+                    if (SUPABASE_ANON_KEY.startsWith('eyJ')) hdrs.Authorization = `Bearer ${SUPABASE_ANON_KEY}`;
+                    const res = await fetch(url, { headers: hdrs });
                     if (res.ok) return { remote: true, rows: await res.json() };
                 } catch (e) { /* fall back to local */ }
             }
@@ -4317,12 +4314,15 @@
                     const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/scores`;
                     const res = await fetch(url, {
                         method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            apikey: SUPABASE_ANON_KEY,
-                            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-                            Prefer: 'return=minimal'
-                        },
+                        headers: (() => {
+                            const h = {
+                                'Content-Type': 'application/json',
+                                apikey: SUPABASE_ANON_KEY,
+                                Prefer: 'return=minimal'
+                            };
+                            if (SUPABASE_ANON_KEY.startsWith('eyJ')) h.Authorization = `Bearer ${SUPABASE_ANON_KEY}`;
+                            return h;
+                        })(),
                         body: JSON.stringify({
                             player_name: entry.player_name,
                             mode: entry.mode,
