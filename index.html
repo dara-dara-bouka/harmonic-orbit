@@ -5032,24 +5032,110 @@
             return { ok: true };
         }
 
-        async function fetchPlayerHistory(playerName) {
-            if (hasSupabaseConfig()) {
-                try {
-                    const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/scores?player_name=eq.${encodeURIComponent(playerName)}&order=score.desc&limit=8`;
-                    const res = await fetch(url, { headers: getSupabaseHeaders() });
-                    if (res.ok) return await res.json();
-                } catch (e) {}
-            }
-            const all = [];
-            ['puzzle', 'timing', 'survival', 'bridge', 'mod', 'hunter', 'detective', 'window', 'domino', 'reflector'].forEach(m => {
+        const ALL_GAME_MODES = ['puzzle', 'timing', 'survival', 'bridge', 'mod', 'hunter', 'detective', 'window', 'domino', 'reflector'];
+
+        function dedupePlayerBestRows(rows) {
+            const byPlayer = new Map();
+            (rows || []).forEach(r => {
+                const pKey = String(r.player_name || 'GUEST').trim();
+                const sc = Number(r.score || 0);
+                const cb = Number(r.max_combo || 0);
+                const prev = byPlayer.get(pKey);
+                if (!prev || sc > Number(prev.score || 0) || (sc === Number(prev.score || 0) && cb > Number(prev.max_combo || 0))) {
+                    byPlayer.set(pKey, r);
+                }
+            });
+            return Array.from(byPlayer.values()).sort((a, b) => {
+                const sd = Number(b.score || 0) - Number(a.score || 0);
+                return sd !== 0 ? sd : (Number(b.max_combo || 0) - Number(a.max_combo || 0));
+            });
+        }
+
+        function gameRecordKey(mode, cSize) {
+            return hasChordSplit(mode) ? `${mode}__${Number(cSize) === 4 ? 4 : 3}` : mode;
+        }
+
+        function dedupePlayerGameRows(rows) {
+            const byGame = new Map();
+            (rows || []).forEach(r => {
+                const gKey = gameRecordKey(r.mode, r.chord_size);
+                const sc = Number(r.score || 0);
+                const cb = Number(r.max_combo || 0);
+                const prev = byGame.get(gKey);
+                if (!prev || sc > Number(prev.score || 0) || (sc === Number(prev.score || 0) && cb > Number(prev.max_combo || 0))) {
+                    byGame.set(gKey, r);
+                }
+            });
+            return Array.from(byGame.values()).sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
+        }
+
+        function getLocalBoardRecordsForPlayer(playerName) {
+            const clean = String(playerName || '').trim();
+            if (!clean) return [];
+            const list = [];
+            ALL_GAME_MODES.forEach(m => {
                 [3, 4].forEach(cs => {
                     try {
                         const rows = JSON.parse(localStorage.getItem(`ho_board_${m}_${cs}`) || '[]');
-                        rows.filter(r => r.player_name === playerName).forEach(r => all.push(r));
+                        rows.filter(r => String(r.player_name || '').trim() === clean).forEach(r => list.push(r));
                     } catch (e) {}
                 });
+                if (!hasChordSplit(m)) {
+                    const b = Math.max(
+                        Number(localStorage.getItem(`ho_best_${m}`) || 0),
+                        Number(localStorage.getItem(`ho4_best_${m}`) || 0)
+                    );
+                    if (b > 0) list.push({ player_name: clean, mode: m, chord_size: 3, score: b, max_combo: 0 });
+                }
             });
-            return all.sort((a, b) => b.score - a.score).slice(0, 8);
+            return dedupePlayerGameRows(list);
+        }
+
+        function getLocalBestForMode(playerName, mode, cSize) {
+            const clean = String(playerName || '').trim();
+            if (!clean) return null;
+            const split = hasChordSplit(mode);
+            const candidates = [];
+            const sizes = split ? [cSize] : [3, 4];
+            sizes.forEach(cs => {
+                try {
+                    const rows = JSON.parse(localStorage.getItem(`ho_board_${mode}_${cs}`) || '[]');
+                    rows.filter(r => String(r.player_name || '').trim() === clean).forEach(r => candidates.push(r));
+                } catch (e) {}
+            });
+            if (!split) {
+                const b = Math.max(
+                    Number(localStorage.getItem(`ho_best_${mode}`) || 0),
+                    Number(localStorage.getItem(`ho4_best_${mode}`) || 0)
+                );
+                if (b > 0) candidates.push({ player_name: clean, mode, chord_size: 3, score: b, max_combo: 0 });
+            }
+            if (!candidates.length) return null;
+            candidates.sort((a, b) => {
+                const sd = Number(b.score || 0) - Number(a.score || 0);
+                return sd !== 0 ? sd : (Number(b.max_combo || 0) - Number(a.max_combo || 0));
+            });
+            return candidates[0];
+        }
+
+        async function fetchPlayerHistory(playerName) {
+            if (hasSupabaseConfig()) {
+                try {
+                    const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/scores?player_name=eq.${encodeURIComponent(playerName)}&order=score.desc&limit=200`;
+                    const res = await fetch(url, { headers: getSupabaseHeaders() });
+                    if (res.ok) return dedupePlayerGameRows(await res.json());
+                } catch (e) {}
+            }
+            return getLocalBoardRecordsForPlayer(playerName);
+        }
+
+        async function findHigherLocalRecords(playerName) {
+            if (!hasSupabaseConfig()) return [];
+            const onlineRows = await fetchPlayerHistory(playerName);
+            const onlineMap = new Map();
+            onlineRows.forEach(r => onlineMap.set(gameRecordKey(r.mode, r.chord_size), Number(r.score || 0)));
+            const localRows = getLocalBoardRecordsForPlayer(playerName);
+            return localRows.filter(lr => Number(lr.score || 0) > (onlineMap.get(gameRecordKey(lr.mode, lr.chord_size)) || 0));
         }
 
         async function renderAccountModal() {
@@ -5057,7 +5143,8 @@
             if (currentUser) {
                 modalTitle.textContent = currentLang === 'ja' ? `プレイヤー: ${currentUser.player_name}` : `PLAYER: ${currentUser.player_name}`;
                 modalBody.innerHTML = `
-                    <p style="font-size:0.82rem;color:#cbd5e1;">${currentLang === 'ja' ? 'ログイン中です。ゲーム終了後のスコア登録にこの名前が使われます。' : 'Signed in. Your scores are saved under this player name.'}</p>
+                    <p style="font-size:0.82rem;color:#cbd5e1;">${currentLang === 'ja' ? 'ログイン中です。各モードにつき最高記録のみが保存・表示されます。' : 'Signed in. Only your highest score per game is saved and displayed.'}</p>
+                    <div id="acc-sync-wrap" style="margin-top:8px;"></div>
                     <div id="acc-history-wrap" style="margin-top:6px;">${currentLang === 'ja' ? '記録を読み込み中...' : 'Loading records...'}</div>
                     <div class="account-btn-row" style="margin-top:12px;">
                         <button type="button" class="btn-acc-danger" id="btn-acc-logout">${currentLang === 'ja' ? 'ログアウト' : 'Log Out'}</button>
@@ -5067,7 +5154,34 @@
                     saveCurrentUser(null);
                     void renderAccountModal();
                 });
-                const rows = await fetchPlayerHistory(currentUser.player_name);
+                const [rows, upgrades] = await Promise.all([
+                    fetchPlayerHistory(currentUser.player_name),
+                    findHigherLocalRecords(currentUser.player_name)
+                ]);
+                const syncWrap = document.getElementById('acc-sync-wrap');
+                if (syncWrap && upgrades.length) {
+                    syncWrap.innerHTML = `
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 10px;border-radius:8px;background:rgba(45,212,191,0.1);border:1px solid rgba(45,212,191,0.35);margin-bottom:8px;">
+                            <span style="font-size:0.78rem;color:#99f6e4;">${currentLang === 'ja' ? `ローカルにオンラインより高い記録が <strong>${upgrades.length}件</strong> あります` : `<strong>${upgrades.length}</strong> higher local record(s) found`}</span>
+                            <button type="button" class="toggle-chip on" id="btn-acc-sync-local" style="font-size:0.74rem;padding:4px 10px;">${currentLang === 'ja' ? 'ローカルの最高記録で上書き' : 'Sync Higher Local Scores'}</button>
+                        </div>`;
+                    const syncBtn = document.getElementById('btn-acc-sync-local');
+                    if (syncBtn) {
+                        syncBtn.addEventListener('click', async () => {
+                            syncBtn.disabled = true;
+                            syncBtn.textContent = currentLang === 'ja' ? '更新中...' : 'Syncing...';
+                            let updatedCount = 0;
+                            for (const lr of upgrades) {
+                                const res = await submitScoreRecord(currentUser.player_name, lr.mode, lr.chord_size || 3, lr.score, lr.max_combo || 0);
+                                if (res.ok) updatedCount++;
+                            }
+                            if (syncWrap) {
+                                syncWrap.innerHTML = `<div class="rank-note" style="color:#5eead4;margin-bottom:6px;">${currentLang === 'ja' ? `${updatedCount}件のオンライン記録を書き換えました！` : `Updated ${updatedCount} online record(s)!`}</div>`;
+                            }
+                            setTimeout(() => { if (modalKind === 'account') void renderAccountModal(); }, 700);
+                        });
+                    }
+                }
                 const wrap = document.getElementById('acc-history-wrap');
                 if (!wrap) return;
                 if (!rows.length) {
@@ -5227,29 +5341,43 @@
                     const filter = split
                         ? `mode=eq.${encodeURIComponent(mode)}&chord_size=eq.${cSize}`
                         : `mode=eq.${encodeURIComponent(mode)}`;
-                    const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/scores?${filter}&order=score.desc&limit=10`;
+                    const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/scores?${filter}&order=score.desc&limit=200`;
                     const hdrs = { apikey: SUPABASE_ANON_KEY };
                     if (SUPABASE_ANON_KEY.startsWith('eyJ')) hdrs.Authorization = `Bearer ${SUPABASE_ANON_KEY}`;
                     const res = await fetch(url, { headers: hdrs });
-                    if (res.ok) return { remote: true, rows: await res.json() };
+                    if (res.ok) return { remote: true, rows: dedupePlayerBestRows(await res.json()).slice(0, 10) };
                 } catch (e) { /* fall back to local */ }
             }
             try {
                 if (!split) {
                     const r3 = JSON.parse(localStorage.getItem(`ho_board_${mode}_3`) || '[]');
                     const r4 = JSON.parse(localStorage.getItem(`ho_board_${mode}_4`) || '[]');
-                    const merged = [...r3, ...r4].sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 10);
-                    return { remote: false, rows: merged };
+                    return { remote: false, rows: dedupePlayerBestRows([...r3, ...r4]).slice(0, 10) };
                 }
                 const raw = localStorage.getItem(`ho_board_${mode}_${cSize}`);
                 const rows = raw ? JSON.parse(raw) : [];
-                return { remote: false, rows };
+                return { remote: false, rows: dedupePlayerBestRows(rows).slice(0, 10) };
             } catch (e) {
                 return { remote: false, rows: [] };
             }
         }
+        async function fetchPlayerOnlineBestForMode(playerName, mode, cSize) {
+            if (!hasSupabaseConfig() || !playerName) return 0;
+            try {
+                const split = hasChordSplit(mode);
+                const filter = `player_name=eq.${encodeURIComponent(playerName)}&mode=eq.${encodeURIComponent(mode)}${split ? `&chord_size=eq.${cSize}` : ''}`;
+                const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/scores?${filter}&select=score&order=score.desc&limit=1`;
+                const res = await fetch(url, { headers: getSupabaseHeaders() });
+                if (res.ok) {
+                    const arr = await res.json();
+                    return arr.length ? Number(arr[0].score || 0) : 0;
+                }
+            } catch (e) {}
+            return 0;
+        }
         async function submitScoreRecord(playerName, mode, cSize, scoreVal, maxComboVal) {
-            const effectiveSize = hasChordSplit(mode) ? cSize : 3;
+            const split = hasChordSplit(mode);
+            const effectiveSize = split ? cSize : 3;
             const cleanName = (playerName || 'GUEST').trim().slice(0, 16) || 'GUEST';
             try { localStorage.setItem('ho_player_name', cleanName); } catch (e) {}
             const entry = {
@@ -5264,24 +5392,47 @@
                 const key = `ho_board_${mode}_${effectiveSize}`;
                 const cur = JSON.parse(localStorage.getItem(key) || '[]');
                 cur.push(entry);
-                cur.sort((a, b) => b.score - a.score);
-                localStorage.setItem(key, JSON.stringify(cur.slice(0, 10)));
+                localStorage.setItem(key, JSON.stringify(dedupePlayerBestRows(cur).slice(0, 20)));
             } catch (e) {}
 
             if (hasSupabaseConfig()) {
                 try {
-                    const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/scores`;
-                    const res = await fetch(url, {
+                    const baseUrl = SUPABASE_URL.replace(/\/$/, '');
+                    const qFilter = `player_name=eq.${encodeURIComponent(cleanName)}&mode=eq.${encodeURIComponent(mode)}${split ? `&chord_size=eq.${effectiveSize}` : ''}`;
+                    let bestRemote = null;
+                    try {
+                        const checkRes = await fetch(`${baseUrl}/rest/v1/scores?${qFilter}&select=id,score,max_combo,chord_size&order=score.desc&limit=20`, {
+                            headers: getSupabaseHeaders()
+                        });
+                        if (checkRes.ok) {
+                            const existingRows = await checkRes.json();
+                            if (existingRows && existingRows.length) bestRemote = existingRows[0];
+                        }
+                    } catch (e) {}
+
+                    if (bestRemote && Number(bestRemote.score || 0) >= entry.score) {
+                        return { ok: true, remote: true, keptBest: true, bestScore: Number(bestRemote.score || 0) };
+                    }
+
+                    const writeHeaders = getSupabaseHeaders({ 'Content-Type': 'application/json', Prefer: 'return=minimal' });
+                    if (bestRemote && bestRemote.id !== undefined && bestRemote.id !== null) {
+                        try {
+                            const patchRes = await fetch(`${baseUrl}/rest/v1/scores?id=eq.${encodeURIComponent(bestRemote.id)}`, {
+                                method: 'PATCH',
+                                headers: writeHeaders,
+                                body: JSON.stringify({
+                                    chord_size: entry.chord_size,
+                                    score: entry.score,
+                                    max_combo: entry.max_combo
+                                })
+                            });
+                            if (patchRes.ok) return { ok: true, remote: true, updated: true };
+                        } catch (e) {}
+                    }
+
+                    const res = await fetch(`${baseUrl}/rest/v1/scores`, {
                         method: 'POST',
-                        headers: (() => {
-                            const h = {
-                                'Content-Type': 'application/json',
-                                apikey: SUPABASE_ANON_KEY,
-                                Prefer: 'return=minimal'
-                            };
-                            if (SUPABASE_ANON_KEY.startsWith('eyJ')) h.Authorization = `Bearer ${SUPABASE_ANON_KEY}`;
-                            return h;
-                        })(),
+                        headers: writeHeaders,
                         body: JSON.stringify({
                             player_name: entry.player_name,
                             mode: entry.mode,
@@ -5290,7 +5441,7 @@
                             max_combo: entry.max_combo
                         })
                     });
-                    return { ok: res.ok, remote: true };
+                    return { ok: res.ok, remote: true, updated: Boolean(bestRemote) };
                 } catch (e) {
                     return { ok: false, remote: true };
                 }
@@ -5329,11 +5480,36 @@
                 btn.addEventListener('click', () => renderRankingModal(mSel.value, parseInt(btn.dataset.rsize, 10)));
             });
 
-            const { rows } = await fetchRankings(mode, cSize);
+            const { remote, rows } = await fetchRankings(mode, cSize);
             const wrap = document.getElementById('rank-list-wrap');
             if (!wrap) return;
+            const activeName = (currentUser && currentUser.player_name) || getSavedPlayerName();
+            let syncBannerHtml = '';
+            let syncLocalCandidate = null;
+            if (remote && activeName) {
+                syncLocalCandidate = getLocalBestForMode(activeName, mode, cSize);
+                if (syncLocalCandidate && Number(syncLocalCandidate.score || 0) > 0) {
+                    const inTop = rows.find(r => String(r.player_name || '').trim() === activeName);
+                    const onlineBest = inTop ? Number(inTop.score || 0) : await fetchPlayerOnlineBestForMode(activeName, mode, cSize);
+                    if (Number(syncLocalCandidate.score || 0) > onlineBest) {
+                        syncBannerHtml = `
+                        <div id="rank-sync-banner" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 10px;border-radius:8px;background:rgba(45,212,191,0.1);border:1px solid rgba(45,212,191,0.35);margin-bottom:10px;">
+                            <span style="font-size:0.78rem;color:#99f6e4;">${currentLang === 'ja' ? `ローカルに高い記録 (<strong>${Number(syncLocalCandidate.score).toLocaleString()} pts</strong>) があります` : `Higher local score found: <strong>${Number(syncLocalCandidate.score).toLocaleString()} pts</strong>`}</span>
+                            <button type="button" class="toggle-chip on" id="btn-rank-sync-local" style="font-size:0.74rem;padding:4px 10px;">${currentLang === 'ja' ? 'この記録で書き換える' : 'Overwrite Online'}</button>
+                        </div>`;
+                    }
+                }
+            }
             if (!rows.length) {
-                wrap.innerHTML = `<p style="color:var(--muted);padding:12px 0;">${currentLang === 'ja' ? 'まだ記録がありません。プレイ後に記録を登録できます！' : 'No scores yet. Play a round and submit your score!'}</p>`;
+                wrap.innerHTML = `${syncBannerHtml}<p style="color:var(--muted);padding:12px 0;">${currentLang === 'ja' ? 'まだ記録がありません。プレイ後に記録を登録できます！' : 'No scores yet. Play a round and submit your score!'}</p>`;
+                const sb = document.getElementById('btn-rank-sync-local');
+                if (sb && syncLocalCandidate) {
+                    sb.addEventListener('click', async () => {
+                        sb.disabled = true;
+                        await submitScoreRecord(activeName, mode, syncLocalCandidate.chord_size || cSize, syncLocalCandidate.score, syncLocalCandidate.max_combo || 0);
+                        void renderRankingModal(mode, cSize);
+                    });
+                }
                 return;
             }
             const trs = rows.map((r, idx) => {
@@ -5347,10 +5523,20 @@
                 </tr>`;
             }).join('');
             wrap.innerHTML = `
+                ${syncBannerHtml}
                 <table class="rank-table">
                     <thead><tr><th>#</th><th>PLAYER</th><th style="text-align:right;">SCORE</th><th style="text-align:right;">COMBO</th></tr></thead>
                     <tbody>${trs}</tbody>
                 </table>`;
+            const sb2 = document.getElementById('btn-rank-sync-local');
+            if (sb2 && syncLocalCandidate) {
+                sb2.addEventListener('click', async () => {
+                    sb2.disabled = true;
+                    sb2.textContent = currentLang === 'ja' ? '更新中...' : 'Updating...';
+                    await submitScoreRecord(activeName, mode, syncLocalCandidate.chord_size || cSize, syncLocalCandidate.score, syncLocalCandidate.max_combo || 0);
+                    void renderRankingModal(mode, cSize);
+                });
+            }
         }
         function showRankingModal() {
             if (hasStarted && !isGameOver && !isCountingDown) {
@@ -5396,9 +5582,21 @@
                     const statusEl = document.getElementById('rank-submit-status');
                     if (statusEl) {
                         statusEl.style.color = '#5eead4';
-                        statusEl.textContent = res.remote
-                            ? (res.ok ? (currentLang === 'ja' ? 'オンラインランキングに登録しました！' : 'Saved to global leaderboard!') : (currentLang === 'ja' ? 'ローカルに保存しました（通信エラー）' : 'Saved locally (network error)'))
-                            : (currentLang === 'ja' ? 'ローカルランキングに保存しました！（上部の「ランキング」から確認できます）' : 'Saved to local leaderboard!');
+                        if (res.remote) {
+                            if (res.keptBest) {
+                                statusEl.textContent = currentLang === 'ja'
+                                    ? `自己ベスト (${Number(res.bestScore).toLocaleString()} pts) の方が高いため、既存の最高記録を保持しました！`
+                                    : `Kept your existing best score (${Number(res.bestScore).toLocaleString()} pts)!`;
+                            } else if (res.ok) {
+                                statusEl.textContent = res.updated
+                                    ? (currentLang === 'ja' ? 'オンラインの最高記録を更新しました！' : 'Updated your best score on the global leaderboard!')
+                                    : (currentLang === 'ja' ? 'オンラインランキングに登録しました！' : 'Saved to global leaderboard!');
+                            } else {
+                                statusEl.textContent = currentLang === 'ja' ? 'ローカルに保存しました（通信エラー）' : 'Saved locally (network error)';
+                            }
+                        } else {
+                            statusEl.textContent = currentLang === 'ja' ? 'ローカルランキングに保存しました！（上部の「ランキング」から確認できます）' : 'Saved to local leaderboard!';
+                        }
                     }
                 });
             }
