@@ -1568,7 +1568,7 @@
                     </div>
                     <div class="guide-section">
                         <div class="guide-section-title">9. ドミナント・ドミノ <span class="guide-tag">DOMINO</span></div>
-                        <div>5×5盤面で隣接マスをなぞり、五度圏の反時計回り（例: E7→A7→D7→G7→C）につないで主和音で終えると消去。制限時間60秒。</div>
+                        <div>5×5盤面で隣接マスをなぞり、五度圏の反時計回り（例: E7→A7→D7→G7→C）につないで主和音で終えると消去。制限時間80秒。</div>
                     </div>
                     <div class="guide-section">
                         <div class="guide-section-title">10. 裏コード・リフレクター <span class="guide-tag">TRITONE</span></div>
@@ -1664,7 +1664,7 @@
                     </div>
                     <div class="guide-section">
                         <div class="guide-section-title">9. Dominant Domino <span class="guide-tag">DOMINO</span></div>
-                        <div>Trace adjacent 5×5 tiles counter-clockwise around the Circle of Fifths (e.g. E7→A7→D7→G7→C) and end on the Tonic within 60s.</div>
+                        <div>Trace adjacent 5×5 tiles counter-clockwise around the Circle of Fifths (e.g. E7→A7→D7→G7→C) and end on the Tonic within 80s.</div>
                     </div>
                     <div class="guide-section">
                         <div class="guide-section-title">10. Tritone Reflector <span class="guide-tag">TRITONE</span></div>
@@ -2032,7 +2032,7 @@
             }
 
             draw(ctx) {
-                const hue = this.isEnemy ? 350 : this.hue;
+                const hue = this.hue;
                 const r = this.radius * (1.0 + Math.sin(this.pulsePhase) * 0.06);
 
                 // 1. Soft comet trail of pure light (additive)
@@ -2609,15 +2609,17 @@
                 }
             }
         }
+        let dominoClusterBase = 0;
         function makeRandomDominoCell(r, c) {
             return {
                 r, c,
-                fifthIdx: Math.floor(Math.random() * 12),
-                isTonic: Math.random() < 0.22
+                fifthIdx: (dominoClusterBase + Math.floor(Math.random() * 6)) % 12,
+                isTonic: Math.random() < 0.28
             };
         }
         function initDominoGame() {
-            stDomino.timeLeft = 60;
+            dominoClusterBase = Math.floor(Math.random() * 12);
+            stDomino.timeLeft = 80;
             stDomino.chain = [];
             stDomino.dragging = false;
             stDomino.clearedChains = 0;
@@ -3447,7 +3449,7 @@
                 `;
             } else if (gameMode === 'domino') {
                 const chainStr = stDomino.chain.length
-                    ? stDomino.chain.map(c => c.label).join(' → ')
+                    ? stDomino.chain.map(c => noteNames[circleOfFifthsOrder[c.fifthIdx]] + (c.isTonic ? '' : '7')).join(' → ')
                     : (currentLang === 'ja' ? '隣り合うマスを反時計回りになぞり、主和音でフィニッシュ！' : 'Trace adjacent tiles counter-clockwise and end on Tonic!');
                 missionArea.innerHTML = `
                     <div class="target-chord-name" style="font-size:1.0rem;color:${stDomino.chain.length >= 2 && stDomino.chain[stDomino.chain.length - 1].isTonic ? '#5eead4' : '#fff'};">${chainStr}</div>
@@ -4010,7 +4012,19 @@
                         const nIdx = circleOfFifthsOrder[cell.fifthIdx];
                         const label = noteNames[nIdx] + (cell.isTonic ? '' : '7');
                         const inChain = stDomino.chain.some(s => s.r === r && s.c === c);
-                        if (cell.isTonic) {
+                        const lastCell = stDomino.dragging && stDomino.chain.length ? stDomino.chain[stDomino.chain.length - 1] : null;
+                        const isValidNext = !!(lastCell && !lastCell.isTonic && !inChain &&
+                            Math.abs(r - lastCell.r) <= 1 && Math.abs(c - lastCell.c) <= 1 &&
+                            (lastCell.fifthIdx + 11) % 12 === cell.fifthIdx);
+                        if (isValidNext) {
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.arc(x, y, orbR * 1.24, 0, Math.PI * 2);
+                            ctx.strokeStyle = 'rgba(94, 234, 212, 0.92)';
+                            ctx.lineWidth = 2.6;
+                            ctx.stroke();
+                            ctx.restore();
+                        } else if (cell.isTonic) {
                             ctx.save();
                             ctx.beginPath();
                             ctx.arc(x, y, orbR * 1.18, 0, Math.PI * 2);
@@ -4020,7 +4034,8 @@
                             ctx.stroke();
                             ctx.restore();
                         }
-                        drawExpOrb(x, y, orbR, getNoteHue(nIdx), label, 1, cell.isTonic ? 'TONIC' : '', inChain);
+                        const cellAlpha = (lastCell && !inChain && !isValidNext) ? 0.42 : 1;
+                        drawExpOrb(x, y, orbR, getNoteHue(nIdx), label, cellAlpha, cell.isTonic ? 'TONIC' : '', inChain || isValidNext);
                     }
                 }
             } else if (gameMode === 'reflector') {
@@ -4489,13 +4504,13 @@ function getDominoCellAt(px, py) {
                             }
                         } else if (gameMode === 'reflector') {
                             const matchIdx = stReflector.orbs.findIndex(o => {
-                                const normalAns = (o.fifthIdx + 11) % 12;
+                                const normalAns = (o.xFifthIdx + 11) % 12;
                                 const tritoneAns = (normalAns + 6) % 12;
                                 return i === normalAns || i === tritoneAns;
                             });
                             if (matchIdx !== -1) {
                                 const o = stReflector.orbs[matchIdx];
-                                const normalAns = (o.fifthIdx + 11) % 12;
+                                const normalAns = (o.xFifthIdx + 11) % 12;
                                 const resType = (i === normalAns) ? 'normal' : 'tritone';
                                 if (stReflector.lastType && stReflector.lastType !== resType) {
                                     stReflector.altMult = Math.min(5.0, stReflector.altMult + 0.5);
@@ -4507,13 +4522,17 @@ function getDominoCellAt(px, py) {
                                 stReflector.resolved++;
                                 const pts = Math.round((150 + Math.min(combo * 15, 150)) * stReflector.altMult);
                                 score += pts;
-                                const curDist = Math.max(getTonicRadius() + orbR, o.outerR - (o.outerR - (getTonicRadius() + orbR)) * Math.max(0, o.elapsed / o.travel));
-                                const tx = cx + Math.cos(o.ang) * curDist, ty = cy + Math.sin(o.ang) * curDist;
+                                const tx = cx + Math.cos(o.ang) * o.dist, ty = cy + Math.sin(o.ang) * o.dist;
+                                const midX = (nx + tx) / 2, midY = (ny + ty) / 2;
+                                const dx = tx - nx, dy = ty - ny;
+                                const segLen = Math.hypot(dx, dy) || 1;
+                                const bend = (resType === 'tritone' ? 1 : -1) * Math.min(70, segLen * 0.24);
                                 stReflector.lasers.push({
                                     x1: nx, y1: ny, x2: tx, y2: ty,
+                                    cx: midX - (dy / segLen) * bend,
+                                    cy: midY + (dx / segLen) * bend,
                                     life: 1,
-                                    color: resType === 'tritone' ? '#c084fc' : '#5eead4',
-                                    curveSign: resType === 'tritone' ? 1 : -1
+                                    hue: getNoteHue(circleOfFifthsOrder[i])
                                 });
                                 burstOrb(tx, ty, getNoteHue(circleOfFifthsOrder[i]), 26);
                                 stReflector.orbs.splice(matchIdx, 1);
