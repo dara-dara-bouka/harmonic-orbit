@@ -161,6 +161,84 @@
             color: var(--muted);
             line-height: 1.45;
         }
+        .account-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(94, 234, 212, 0.1);
+            border: 1px solid rgba(94, 234, 212, 0.35);
+            color: #f8fafc;
+            border-radius: 999px;
+            padding: 5px 11px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .account-pill:hover {
+            background: rgba(94, 234, 212, 0.2);
+            border-color: var(--accent);
+        }
+        .account-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 4px;
+        }
+        .account-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .account-field label {
+            font-size: 0.68rem;
+            color: var(--muted);
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+        .account-field input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 0.84rem;
+            outline: none;
+        }
+        .account-field input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(94, 234, 212, 0.2);
+        }
+        .account-btn-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+        }
+        .account-btn-row button {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-acc-primary {
+            background: linear-gradient(135deg, var(--accent), #38bdf8);
+            color: #031518;
+            border: none;
+        }
+        .btn-acc-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        .btn-acc-danger {
+            background: rgba(251, 113, 133, 0.14);
+            color: #fda4af;
+            border: 1px solid rgba(251, 113, 133, 0.4);
+        }
 
         /* Top Navigation Bar */
         #top-bar {
@@ -1503,6 +1581,10 @@
                 <svg id="icon-play" style="display:none" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                 <span id="top-pause-label">一時停止</span>
             </button>
+            <button class="icon-btn" id="btn-account">
+                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span id="account-btn-label">ログイン</span>
+            </button>
             <button class="icon-btn" id="btn-ranking">
                 <svg viewBox="0 0 24 24"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/></svg>
                 <span id="ranking-btn-label">ランキング</span>
@@ -1646,9 +1728,12 @@
                     <div class="start-brand">HARMONIC ORBIT</div>
                     <button class="title-back-btn" id="btn-back-title">◀ タイトル</button>
                 </div>
-                <div class="lang-pill-group" id="start-lang-toggle">
-                    <button class="lang-pill active" data-lang="ja">JP</button>
-                    <button class="lang-pill" data-lang="en">EN</button>
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <button type="button" class="account-pill" id="btn-start-account">👤 <span id="start-account-label">ログイン</span></button>
+                    <div class="lang-pill-group" id="start-lang-toggle">
+                        <button class="lang-pill active" data-lang="ja">JP</button>
+                        <button class="lang-pill" data-lang="en">EN</button>
+                    </div>
                 </div>
             </div>
             <h1 class="start-heading" id="start-heading">ゲームモードを選択</h1>
@@ -3761,6 +3846,7 @@
             document.getElementById('btn-det-hint').textContent = lang === 'ja' ? '次のコードを見る' : 'Reveal Next Chord';
             document.getElementById('help-btn-label').textContent = t.helpBtn;
             document.getElementById('ranking-btn-label').textContent = lang === 'ja' ? 'ランキング' : 'Ranking';
+            syncAccountUI();
             document.getElementById('btn-start-ranking').textContent = lang === 'ja' ? 'ランキングを見る' : 'Leaderboard';
             document.getElementById('btn-lang').textContent = lang === 'ja' ? 'JP / EN' : 'EN / JP';
 
@@ -3801,6 +3887,7 @@
             if (modalOverlay.classList.contains('open')) {
                 if (modalKind === 'help') renderHelpModalContent();
                 else if (modalKind === 'ranking') { modalPrimaryBtn.textContent = t.closeBtn; void renderRankingModal(); }
+                else if (modalKind === 'account') { modalPrimaryBtn.textContent = t.closeBtn; void renderAccountModal(); }
                 else modalPrimaryBtn.textContent = t.playAgainBtn;
             }
 
@@ -4266,6 +4353,240 @@
         document.addEventListener('click', () => closeAllCustomSelects());
         window.addEventListener('resize', () => closeAllCustomSelects());
 
+        let currentUser = (() => {
+            try {
+                const raw = localStorage.getItem('ho_current_user');
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) { return null; }
+        })();
+
+        function saveCurrentUser(user) {
+            currentUser = user;
+            try {
+                if (user) {
+                    localStorage.setItem('ho_current_user', JSON.stringify(user));
+                    localStorage.setItem('ho_player_name', user.player_name);
+                } else {
+                    localStorage.removeItem('ho_current_user');
+                }
+            } catch (e) {}
+            syncAccountUI();
+        }
+
+        function syncAccountUI() {
+            const label = currentUser ? currentUser.player_name : (currentLang === 'ja' ? 'ログイン' : 'Login');
+            const topEl = document.getElementById('account-btn-label');
+            const startEl = document.getElementById('start-account-label');
+            if (topEl) topEl.textContent = label;
+            if (startEl) startEl.textContent = label;
+        }
+
+        async function hashPasscode(name, passcode) {
+            const payload = `${name.trim().toLowerCase()}::${passcode}`;
+            if (window.crypto && window.crypto.subtle) {
+                const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload));
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            let h = 2166136261;
+            for (let i = 0; i < payload.length; i++) {
+                h ^= payload.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return (h >>> 0).toString(16);
+        }
+
+        function getSupabaseHeaders(extra = {}) {
+            const h = { apikey: SUPABASE_ANON_KEY, ...extra };
+            if (SUPABASE_ANON_KEY.startsWith('eyJ')) h.Authorization = `Bearer ${SUPABASE_ANON_KEY}`;
+            return h;
+        }
+
+        function getLocalPlayers() {
+            try { return JSON.parse(localStorage.getItem('ho_local_players') || '{}'); } catch (e) { return {}; }
+        }
+        function saveLocalPlayer(name, passHash) {
+            try {
+                const map = getLocalPlayers();
+                map[name] = passHash;
+                localStorage.setItem('ho_local_players', JSON.stringify(map));
+            } catch (e) {}
+        }
+
+        async function registerPlayerAccount(rawName, passcode) {
+            const name = rawName.trim().slice(0, 16);
+            if (!name || passcode.length < 4) {
+                return { ok: false, msg: currentLang === 'ja' ? '名前（1〜16文字）と合言葉（4文字以上）を入力してください。' : 'Enter name (1-16 chars) and passcode (4+ chars).' };
+            }
+            const passHash = await hashPasscode(name, passcode);
+            if (hasSupabaseConfig()) {
+                try {
+                    const checkUrl = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/players?player_name=eq.${encodeURIComponent(name)}&select=player_name`;
+                    const checkRes = await fetch(checkUrl, { headers: getSupabaseHeaders() });
+                    if (checkRes.ok) {
+                        const existing = await checkRes.json();
+                        if (existing.length > 0) {
+                            return { ok: false, msg: currentLang === 'ja' ? 'その名前はすでに登録されています。ログインしてください。' : 'Name already taken. Please log in.' };
+                        }
+                        const insRes = await fetch(`${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/players`, {
+                            method: 'POST',
+                            headers: getSupabaseHeaders({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
+                            body: JSON.stringify({ player_name: name, pass_hash: passHash })
+                        });
+                        if (insRes.ok) {
+                            saveLocalPlayer(name, passHash);
+                            saveCurrentUser({ player_name: name, remote: true });
+                            return { ok: true };
+                        }
+                    }
+                } catch (e) {}
+            }
+            const locals = getLocalPlayers();
+            if (locals[name]) {
+                return { ok: false, msg: currentLang === 'ja' ? 'その名前はすでに登録されています。' : 'Name already registered locally.' };
+            }
+            saveLocalPlayer(name, passHash);
+            saveCurrentUser({ player_name: name, remote: false });
+            return { ok: true };
+        }
+
+        async function loginPlayerAccount(rawName, passcode) {
+            const name = rawName.trim().slice(0, 16);
+            if (!name || !passcode) {
+                return { ok: false, msg: currentLang === 'ja' ? '名前と合言葉を入力してください。' : 'Enter name and passcode.' };
+            }
+            const passHash = await hashPasscode(name, passcode);
+            if (hasSupabaseConfig()) {
+                try {
+                    const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/players?player_name=eq.${encodeURIComponent(name)}&select=player_name,pass_hash`;
+                    const res = await fetch(url, { headers: getSupabaseHeaders() });
+                    if (res.ok) {
+                        const rows = await res.json();
+                        if (rows.length > 0) {
+                            if (rows[0].pass_hash === passHash) {
+                                saveLocalPlayer(name, passHash);
+                                saveCurrentUser({ player_name: name, remote: true });
+                                return { ok: true };
+                            }
+                            return { ok: false, msg: currentLang === 'ja' ? '合言葉が違います。' : 'Incorrect passcode.' };
+                        }
+                    }
+                } catch (e) {}
+            }
+            const locals = getLocalPlayers();
+            if (!locals[name]) {
+                return { ok: false, msg: currentLang === 'ja' ? 'アカウントが見つかりません。「新規登録」を押してください。' : 'Account not found. Please Sign Up.' };
+            }
+            if (locals[name] !== passHash) {
+                return { ok: false, msg: currentLang === 'ja' ? '合言葉が違います。' : 'Incorrect passcode.' };
+            }
+            saveCurrentUser({ player_name: name, remote: false });
+            return { ok: true };
+        }
+
+        async function fetchPlayerHistory(playerName) {
+            if (hasSupabaseConfig()) {
+                try {
+                    const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/scores?player_name=eq.${encodeURIComponent(playerName)}&order=score.desc&limit=8`;
+                    const res = await fetch(url, { headers: getSupabaseHeaders() });
+                    if (res.ok) return await res.json();
+                } catch (e) {}
+            }
+            const all = [];
+            ['puzzle', 'timing', 'survival', 'bridge', 'mod', 'hunter', 'detective', 'window', 'domino', 'reflector'].forEach(m => {
+                [3, 4].forEach(cs => {
+                    try {
+                        const rows = JSON.parse(localStorage.getItem(`ho_board_${m}_${cs}`) || '[]');
+                        rows.filter(r => r.player_name === playerName).forEach(r => all.push(r));
+                    } catch (e) {}
+                });
+            });
+            return all.sort((a, b) => b.score - a.score).slice(0, 8);
+        }
+
+        async function renderAccountModal() {
+            const t = i18n[currentLang];
+            if (currentUser) {
+                modalTitle.textContent = currentLang === 'ja' ? `プレイヤー: ${currentUser.player_name}` : `PLAYER: ${currentUser.player_name}`;
+                modalBody.innerHTML = `
+                    <p style="font-size:0.82rem;color:#cbd5e1;">${currentLang === 'ja' ? 'ログイン中です。ゲーム終了後のスコア登録にこの名前が使われます。' : 'Signed in. Your scores are saved under this player name.'}</p>
+                    <div id="acc-history-wrap" style="margin-top:6px;">${currentLang === 'ja' ? '記録を読み込み中...' : 'Loading records...'}</div>
+                    <div class="account-btn-row" style="margin-top:12px;">
+                        <button type="button" class="btn-acc-danger" id="btn-acc-logout">${currentLang === 'ja' ? 'ログアウト' : 'Log Out'}</button>
+                    </div>
+                `;
+                document.getElementById('btn-acc-logout').addEventListener('click', () => {
+                    saveCurrentUser(null);
+                    void renderAccountModal();
+                });
+                const rows = await fetchPlayerHistory(currentUser.player_name);
+                const wrap = document.getElementById('acc-history-wrap');
+                if (!wrap) return;
+                if (!rows.length) {
+                    wrap.innerHTML = `<p style="color:var(--muted);font-size:0.78rem;">${currentLang === 'ja' ? 'まだ登録された記録がありません。' : 'No saved scores yet.'}</p>`;
+                } else {
+                    const trs = rows.map(r => `
+                        <tr>
+                            <td>${(t.tabs[r.mode] || r.mode)}</td>
+                            <td>${r.chord_size === 4 ? '4和音' : '3和音'}</td>
+                            <td class="num">${Number(r.score || 0).toLocaleString()}</td>
+                        </tr>`).join('');
+                    wrap.innerHTML = `
+                        <table class="rank-table">
+                            <thead><tr><th>MODE</th><th>TYPE</th><th style="text-align:right;">SCORE</th></tr></thead>
+                            <tbody>${trs}</tbody>
+                        </table>`;
+                }
+                return;
+            }
+
+            modalTitle.textContent = currentLang === 'ja' ? 'プレイヤーログイン / 新規登録' : 'PLAYER LOGIN / SIGN UP';
+            modalBody.innerHTML = `
+                <div class="account-form">
+                    <div class="account-field">
+                        <label for="acc-name-input">${currentLang === 'ja' ? 'ニックネーム (1〜16文字)' : 'Nickname (1-16 chars)'}</label>
+                        <input id="acc-name-input" type="text" maxlength="16" placeholder="Player" value="${getSavedPlayerName().replace(/"/g, '&quot;')}">
+                    </div>
+                    <div class="account-field">
+                        <label for="acc-pass-input">${currentLang === 'ja' ? '合言葉 / PIN (4文字以上)' : 'Passcode / PIN (4+ chars)'}</label>
+                        <input id="acc-pass-input" type="password" maxlength="32" placeholder="••••">
+                    </div>
+                    <div id="acc-status-msg" class="rank-note" style="margin-top:2px;"></div>
+                    <div class="account-btn-row">
+                        <button type="button" class="btn-acc-primary" id="btn-acc-login">${currentLang === 'ja' ? 'ログイン' : 'Log In'}</button>
+                        <button type="button" class="btn-acc-secondary" id="btn-acc-signup">${currentLang === 'ja' ? '新規登録' : 'Sign Up'}</button>
+                    </div>
+                </div>
+                <div class="rank-note">${currentLang === 'ja'
+                    ? '※ 同じニックネームと合言葉を使えば、別の端末からでも自分の記録を引き継げます。'
+                    : 'Use the same nickname and passcode on any device to keep your records.'}</div>
+            `;
+            const nameEl = document.getElementById('acc-name-input');
+            const passEl = document.getElementById('acc-pass-input');
+            const msgEl = document.getElementById('acc-status-msg');
+            document.getElementById('btn-acc-login').addEventListener('click', async () => {
+                const res = await loginPlayerAccount(nameEl.value, passEl.value);
+                if (res.ok) void renderAccountModal();
+                else { msgEl.style.color = '#fb7185'; msgEl.textContent = res.msg; }
+            });
+            document.getElementById('btn-acc-signup').addEventListener('click', async () => {
+                const res = await registerPlayerAccount(nameEl.value, passEl.value);
+                if (res.ok) void renderAccountModal();
+                else { msgEl.style.color = '#fb7185'; msgEl.textContent = res.msg; }
+            });
+        }
+
+        function showAccountModal() {
+            if (hasStarted && !isGameOver && !isCountingDown) {
+                isPaused = true;
+                syncPauseUI();
+            }
+            modalKind = 'account';
+            modalLangToggle.style.display = 'flex';
+            modalPrimaryBtn.textContent = i18n[currentLang].closeBtn;
+            modalOverlay.classList.add('open');
+            void renderAccountModal();
+        }
+
         function hasSupabaseConfig() {
             return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
         }
@@ -4416,14 +4737,15 @@
             const prev = getBest(gameMode);
             if (score > prev) { try { localStorage.setItem(`ho_best_${gameMode}`, score); } catch (e) {} }
             const note = score > prev ? 'NEW RECORD!' : `BEST: ${prev.toLocaleString()} pts`;
-            const savedName = getSavedPlayerName().replace(/"/g, '&quot;');
+            const activeName = currentUser ? currentUser.player_name : getSavedPlayerName();
+            const savedName = activeName.replace(/"/g, '&quot;');
             modalBody.innerHTML = `
                 <p>${htmlSummary}<br><strong>${note}</strong></p>
                 <div class="rank-submit-box">
-                    <input id="rank-name-input" type="text" maxlength="16" placeholder="${currentLang === 'ja' ? 'ニックネーム (例: Shu)' : 'Nickname'}" value="${savedName}">
+                    <input id="rank-name-input" type="text" maxlength="16" placeholder="${currentLang === 'ja' ? 'ニックネーム (例: Player)' : 'Nickname'}" value="${savedName}" ${currentUser ? 'readonly' : ''}>
                     <button type="button" class="toggle-chip on" id="btn-rank-submit">${currentLang === 'ja' ? '記録を登録' : 'Save Score'}</button>
                 </div>
-                <div id="rank-submit-status" class="rank-note" style="margin-top:6px;"></div>
+                <div id="rank-submit-status" class="rank-note" style="margin-top:6px;">${currentUser ? (currentLang === 'ja' ? `ログイン中: ${currentUser.player_name}` : `Signed in as: ${currentUser.player_name}`) : ''}</div>
             `;
             const submitBtn = document.getElementById('btn-rank-submit');
             if (submitBtn) {
@@ -5384,6 +5706,8 @@
                 titleOverlay.classList.remove('hidden');
             });
             document.getElementById('btn-game-start').addEventListener('click', beginPlay);
+            document.getElementById('btn-account').addEventListener('click', showAccountModal);
+            document.getElementById('btn-start-account').addEventListener('click', showAccountModal);
             document.getElementById('btn-start-ranking').addEventListener('click', showRankingModal);
             document.getElementById('btn-ranking').addEventListener('click', showRankingModal);
             document.getElementById('btn-start-guide').addEventListener('click', showHelpModal);
