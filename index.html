@@ -2097,7 +2097,7 @@
                 <label for="gravity-slider" id="lbl-gravity"><span>Gravity Speed</span><span id="grav-val-text">0.14</span></label>
                 <input type="range" id="gravity-slider" min="0.06" max="0.35" step="0.01" value="0.14">
             </div>
-            <div class="control-group">
+            <div class="control-group setup-chord-only">
                 <label id="lbl-panel-chord">和音モード (Chord Type)</label>
                 <div class="chord-seg-group" id="panel-chord-seg" style="width:100%;justify-content:space-between;">
                     <button type="button" class="chord-seg-btn active" data-chord-size="3" style="flex:1;">3和音 (Triad)</button>
@@ -2348,7 +2348,7 @@
                     <span class="setup-label" id="lbl-start-mod">転調ギミック</span>
                     <button type="button" class="toggle-chip on" id="btn-modulation-toggle">ON</button>
                 </div>
-                <div class="setup-field inline-toggle">
+                <div class="setup-field inline-toggle setup-chord-only">
                     <span class="setup-label" id="lbl-start-chord">和音モード</span>
                     <div class="chord-seg-group" id="start-chord-seg">
                         <button type="button" class="chord-seg-btn active" data-chord-size="3">3和音</button>
@@ -3451,6 +3451,10 @@
         function isExpMode(m = gameMode) {
             return ['bridge', 'mod', 'hunter', 'detective', 'window', 'domino', 'reflector'].includes(m);
         }
+        const CHORD_SPLIT_MODES = new Set(['puzzle', 'survival', 'bridge', 'mod', 'detective']);
+        function hasChordSplit(m = gameMode) {
+            return CHORD_SPLIT_MODES.has(m);
+        }
         function expRingGeom() {
             const cx = tonicPos.x, cy = tonicPos.y + 18;
             const orbR = getUnifiedOrbRadius();
@@ -4351,6 +4355,9 @@
             document.querySelectorAll('.setup-classic-only').forEach(el => {
                 el.style.display = isExpMode() ? 'none' : 'flex';
             });
+            document.querySelectorAll('.setup-chord-only').forEach(el => {
+                el.style.display = hasChordSplit() ? 'flex' : 'none';
+            });
             syncChordSizeUI();
         }
 
@@ -4429,6 +4436,9 @@
         }
 
         function syncChordSizeUI() {
+            document.querySelectorAll('.setup-chord-only').forEach(el => {
+                el.style.display = hasChordSplit() ? 'flex' : 'none';
+            });
             document.querySelectorAll('.chord-seg-btn').forEach(btn => {
                 const sz = parseInt(btn.dataset.chordSize, 10);
                 btn.classList.toggle('active', sz === chordSize);
@@ -5066,7 +5076,7 @@
                     const trs = rows.map(r => `
                         <tr>
                             <td>${(t.tabs[r.mode] || r.mode)}</td>
-                            <td>${r.chord_size === 4 ? '4和音' : '3和音'}</td>
+                            <td>${hasChordSplit(r.mode) ? (r.chord_size === 4 ? (currentLang === 'ja' ? '4和音' : '7th') : (currentLang === 'ja' ? '3和音' : 'Triad')) : (currentLang === 'ja' ? '共通' : 'Unified')}</td>
                             <td class="num">${Number(r.score || 0).toLocaleString()}</td>
                         </tr>`).join('');
                     wrap.innerHTML = `
@@ -5211,9 +5221,13 @@
             try { return localStorage.getItem('ho_player_name') || ''; } catch (e) { return ''; }
         }
         async function fetchRankings(mode, cSize) {
+            const split = hasChordSplit(mode);
             if (hasSupabaseConfig()) {
                 try {
-                    const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/scores?mode=eq.${encodeURIComponent(mode)}&chord_size=eq.${cSize}&order=score.desc&limit=10`;
+                    const filter = split
+                        ? `mode=eq.${encodeURIComponent(mode)}&chord_size=eq.${cSize}`
+                        : `mode=eq.${encodeURIComponent(mode)}`;
+                    const url = `${SUPABASE_URL.replace(/\/$/, '')}/rest/v1/scores?${filter}&order=score.desc&limit=10`;
                     const hdrs = { apikey: SUPABASE_ANON_KEY };
                     if (SUPABASE_ANON_KEY.startsWith('eyJ')) hdrs.Authorization = `Bearer ${SUPABASE_ANON_KEY}`;
                     const res = await fetch(url, { headers: hdrs });
@@ -5221,6 +5235,12 @@
                 } catch (e) { /* fall back to local */ }
             }
             try {
+                if (!split) {
+                    const r3 = JSON.parse(localStorage.getItem(`ho_board_${mode}_3`) || '[]');
+                    const r4 = JSON.parse(localStorage.getItem(`ho_board_${mode}_4`) || '[]');
+                    const merged = [...r3, ...r4].sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 10);
+                    return { remote: false, rows: merged };
+                }
                 const raw = localStorage.getItem(`ho_board_${mode}_${cSize}`);
                 const rows = raw ? JSON.parse(raw) : [];
                 return { remote: false, rows };
@@ -5229,18 +5249,19 @@
             }
         }
         async function submitScoreRecord(playerName, mode, cSize, scoreVal, maxComboVal) {
+            const effectiveSize = hasChordSplit(mode) ? cSize : 3;
             const cleanName = (playerName || 'GUEST').trim().slice(0, 16) || 'GUEST';
             try { localStorage.setItem('ho_player_name', cleanName); } catch (e) {}
             const entry = {
                 player_name: cleanName,
                 mode,
-                chord_size: cSize,
+                chord_size: effectiveSize,
                 score: Math.max(0, Math.round(scoreVal)),
                 max_combo: Math.max(0, Math.round(maxComboVal)),
                 created_at: new Date().toISOString()
             };
             try {
-                const key = `ho_board_${mode}_${cSize}`;
+                const key = `ho_board_${mode}_${effectiveSize}`;
                 const cur = JSON.parse(localStorage.getItem(key) || '[]');
                 cur.push(entry);
                 cur.sort((a, b) => b.score - a.score);
@@ -5289,10 +5310,12 @@
             modalBody.innerHTML = `
                 <div class="rank-controls">
                     <select id="rank-mode-select">${modeOpts}</select>
+                    ${hasChordSplit(mode) ? `
                     <div class="chord-seg-group" id="rank-chord-seg">
                         <button type="button" class="chord-seg-btn ${cSize === 3 ? 'active' : ''}" data-rsize="3">${currentLang === 'ja' ? '3和音' : 'Triad'}</button>
                         <button type="button" class="chord-seg-btn ${cSize === 4 ? 'active' : ''}" data-rsize="4">${currentLang === 'ja' ? '4和音' : '7th'}</button>
-                    </div>
+                    </div>` : `
+                    <span class="guide-tag" id="rank-unified-badge">${currentLang === 'ja' ? '共通ランキング' : 'Unified'}</span>`}
                 </div>
                 <div id="rank-list-wrap">${currentLang === 'ja' ? '読み込み中...' : 'Loading...'}</div>
                 <div class="rank-note">${hasSupabaseConfig()
